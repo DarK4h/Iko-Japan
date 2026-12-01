@@ -113,6 +113,38 @@ a {
   color: var(--texte);
 }
 
+/* ---- Bloc d'information ---- */
+.bloc {
+  margin: 0 0 24px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+}
+
+.bloc-titre {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.liste-paquets {
+  margin: 0;
+  padding-left: 22px;
+  color: var(--texte-doux);
+}
+
+.liste-paquets li {
+  padding: 4px 0;
+}
+
+.nombre {
+  float: right;
+  font-weight: 700;
+  color: var(--texte);
+  font-variant-numeric: tabular-nums;
+}
+
 /* ---- Cartes de menu (gros boutons) ---- */
 .liste-cartes {
   display: flex;

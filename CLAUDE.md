@@ -22,8 +22,17 @@ de survie avant et pendant mon séjour. Elle doit marcher **hors ligne**.
 - Mise en ligne prévue sur GitHub Pages, Vercel ou Netlify
 
 ## Fonctionnalités de la V1 (dans cet ordre)
-1. **Kana** : tableaux des hiragana et katakana, avec écoute de chaque caractère,
-   puis quiz (caractère vers romaji, et romaji vers caractère).
+1. **Kana**, appris de façon ludique, un peu chaque jour :
+   - **Kana du jour** : 3 nouveaux kana par jour (réglable : 2, 3 ou 5), découverts un par un
+     (grand caractère, romaji, audio), puis mini-quiz dans les deux sens
+     (caractère vers romaji, et romaji vers caractère).
+   - Nouveaux kana débloqués chaque jour à minuit (heure du téléphone), avec compte à rebours.
+     Les jours sautés ne s'accumulent pas. Bouton « J'en veux plus ! » pour en débloquer d'autres.
+   - **Révisions** chaque jour des kana déjà appris : ceux qu'on rate reviennent plus souvent.
+   - Ordre d'apprentissage : hiragana de base, katakana de base, kana avec ゛ et ゜, combinaisons (yōon).
+   - **Onglet Tableau** de référence : tous les kana avec écoute, kana appris mis en valeur.
+   - Étapes de réalisation : D données, E tableau, F kana du jour, G révisions,
+     H PWA hors ligne, I mise en ligne.
 2. **Flashcards en répétition espacée** (type Anki, algorithme SM-2 simplifié) :
    les cartes ratées reviennent plus souvent. Elles servent pour les kana ET le vocabulaire.
 3. **Vocabulaire de survie par thème** : salutations et politesse, konbini et courses,
