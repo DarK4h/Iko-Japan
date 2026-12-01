@@ -1,111 +1,189 @@
+/* Styles de toute l'appli : mode sombre, pensé pour le téléphone. */
+
+/* ---- Couleurs et tailles réutilisées partout ---- */
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  --fond: #14161c;
+  --surface: #1f222b;
+  --surface-active: #2a2e3a;
+  --bordure: #2f3340;
+  --texte: #eceef3;
+  --texte-doux: #a4a9b6;
+  --accent: #ff6b81; /* rose sakura */
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+  --rayon: 16px;
+  --marge: 16px;
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  /* Polices : celles du téléphone, avec des polices japonaises en renfort.
+     Aucune police téléchargée : ça marche hors ligne. */
+  --police: system-ui, -apple-system, 'Segoe UI', Roboto, 'Hiragino Sans', 'Noto Sans JP',
+    'Yu Gothic UI', 'Meiryo', sans-serif;
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+  color-scheme: dark;
+  font-family: var(--police);
+  color: var(--texte);
+  background: var(--fond);
+  -webkit-text-size-adjust: 100%;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
-}
-
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
+  min-height: 100dvh;
+  background: var(--fond);
+  font-size: 17px;
+  line-height: 1.5;
+  /* Évite le surlignage bleu au toucher sur Android */
+  -webkit-tap-highlight-color: transparent;
 }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+a {
+  color: inherit;
+  text-decoration: none;
 }
 
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
+/* Le japonais un peu plus grand pour bien lire les kana */
+.jp {
+  font-size: 1.15em;
+  font-weight: 600;
 }
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
+
+/* ---- En-tête ---- */
+.entete {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 64px;
+  /* « safe-area » : laisse de la place à l'encoche des téléphones */
+  padding: calc(env(safe-area-inset-top) + 8px) var(--marge) 8px;
+  background: var(--fond);
+  border-bottom: 1px solid var(--bordure);
 }
-p {
+
+.entete-retour {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-left: -8px;
+  border-radius: 50%;
+  font-size: 26px;
+}
+
+.entete-retour:active {
+  background: var(--surface-active);
+}
+
+.entete-titre {
   margin: 0;
+  font-size: 22px;
+  font-weight: 700;
 }
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+/* ---- Contenu de l'écran ---- */
+.contenu {
+  max-width: 560px; /* sur grand écran, on garde une colonne lisible */
+  margin: 0 auto;
+  padding: var(--marge) var(--marge) calc(env(safe-area-inset-bottom) + 32px);
 }
 
-code {
+.intro {
+  margin: 4px 0 16px;
+  color: var(--texte-doux);
+}
+
+.explications {
+  margin: 0 0 24px;
+  padding-left: 20px;
+  color: var(--texte-doux);
+}
+
+.explications li {
+  margin-bottom: 8px;
+}
+
+.explications strong {
+  color: var(--texte);
+}
+
+/* ---- Cartes de menu (gros boutons) ---- */
+.liste-cartes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.carte {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 80px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  transition: transform 0.1s, background 0.1s;
+}
+
+a.carte:active {
+  transform: scale(0.98);
+  background: var(--surface-active);
+}
+
+.carte-inactive {
+  opacity: 0.45;
+}
+
+.carte-icone {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: var(--surface-active);
+  font-size: 28px;
+  font-weight: 700;
+}
+
+a.carte .carte-icone {
+  color: var(--accent);
+}
+
+.carte-texte {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.carte-titre {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.carte-description {
   font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+  color: var(--texte-doux);
+}
+
+.carte-fleche {
+  font-size: 28px;
+  color: var(--texte-doux);
+}
+
+.carte-bientot {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--bordure);
+  font-size: 13px;
+  color: var(--texte-doux);
 }
