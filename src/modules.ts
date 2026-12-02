@@ -70,6 +70,7 @@ export const MODULES: Module[] = [
     titre: 'Travail',
     description: 'Trouver un petit boulot',
     icone: IconBriefcase,
+    vers: 'travail',
   },
   {
     id: 'pratique',

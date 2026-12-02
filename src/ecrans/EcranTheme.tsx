@@ -13,7 +13,7 @@ import { ajouterTheme, lireVocab, retirerTheme } from '../flashcards'
 import { lienVers, parametreEcran } from '../navigation'
 import { enregistrerAffichage, lireAffichage, type Affichage } from '../vocabulaire'
 
-function CarteMot({ mot, affichage }: { mot: Mot; affichage: Affichage }) {
+export function CarteMot({ mot, affichage }: { mot: Mot; affichage: Affichage }) {
   const principal = affichage === 'romaji' ? mot.romaji : mot.kana
   const secondaire = affichage === 'romaji' ? mot.kana : mot.romaji
   return (

@@ -2898,3 +2898,60 @@ a.tuile:active {
     left: 260px;
   }
 }
+
+/* ---- Travail : ce que le PVT permet (vert) ou interdit (rouge) ---- */
+.regles {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.regle {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--vert-bord);
+  border-radius: var(--rayon);
+  background: var(--vert-fond);
+}
+
+.regle svg {
+  flex-shrink: 0;
+  color: var(--vert);
+}
+
+.regle-interdit {
+  border: 2px solid var(--rouge);
+  background: var(--rouge-fond);
+}
+
+.regle-interdit svg {
+  color: var(--rouge);
+}
+
+.regle-titre {
+  margin: 0;
+  font-weight: 800;
+}
+
+.regle-texte {
+  margin: 4px 0 0;
+  font-size: 15px;
+}
+
+/* Sur ordinateur, les règles et les mots passent en grille */
+@media (min-width: 1024px) {
+  .pc .regles {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .pc .liste-mots {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 12px;
+  }
+}
