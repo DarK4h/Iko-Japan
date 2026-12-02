@@ -46,7 +46,12 @@ export default function EcranKana() {
             titre="Mes kana du jour"
             description="Révisions, puis 3 nouveaux kana"
           />
-          <CarteMenu icone="表" titre="Tableau" description="Tous les kana, avec le son" />
+          <CarteMenu
+            icone="表"
+            titre="Tableau"
+            description="Tous les kana, avec le son"
+            vers="tableau"
+          />
         </nav>
       </main>
     </>

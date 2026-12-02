@@ -10,7 +10,7 @@ import { useEffect, useState } from 'react'
 
 // Liste de tous les écrans. Pour en ajouter un : ajoute son nom ici,
 // puis dans App.tsx.
-export const ECRANS = ['accueil', 'kana'] as const
+export const ECRANS = ['accueil', 'kana', 'tableau'] as const
 export type Ecran = (typeof ECRANS)[number]
 
 // Lit l'écran demandé dans l'adresse. Si l'adresse est inconnue -> accueil.

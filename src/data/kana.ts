@@ -62,7 +62,7 @@ export const HIRAGANA_BASE: Ligne[] = [
   { nom: 'n', cases: [['ん', 'n', 'Seul kana fait d’une consonne seule.'], null, null, null, null] },
 ]
 
-// 25 hiragana avec dakuten ゛ (son plus « sourd ») ou handakuten ゜ (ligne pa)
+// 25 hiragana avec dakuten ゛ (son « sonore » : les cordes vocales vibrent) ou handakuten ゜ (ligne pa)
 export const HIRAGANA_DAKUTEN: Ligne[] = [
   { nom: 'ga', cases: [['が', 'ga'], ['ぎ', 'gi'], ['ぐ', 'gu'], ['げ', 'ge'], ['ご', 'go']] },
   { nom: 'za', cases: [['ざ', 'za'], ['じ', 'ji'], ['ず', 'zu'], ['ぜ', 'ze'], ['ぞ', 'zo']] },
