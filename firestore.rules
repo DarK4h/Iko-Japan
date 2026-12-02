@@ -16,7 +16,7 @@ service cloud.firestore {
       // (aucun champ « documents » : visa et carte de résident ne doivent jamais arriver ici).
       allow create, update: if request.auth != null
         && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['version', 'profil', 'kana', 'arrivee', 'dates', 'misAJourLe']);
+        && request.resource.data.keys().hasOnly(['version', 'profil', 'kana', 'arrivee', 'vocabulaire', 'activite', 'dates', 'misAJourLe']);
     }
 
     // Tout autre endroit de la base : interdit.

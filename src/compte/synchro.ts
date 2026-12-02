@@ -10,6 +10,8 @@
 //
 // Règles de fusion :
 //   - kana : on additionne (voir fusionnerProgressions dans progression.ts) ;
+//   - flashcards : meilleure carte par mot, thèmes de la copie la plus récente (fusionnerVocab) ;
+//   - série de jours : on additionne les jours (fusionnerActivite) ;
 //   - démarches cochées et profil : la copie modifiée le plus récemment gagne ;
 //   - premier lien d'un appareil avec le compte : le profil en ligne gagne,
 //     et les démarches cochées des deux côtés s'additionnent.
@@ -18,6 +20,8 @@
 // On utilise « Firestore Lite » : plus léger, il suffit pour lire et écrire un document.
 
 import type { Firestore } from 'firebase/firestore/lite'
+import { fusionnerActivite } from '../activite'
+import { commeVocab, fusionnerVocab } from '../flashcards'
 import { commeProgression, fusionnerProgressions } from '../progression'
 import { EMULATEURS, chargerAuth } from './compte'
 import {
@@ -39,6 +43,8 @@ export const EVENEMENT_DONNEES_RECUES = 'pvt:donnees-recues'
 
 const ATTENTE_MS = 1500 // on regroupe les changements faits en moins d'1,5 s
 const PAUSE_RETOUR_MS = 30_000 // en revenant dans l'appli, au plus une synchro toutes les 30 s
+const ECHEC_MIN_MS = 15_000 // après un échec, on réessaie dans 15 s…
+const ECHEC_MAX_MS = 5 * 60_000 // … puis de plus en plus tard, jusqu'à 5 min
 
 type Outils = {
   db: Firestore
@@ -53,6 +59,7 @@ let minuteur: ReturnType<typeof setTimeout> | undefined
 let enCours = false
 let ecouteursPoses = false
 let derniereTentative = 0
+let delaiEchec = 0 // 0 = la dernière synchro a réussi
 
 function chargerFirestore(): Promise<Outils> {
   if (!outils) {
@@ -137,7 +144,9 @@ function fusionner(
   if (enLigne.arrivee === null) arrivee = local.arrivee
   else if (local.arrivee === null) arrivee = enLigne.arrivee
   else if (premierLien) {
-    arrivee = { faites: [...new Set([...etapesFaites(local.arrivee), ...etapesFaites(enLigne.arrivee)])] }
+    arrivee = {
+      faites: [...new Set([...etapesFaites(local.arrivee), ...etapesFaites(enLigne.arrivee)])],
+    }
   } else arrivee = plusRecentEnLigne('arrivee') ? enLigne.arrivee : local.arrivee
 
   // Kana
@@ -147,10 +156,35 @@ function fusionner(
     plusRecentEnLigne('kana'),
   )
 
-  return { profil: profil ?? null, kana: kana ?? null, arrivee: arrivee ?? null }
+  // Flashcards du vocabulaire
+  const vocabulaire = fusionnerVocab(
+    commeVocab(local.vocabulaire),
+    commeVocab(enLigne.vocabulaire),
+    plusRecentEnLigne('vocabulaire'),
+    premierLien,
+  )
+
+  // Série de jours
+  const activite = fusionnerActivite(local.activite, enLigne.activite)
+
+  return {
+    profil: profil ?? null,
+    kana: kana ?? null,
+    arrivee: arrivee ?? null,
+    vocabulaire: vocabulaire ?? null,
+    activite,
+  }
 }
 
 // ---- Synchro ----
+
+function avecLimite<T>(ms: number, promesse: Promise<T>): Promise<T> {
+  let minuterie: ReturnType<typeof setTimeout> | undefined
+  const limite = new Promise<never>((_, refuser) => {
+    minuterie = setTimeout(() => refuser(new Error('Pas de réponse de Firebase')), ms)
+  })
+  return Promise.race([promesse, limite]).finally(() => clearTimeout(minuterie))
+}
 
 async function synchroniser(): Promise<void> {
   if (!uid || enCours) return
@@ -164,30 +198,36 @@ async function synchroniser(): Promise<void> {
 
     // On retire le drapeau AVANT de lire : un changement fait pendant la synchro le remettra.
     ecrire(CLE_EN_ATTENTE, null)
-    const local: Donnees = {
-      profil: lireJson(CLES_SYNCHRO.profil),
-      kana: lireJson(CLES_SYNCHRO.kana),
-      arrivee: lireJson(CLES_SYNCHRO.arrivee),
-    }
+    const local = Object.fromEntries(BLOCS.map((b) => [b, lireJson(CLES_SYNCHRO[b])])) as Donnees
     const datesLocales = lireDates()
     const premierLien = lire(CLE_LIE_A) !== pourQui
 
     // Transaction : lire puis écrire d'un seul coup, même si un autre appareil écrit en même temps.
-    const { resultat, dates } = await mod.runTransaction(db, async (tx) => {
-      const doc = await tx.get(ref)
-      let resultat = local
-      let dates: Dates = datesLocales
-      if (doc.exists()) {
-        const d = doc.data()
-        const enLigne: Donnees = { profil: d.profil ?? null, kana: d.kana ?? null, arrivee: d.arrivee ?? null }
-        const datesEnLigne: Dates = d.dates && typeof d.dates === 'object' ? d.dates : {}
-        resultat = fusionner(local, datesLocales, enLigne, datesEnLigne, premierLien)
-        dates = {}
-        for (const b of BLOCS) dates[b] = Math.max(datesLocales[b] ?? 0, datesEnLigne[b] ?? 0)
-      }
-      tx.set(ref, { version: 1, ...resultat, dates, misAJourLe: mod.serverTimestamp() })
-      return { resultat, dates }
-    })
+    // Limite de 30 s : si Firebase ne répond jamais, on abandonne et on réessaiera plus tard
+    // (sinon la synchro resterait bloquée jusqu'au redémarrage de l'appli).
+    const { resultat, dates } = await avecLimite(
+      30_000,
+      mod.runTransaction(db, async (tx) => {
+        const doc = await tx.get(ref)
+        let resultat = local
+        let dates: Dates = datesLocales
+        if (doc.exists()) {
+          const d = doc.data()
+          const enLigne = Object.fromEntries(BLOCS.map((b) => [b, d[b] ?? null])) as Donnees
+          const datesEnLigne: Dates = d.dates && typeof d.dates === 'object' ? d.dates : {}
+          resultat = fusionner(local, datesLocales, enLigne, datesEnLigne, premierLien)
+          dates = {}
+          for (const b of BLOCS) dates[b] = Math.max(datesLocales[b] ?? 0, datesEnLigne[b] ?? 0)
+        }
+        tx.set(ref, {
+          version: 1,
+          ...resultat,
+          dates,
+          misAJourLe: mod.serverTimestamp(),
+        })
+        return { resultat, dates }
+      }),
+    )
 
     // Si quelque chose a changé sur l'appareil pendant la synchro, on n'écrase rien :
     // une nouvelle synchro va refusionner.
@@ -205,21 +245,23 @@ async function synchroniser(): Promise<void> {
       if (recu) window.dispatchEvent(new Event(EVENEMENT_DONNEES_RECUES))
     }
     ecrire(CLE_DERNIERE, new Date().toISOString())
+    delaiEchec = 0
   } catch (e) {
     // Échec (réseau coupé, règles…) : on garde « à envoyer » pour réessayer plus tard.
     ecrire(CLE_EN_ATTENTE, '1')
-    console.warn('Synchro impossible pour le moment', e)
+    delaiEchec = delaiEchec ? Math.min(delaiEchec * 2, ECHEC_MAX_MS) : ECHEC_MIN_MS
+    console.warn(`Synchro impossible pour le moment, nouvel essai dans ${delaiEchec / 1000} s`, e)
   } finally {
     enCours = false
     prevenirChangementEtat()
     // Si quelque chose a changé pendant la synchro, on recommence.
-    if (uid && enAttente() && navigator.onLine) planifier()
+    if (uid && enAttente() && navigator.onLine) planifier(delaiEchec || ATTENTE_MS)
   }
 }
 
-function planifier() {
+function planifier(delai = ATTENTE_MS) {
   clearTimeout(minuteur)
-  minuteur = setTimeout(synchroniser, ATTENTE_MS)
+  minuteur = setTimeout(synchroniser, delai)
 }
 
 function poserEcouteurs() {
@@ -251,6 +293,7 @@ function poserEcouteurs() {
 export function surConnexion(id: string): void {
   poserEcouteurs()
   uid = id
+  delaiEchec = 0
   planifier()
 }
 
@@ -263,8 +306,7 @@ export function surDeconnexion(): void {
 }
 
 export type EtatSynchro =
-  | { statut: 'a-envoyer'; horsLigne: boolean }
-  | { statut: 'a-jour'; derniere: Date | null }
+  { statut: 'a-envoyer'; horsLigne: boolean } | { statut: 'a-jour'; derniere: Date | null }
 
 export function lireEtatSynchro(): EtatSynchro {
   if (enAttente()) return { statut: 'a-envoyer', horsLigne: !navigator.onLine }

@@ -62,3 +62,12 @@ export function reviser(carte: Carte, reussi: boolean, maintenant: Date = new Da
 export function estDue(carte: Carte, maintenant: Date = new Date()): boolean {
   return carte.prochaine <= dateDuJour(maintenant) // les dates « AAAA-MM-JJ » se comparent comme du texte
 }
+
+// Entre deux cartes du même kana ou du même mot (venues de deux appareils), on garde celle qui a
+// le plus d'historique (plus de révisions = plus à jour). À égalité : la révision la plus lointaine.
+export function meilleureCarte(a: Carte, b: Carte): Carte {
+  const na = a.reussites + a.echecs
+  const nb = b.reussites + b.echecs
+  if (na !== nb) return na > nb ? a : b
+  return a.prochaine >= b.prochaine ? a : b
+}

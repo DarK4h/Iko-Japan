@@ -4,7 +4,7 @@
 import { noterActivite } from './activite'
 import { signalerModification } from './compte/modifications'
 import { KANA_PAR_ID, ORDRE_APPRENTISSAGE } from './kana'
-import { estDue, nouvelleCarte, reviser, type Carte } from './srs'
+import { estDue, meilleureCarte, nouvelleCarte, reviser, type Carte } from './srs'
 import { dateDuJour } from './temps'
 
 // Nombre maximum de kana à réviser en une fois (les plus en retard d'abord)
@@ -131,15 +131,6 @@ export function commeProgression(x: unknown): ProgressionKana | null {
   const p = x as Partial<ProgressionKana> | null
   if (!p || p.version !== 1 || !Array.isArray(p.appris)) return null
   return { ...progressionVide(), ...p, cartes: p.cartes && typeof p.cartes === 'object' ? p.cartes : {} }
-}
-
-// Entre deux cartes du même kana, on garde celle qui a le plus d'historique
-// (plus de révisions = plus à jour). À égalité : celle dont la révision est la plus lointaine.
-function meilleureCarte(a: Carte, b: Carte): Carte {
-  const na = a.reussites + a.echecs
-  const nb = b.reussites + b.echecs
-  if (na !== nb) return na > nb ? a : b
-  return a.prochaine >= b.prochaine ? a : b
 }
 
 // Fusionne la progression de deux appareils sans rien perdre :

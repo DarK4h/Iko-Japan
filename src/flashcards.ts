@@ -1,12 +1,13 @@
 // Flashcards du vocabulaire : quels thèmes on révise, et quand revoir chaque mot
 // (même répétition espacée que les kana, voir srs.ts).
 //
-// Gardé sur l'appareil (localStorage). Pas encore synchronisé avec le compte :
-// il faudra d'abord autoriser ce nouveau bloc dans les règles Firestore.
+// Gardé sur l'appareil (localStorage). Envoyé en ligne seulement si on a un compte
+// (voir compte/synchro.ts).
 
 import { noterActivite } from './activite'
+import { signalerModification } from './compte/modifications'
 import { MOT_PAR_ID, THEMES } from './data/vocabulaire'
-import { estDue, reviser, type Carte } from './srs'
+import { estDue, meilleureCarte, reviser, type Carte } from './srs'
 import { dateDuJour } from './temps'
 
 export type ProgressionVocab = {
@@ -34,6 +35,7 @@ export function lireVocab(): ProgressionVocab {
 function enregistrer(p: ProgressionVocab): ProgressionVocab {
   try {
     localStorage.setItem(CLE, JSON.stringify(p))
+    signalerModification('vocabulaire')
   } catch {
     // stockage indisponible
   }
@@ -100,4 +102,44 @@ export function repondre(motId: string, reussi: boolean): ProgressionVocab {
 export function motsMaitrises(p: ProgressionVocab): number {
   return Object.entries(p.cartes).filter(([id, c]) => MOT_PAR_ID.has(id) && c.repetitions >= SEUIL_MAITRISE)
     .length
+}
+
+// ---------- Fusion entre deux appareils (synchro du compte) ----------
+
+// Vérifie qu'une donnée venue d'ailleurs ressemble bien à une progression de vocabulaire.
+export function commeVocab(x: unknown): ProgressionVocab | null {
+  const p = x as Partial<ProgressionVocab> | null
+  if (!p || p.version !== 1 || !Array.isArray(p.themes) || !p.cartes || typeof p.cartes !== 'object') {
+    return null
+  }
+  return { version: 1, themes: p.themes.filter((t) => typeof t === 'string'), cartes: p.cartes }
+}
+
+// Fusionne les flashcards de deux appareils :
+//  - thèmes : au premier lien d'un appareil, on additionne les deux listes ;
+//    ensuite, la liste modifiée le plus récemment gagne (un thème retiré reste retiré) ;
+//  - cartes : pour chaque mot, la carte la plus à jour ; on ne garde que les mots des thèmes retenus.
+export function fusionnerVocab(
+  a: ProgressionVocab | null,
+  b: ProgressionVocab | null,
+  bPlusRecente: boolean,
+  additionner: boolean,
+): ProgressionVocab | null {
+  if (!a) return b
+  if (!b) return a
+  const themes = additionner
+    ? [...new Set([...a.themes, ...b.themes])]
+    : [...(bPlusRecente ? b.themes : a.themes)]
+
+  const motsGardes = new Set(
+    THEMES.filter((t) => themes.includes(t.id)).flatMap((t) => t.mots.map((m) => m.id)),
+  )
+  const cartes: Record<string, Carte> = {}
+  for (const source of [a.cartes, b.cartes]) {
+    for (const [id, carte] of Object.entries(source)) {
+      if (!motsGardes.has(id)) continue
+      cartes[id] = cartes[id] ? meilleureCarte(cartes[id], carte) : carte
+    }
+  }
+  return { version: 1, themes, cartes }
 }

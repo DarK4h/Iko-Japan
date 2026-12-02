@@ -1,6 +1,7 @@
 // Série de jours : on note chaque jour où l'on a appris ou révisé quelque chose.
-// Gardé sur l'appareil (localStorage).
+// Gardé sur l'appareil (localStorage). Envoyé en ligne seulement si on a un compte.
 
+import { signalerModification } from './compte/modifications'
 import { ajouterJours, dateDuJour } from './temps'
 
 const CLE = 'pvt.activite'
@@ -22,6 +23,7 @@ export function noterActivite(): void {
   if (jours.includes(aujourdhui)) return
   try {
     localStorage.setItem(CLE, JSON.stringify({ jours: [...jours, aujourdhui].sort().slice(-JOURS_GARDES) }))
+    signalerModification('activite')
   } catch {
     // stockage indisponible
   }
@@ -52,4 +54,14 @@ export function calculerSerie(): Serie {
     precedent = j
   }
   return { actuelle, record: Math.max(record, actuelle), aujourdhuiFait }
+}
+
+// Fusion entre deux appareils : on additionne les jours (une journée travaillée n'importe où compte).
+export function fusionnerActivite(a: unknown, b: unknown): { jours: string[] } | null {
+  const jours = (x: unknown): string[] => {
+    const j = (x as { jours?: unknown } | null)?.jours
+    return Array.isArray(j) ? j.filter((e): e is string => typeof e === 'string') : []
+  }
+  if (a === null && b === null) return null
+  return { jours: [...new Set([...jours(a), ...jours(b)])].sort().slice(-JOURS_GARDES) }
 }

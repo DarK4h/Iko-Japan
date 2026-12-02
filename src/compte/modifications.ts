@@ -5,12 +5,16 @@
 //   - le profil (pseudo, date de départ, niveau)
 //   - la progression des kana
 //   - les démarches cochées « À l'arrivée »
+//   - les flashcards du vocabulaire (thèmes ajoutés + révisions)
+//   - la série de jours (jours où l'on a appris quelque chose)
 // Les documents (visa, carte de résident, photos) ne sont JAMAIS synchronisés.
 
 export const CLES_SYNCHRO = {
   profil: 'pvt.profil',
   kana: 'ejap.kana.progression',
   arrivee: 'pvt.arrivee',
+  vocabulaire: 'pvt.vocabulaire.progression',
+  activite: 'pvt.activite',
 } as const
 
 export type Bloc = keyof typeof CLES_SYNCHRO

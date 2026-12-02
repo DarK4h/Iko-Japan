@@ -22,10 +22,9 @@ function CeQuiEstEnLigne() {
   return (
     <div className="info-compte">
       <p>
-        <strong>Avec un compte</strong>, ta progression (kana, démarches cochées, pseudo,
-        date de départ) est sauvegardée en ligne : connecte-toi avec le même compte sur un autre
-        appareil pour la retrouver. (Les flashcards du vocabulaire restent sur cet appareil pour
-        l'instant : leur synchro arrive bientôt.)
+        <strong>Avec un compte</strong>, toute ta progression (kana, flashcards, série de jours,
+        démarches cochées, pseudo, date de départ) est sauvegardée en ligne : connecte-toi avec le
+        même compte sur un autre appareil pour la retrouver.
       </p>
       <p>
         <strong>Tes documents</strong> (visa, carte de résident, photos) restent uniquement sur ce
