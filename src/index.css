@@ -2732,3 +2732,169 @@ a.tuile:active {
   color: var(--texte-doux);
   font-size: 15px;
 }
+
+/* ---- Version ordinateur (écran d'au moins 1024 px de large) ----
+   Menu vertical à gauche (MenuPC.tsx), l'écran ouvert prend tout le reste.
+   Tout est dans ce bloc : sur téléphone, rien de tout ça ne s'applique. */
+@media (min-width: 1024px) {
+  .pc {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  .pc-zone {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* Menu de gauche */
+  .menu-pc {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 260px;
+    height: 100vh;
+    flex-shrink: 0;
+    padding: 20px 14px;
+    overflow-y: auto;
+    background: var(--surface);
+    border-right: 1px solid var(--bordure);
+  }
+
+  .menu-pc ul {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .menu-pc-nom {
+    padding: 0 12px;
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--texte);
+    text-decoration: none;
+  }
+
+  .menu-pc-compte {
+    display: flex;
+    flex-direction: column;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--bandeau);
+    color: var(--bandeau-texte);
+  }
+
+  .menu-pc-compte-etiquette {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--jaune);
+  }
+
+  .menu-pc-compte-titre {
+    font-size: 17px;
+    font-weight: 800;
+  }
+
+  .menu-pc-lien {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    color: var(--texte);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  a.menu-pc-lien:hover {
+    background: var(--surface-active);
+  }
+
+  .menu-pc-icone {
+    flex-shrink: 0;
+    color: var(--menu-texte, var(--texte-doux));
+  }
+
+  .menu-pc-lien.menu-pc-actif {
+    background: var(--menu-fond, var(--surface-active));
+    color: var(--menu-texte, var(--texte));
+    font-weight: 800;
+  }
+
+  .menu-pc-ferme {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .menu-pc-mention {
+    margin-left: auto;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .menu-pc-bas {
+    margin-top: auto !important;
+    padding-top: 12px !important;
+    border-top: 1px solid var(--bordure);
+  }
+
+  /* L'écran ouvert : plus large, plus aéré */
+  .pc .entete {
+    padding: 12px 40px;
+  }
+
+  /* Réglages et carte de résident sont déjà dans le menu */
+  .pc .entete-carte,
+  .pc .entete-action {
+    display: none;
+  }
+
+  .pc .contenu {
+    max-width: 1120px;
+    padding: 28px 40px 48px;
+  }
+
+  /* Tuiles de l'accueil : 3 colonnes (4 dans le parcours avant visa) */
+  .pc .tuiles {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .pc .tuiles-avant-visa {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .pc .tuile {
+    min-height: 140px;
+    padding: 18px;
+  }
+
+  .pc .tuile-large {
+    grid-column: 1 / -1;
+    min-height: 80px;
+  }
+
+  a.tuile:hover {
+    filter: brightness(0.97);
+  }
+
+  /* Listes de cartes : en grille au lieu d'une seule colonne */
+  .pc .liste-cartes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  }
+
+  .pc a.carte:hover {
+    background: var(--surface-active);
+  }
+
+  /* La fiche du bas reste centrée sur la zone de droite */
+  .pc .fiche {
+    left: 260px;
+  }
+}

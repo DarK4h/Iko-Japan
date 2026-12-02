@@ -6,6 +6,7 @@ import { Fragment, useEffect, useState, type ReactNode } from 'react'
 import { EVENEMENT_DONNEES_RECUES } from './compte/synchro'
 import { useEcran, type Ecran } from './navigation'
 import { lireProfil } from './profil'
+import MenuPC, { useEcranLarge } from './composants/MenuPC'
 import EcranAccueil from './ecrans/EcranAccueil'
 import EcranApprendre from './ecrans/EcranApprendre'
 import EcranArrivee from './ecrans/EcranArrivee'
@@ -87,6 +88,7 @@ function choisirEcran(ecran: Ecran): ReactNode {
 
 export default function App() {
   const ecran = useEcran()
+  const ecranLarge = useEcranLarge()
   const [questionnaireFait, setQuestionnaireFait] = useState(() => lireProfil() !== null)
   // Augmente quand la synchro apporte des données d'un autre appareil : l'écran se réaffiche.
   const [version, setVersion] = useState(0)
@@ -110,9 +112,18 @@ export default function App() {
   // Le Fragment avec « version » réaffiche l'écran quand des données arrivent d'un autre appareil.
   // Pas d'animation entre les écrans : sur iPhone, elle faisait de petits flashs noirs
   // (l'iPhone ne dessinait plus rien pendant quelques images à la fin du glissement).
-  return (
+  const page = (
     <div key={ecran}>
       <Fragment key={version}>{choisirEcran(ecran)}</Fragment>
+    </div>
+  )
+
+  // Sur ordinateur : menu vertical à gauche, l'écran ouvert à droite. Sur téléphone : inchangé.
+  if (!ecranLarge) return page
+  return (
+    <div className="pc">
+      <MenuPC ecran={ecran} key={version} />
+      <div className="pc-zone">{page}</div>
     </div>
   )
 }

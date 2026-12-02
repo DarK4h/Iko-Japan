@@ -48,7 +48,7 @@ export default function EcranAccueil() {
         )}
 
         {avantVisa ? (
-          <nav className="tuiles" aria-label="Modules">
+          <nav className="tuiles tuiles-avant-visa" aria-label="Modules">
             {modulesAvantVisa(lireDossier()).map((m) => (
               <Tuile key={m.id} module={m} large={TUILES_LARGES.has(m.id)} />
             ))}
