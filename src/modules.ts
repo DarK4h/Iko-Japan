@@ -130,6 +130,7 @@ export function modulesAvantVisa(dossier: ProgressionDossier): Module[] {
       titre: "J'ai obtenu mon visa !",
       description: 'Lance le compte à rebours des 12 mois',
       icone: IconConfetti,
+      vers: 'visa-obtenu',
       verrou,
     },
   ]

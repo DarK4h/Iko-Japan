@@ -2672,3 +2672,63 @@ a.tuile:active {
 .bloc-vide p {
   margin: 0;
 }
+
+/* ---- Visa obtenu : bravo et compte à rebours des 12 mois ---- */
+.visa-bravo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 16px;
+  padding: 20px 16px;
+  border-radius: var(--rayon);
+  background: var(--m-pratique);
+  color: var(--m-pratique-texte);
+  text-align: center;
+}
+
+.visa-bravo-titre {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.visa-bravo p {
+  margin: 0;
+  color: var(--texte);
+}
+
+.compte-visa {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 14px;
+  border: 2px solid var(--m-pratique-texte);
+  border-radius: var(--rayon);
+  background: var(--surface);
+}
+
+.compte-visa-icone {
+  flex-shrink: 0;
+  color: var(--m-pratique-texte);
+}
+
+.compte-visa-texte {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.compte-visa-titre {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.compte-visa-detail {
+  margin: 0;
+  color: var(--texte-doux);
+  font-size: 15px;
+}

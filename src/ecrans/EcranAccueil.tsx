@@ -3,6 +3,7 @@
 // (éligibilité, rendez-vous, dossier, dépôt, visa obtenu) et Apprendre. Voir modulesAvantVisa.
 // Le reste de l'appli arrive avec le visa.
 
+import CompteVisa from '../composants/CompteVisa'
 import EnTete from '../composants/EnTete'
 import Tuile from '../composants/Tuile'
 import { lireDossier } from '../data/dossierPvt'
@@ -41,6 +42,10 @@ export default function EcranAccueil() {
             {compte.texte} {compte.jp && <span className="sans-coupure">{compte.jp}</span>}
           </p>
         </section>
+
+        {profil?.dateVisa && etapeDuProfil(profil) === 'visa' && (
+          <CompteVisa dateVisa={profil.dateVisa} />
+        )}
 
         {avantVisa ? (
           <nav className="tuiles" aria-label="Modules">

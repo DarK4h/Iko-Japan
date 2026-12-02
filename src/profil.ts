@@ -2,6 +2,7 @@
 // enregistré sur le téléphone (localStorage). Envoyé en ligne seulement si on a un compte.
 
 import { signalerModification } from './compte/modifications'
+import { dateDuJour } from './temps'
 
 export type Niveau = 'aucun' | 'quelques-kana' | 'lit-kana' | 'bases'
 
@@ -30,6 +31,9 @@ export type Profil = {
   // Départ prévu (dossier, visa) ou jour d'arrivée (déjà au Japon), ex. « 2027-01-15 »
   date: string | null
   niveau: Niveau
+  // Date de délivrance du visa (« J'ai obtenu mon visa ! »). Absente tant qu'il n'y en a pas :
+  // jamais « undefined » (Firestore le refuse), on retire la clé à la place.
+  dateVisa?: string
 }
 
 export function etapeDuProfil(p: Profil): Etape {
@@ -86,7 +90,10 @@ export type CompteARebours = {
   jp?: string // petit mot japonais affiché à la fin, sans être coupé
 }
 
-export function compteARebours(profil: Profil | null, maintenant: Date = new Date()): CompteARebours {
+export function compteARebours(
+  profil: Profil | null,
+  maintenant: Date = new Date(),
+): CompteARebours {
   if (profil && !profil.date && etapeDuProfil(profil) === 'dossier') {
     return {
       moment: 'dossier',
@@ -145,10 +152,24 @@ export function compteARebours(profil: Profil | null, maintenant: Date = new Dat
     moment: 'sur-place',
     etiquette: 'Au Japon',
     titre: `Jour ${jourAuJapon}`,
-    texte:
-      jourAuJapon === 1
-        ? 'Bienvenue au Japon !'
-        : 'Courage pour cette nouvelle journée !',
+    texte: jourAuJapon === 1 ? 'Bienvenue au Japon !' : 'Courage pour cette nouvelle journée !',
     jp: jourAuJapon === 1 ? 'ようこそ (yōkoso)' : 'がんばって (ganbatte)',
   }
+}
+
+// ---- Visa : 12 mois pour entrer au Japon ----
+
+// Date limite d'entrée au Japon : 12 mois après la délivrance du visa.
+// (Approximation : la date exacte est écrite sur le visa.)
+export function dateLimiteEntree(dateVisa: string): string {
+  const [a, m, j] = dateVisa.split('-').map(Number)
+  const limite = new Date(a + 1, m - 1, j)
+  return dateDuJour(limite)
+}
+
+// Enregistre (ou retire, avec null) la date du visa sans toucher au reste du profil
+export function avecDateVisa(p: Profil, dateVisa: string | null): Profil {
+  const { dateVisa: _ancienne, ...reste } = p
+  void _ancienne
+  return dateVisa ? { ...reste, dateVisa } : reste
 }

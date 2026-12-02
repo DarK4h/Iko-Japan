@@ -9,7 +9,7 @@ import ZoneDangereuse from '../composants/ZoneDangereuse'
 import { revenir } from '../navigation'
 import { appliquerNiveau } from '../niveau'
 import { estEligible, lireDossier } from '../data/dossierPvt'
-import { enregistrerProfil, etapeDuProfil, lireProfil } from '../profil'
+import { avecDateVisa, enregistrerProfil, etapeDuProfil, lireProfil } from '../profil'
 
 export default function EcranReglages() {
   const profil = lireProfil()
@@ -52,7 +52,8 @@ export default function EcranReglages() {
           texteBouton="Enregistrer"
           onValider={(p) => {
             const ancienNiveau = lireProfil()?.niveau ?? null
-            enregistrerProfil(p)
+            // Le questionnaire ne connaît pas la date du visa : on la garde
+            enregistrerProfil(avecDateVisa(p, lireProfil()?.dateVisa ?? null))
             appliquerNiveau(p.niveau, ancienNiveau)
             revenir('accueil') // retour à l'écran d'avant (l'accueil, en général)
           }}
