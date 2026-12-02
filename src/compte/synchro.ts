@@ -19,7 +19,7 @@
 
 import type { Firestore } from 'firebase/firestore/lite'
 import { commeProgression, fusionnerProgressions } from '../progression'
-import { chargerAuth } from './compte'
+import { EMULATEURS, chargerAuth } from './compte'
 import {
   BLOCS,
   CLES_SYNCHRO,
@@ -58,7 +58,9 @@ function chargerFirestore(): Promise<Outils> {
   if (!outils) {
     outils = (async () => {
       const [{ auth }, mod] = await Promise.all([chargerAuth(), import('firebase/firestore/lite')])
-      return { db: mod.getFirestore(auth.app), mod }
+      const db = mod.getFirestore(auth.app)
+      if (EMULATEURS) mod.connectFirestoreEmulator(db, '127.0.0.1', 8080)
+      return { db, mod }
     })()
     outils.catch(() => {
       outils = null

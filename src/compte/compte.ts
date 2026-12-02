@@ -28,6 +28,11 @@ export function etaitConnecte(): boolean {
   }
 }
 
+// true quand l'appli tourne avec « npm run dev:test » : elle se branche alors sur le
+// Firebase d'entraînement de ce PC (npm run emulateurs), jamais sur le vrai.
+export const EMULATEURS = import.meta.env.VITE_EMULATEURS === '1'
+export const PROJET_EMULATEURS = 'demo-pvt-japan-helper'
+
 // Charge Firebase une seule fois, puis renvoie toujours le même objet.
 export function chargerAuth(): Promise<Outils> {
   if (!chargement) {
@@ -36,9 +41,16 @@ export function chargerAuth(): Promise<Outils> {
         import('firebase/app'),
         import('firebase/auth'),
       ])
-      const app = initializeApp(FIREBASE_CONFIG)
+      // En mode test (npm run dev:test), on utilise un faux projet « demo-… » :
+      // impossible de toucher au vrai Firebase par erreur.
+      const app = initializeApp(
+        EMULATEURS ? { ...FIREBASE_CONFIG, projectId: PROJET_EMULATEURS } : FIREBASE_CONFIG,
+      )
       const auth = mod.getAuth(app)
       auth.languageCode = 'fr' // e-mails de Firebase (mot de passe oublié) en français
+      if (EMULATEURS) {
+        mod.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
+      }
 
       // Connexion / déconnexion : on lance ou on arrête la synchro.
       mod.onAuthStateChanged(auth, (u) => {
