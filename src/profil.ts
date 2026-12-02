@@ -12,10 +12,13 @@ export const NIVEAUX: { id: Niveau; texte: string }[] = [
 
 export type Profil = {
   version: 1
+  pseudo?: string // comment la personne veut qu'on l'appelle (facultatif, vide = pas de pseudo)
   auJapon: boolean // déjà arrivé au Japon ?
   date: string | null // départ (si pas encore parti) ou arrivée (si déjà sur place), ex. « 2027-01-15 »
   niveau: Niveau
 }
+
+export const PSEUDO_MAX = 30 // nombre de caractères maximum
 
 const CLE = 'pvt.profil'
 

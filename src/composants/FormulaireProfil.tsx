@@ -1,8 +1,8 @@
-// Questionnaire : déjà au Japon ? date de départ (ou d'arrivée) ? niveau de japonais ?
+// Questionnaire : pseudo ? déjà au Japon ? date de départ (ou d'arrivée) ? niveau de japonais ?
 // Utilisé par l'écran de bienvenue (première ouverture) et par l'écran Réglages.
 
 import { useState, type FormEvent } from 'react'
-import { NIVEAUX, joursJusqua, type Niveau, type Profil } from '../profil'
+import { NIVEAUX, PSEUDO_MAX, joursJusqua, type Niveau, type Profil } from '../profil'
 import { dateDuJour } from '../temps'
 
 type Props = {
@@ -12,6 +12,7 @@ type Props = {
 }
 
 export default function FormulaireProfil({ initial, texteBouton, onValider }: Props) {
+  const [pseudo, setPseudo] = useState(initial?.pseudo ?? '')
   const [auJapon, setAuJapon] = useState(initial?.auJapon ?? false)
   const [date, setDate] = useState(initial?.date ?? '')
   const [dateInconnue, setDateInconnue] = useState(initial ? initial.date === null : false)
@@ -50,13 +51,35 @@ export default function FormulaireProfil({ initial, texteBouton, onValider }: Pr
       }
     }
 
-    onValider({ version: 1, auJapon, date: sansDate ? null : date, niveau })
+    // Espaces en trop retirés ; un pseudo vide n'est pas enregistré.
+    const pseudoPropre = pseudo.trim().replace(/\s+/g, ' ')
+    onValider({
+      version: 1,
+      ...(pseudoPropre ? { pseudo: pseudoPropre } : {}),
+      auJapon,
+      date: sansDate ? null : date,
+      niveau,
+    })
   }
 
   return (
     <form className="formulaire" onSubmit={valider} noValidate>
       <fieldset className="question">
-        <legend className="question-titre">1. Es-tu déjà au Japon ?</legend>
+        <legend className="question-titre">1. Comment veux-tu qu'on t'appelle ?</legend>
+        <input
+          className="champ-texte"
+          type="text"
+          value={pseudo}
+          maxLength={PSEUDO_MAX}
+          autoComplete="nickname"
+          placeholder="Ton pseudo (facultatif)"
+          onChange={(e) => setPseudo(e.target.value)}
+          aria-label="Pseudo"
+        />
+      </fieldset>
+
+      <fieldset className="question">
+        <legend className="question-titre">2. Es-tu déjà au Japon ?</legend>
         <div className="choix-segment choix-segment-large">
           <button
             type="button"
@@ -79,7 +102,7 @@ export default function FormulaireProfil({ initial, texteBouton, onValider }: Pr
 
       <fieldset className="question">
         <legend className="question-titre">
-          2. {auJapon ? "Ton jour d'arrivée au Japon" : 'Ta date de départ'}
+          3. {auJapon ? "Ton jour d'arrivée au Japon" : 'Ta date de départ'}
         </legend>
         <input
           className="champ-date"
@@ -115,7 +138,7 @@ export default function FormulaireProfil({ initial, texteBouton, onValider }: Pr
       </fieldset>
 
       <fieldset className="question">
-        <legend className="question-titre">3. As-tu déjà commencé le japonais ?</legend>
+        <legend className="question-titre">4. As-tu déjà commencé le japonais ?</legend>
         <div className="options">
           {NIVEAUX.map((n) => (
             <button

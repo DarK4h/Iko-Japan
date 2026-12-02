@@ -1786,3 +1786,8 @@ a.tuile:active {
 .reglages-compte {
   margin-bottom: 24px;
 }
+
+.fiche-compte-lien {
+  color: var(--accent);
+  font-weight: 600;
+}

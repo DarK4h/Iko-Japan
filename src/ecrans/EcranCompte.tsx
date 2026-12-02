@@ -13,6 +13,8 @@ import {
   messageErreur,
   useCompte,
 } from '../compte/compte'
+import { lienVers } from '../navigation'
+import { lireProfil } from '../profil'
 
 function CeQuiEstEnLigne() {
   return (
@@ -31,6 +33,7 @@ function CeQuiEstEnLigne() {
 
 export default function EcranCompte() {
   const etat = useCompte()
+  const pseudo = lireProfil()?.pseudo
 
   return (
     <>
@@ -71,8 +74,13 @@ export default function EcranCompte() {
               )}
               <div className="fiche-compte-texte">
                 <span className="fiche-compte-titre">Connecté</span>
-                {etat.utilisateur.displayName && (
-                  <span className="fiche-compte-nom">{etat.utilisateur.displayName}</span>
+                {/* On affiche le pseudo choisi dans l'appli, pas le nom du compte Google. */}
+                {pseudo ? (
+                  <span className="fiche-compte-nom">{pseudo}</span>
+                ) : (
+                  <a className="fiche-compte-lien" href={lienVers('reglages')}>
+                    Choisir un pseudo
+                  </a>
                 )}
                 <span className="fiche-compte-email">{etat.utilisateur.email}</span>
               </div>
