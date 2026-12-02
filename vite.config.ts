@@ -27,8 +27,8 @@ export default defineConfig(({ command, isPreview }) => ({
         scope: '.',
         display: 'standalone', // plein écran, sans la barre du navigateur
         orientation: 'portrait',
-        theme_color: '#14161c',
-        background_color: '#14161c',
+        theme_color: '#ffffff',
+        background_color: '#f3f4f7',
         icons: [
           { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },

@@ -1,17 +1,46 @@
-/* Styles de toute l'appli : mode sombre, pensé pour le téléphone. */
+/* Styles de toute l'appli, pensés pour le téléphone.
+   DA « Konbini » : fond clair, une couleur franche par module, comme la signalétique
+   d'une gare ou d'une supérette japonaise. Si le téléphone est en mode sombre,
+   l'appli passe toute seule en sombre (bloc @media plus bas). */
 
-/* ---- Couleurs et tailles réutilisées partout ---- */
+/* ---- Couleurs et tailles réutilisées partout (mode clair) ---- */
 :root {
-  --fond: #14161c;
-  --surface: #1f222b;
-  --surface-active: #2a2e3a;
-  --bordure: #2f3340;
-  --texte: #eceef3;
-  --texte-doux: #a4a9b6;
-  --accent: #ff6b81; /* rose sakura */
-  --vert: #6fd49a; /* réussi / appris */
-  --vert-fond: #18301f;
-  --vert-bord: #2f6b45;
+  --fond: #f3f4f7;
+  --surface: #ffffff;
+  --surface-active: #e9ebf0;
+  --bordure: #dcdfe6;
+  --texte: #1b1d22;
+  --texte-doux: #5d626d;
+  --accent: #1a62d6; /* bleu « Apprendre » */
+  --sur-accent: #ffffff; /* texte posé sur l'accent */
+  --bandeau: #1b1d22; /* bandeau noir du compte à rebours */
+  --bandeau-texte: #ffffff;
+  --jaune: #ffd23f;
+  --vert: #18864b; /* réussi / appris */
+  --vert-fond: #e0f5e9;
+  --vert-bord: #8fd3ad;
+  --rouge: #c0262d; /* raté / erreur */
+  --rouge-fond: #ffe3e3;
+  --ambre-texte: #6b4a00; /* alertes */
+  --ambre-fond: #fff1cc;
+  --ambre-bord: #f0cf74;
+  --ombre: rgba(20, 24, 40, 0.18);
+
+  /* Couleur de chaque module : fond de la tuile, puis couleur du texte et de l'icône */
+  --m-apprendre: #e3efff;
+  --m-apprendre-texte: #0b3d80;
+  --m-depart: #fff1cc;
+  --m-depart-texte: #6b4a00;
+  --m-arrivee: #e0f5e9;
+  --m-arrivee-texte: #0d5a33;
+  --m-logement: #ffe6d6;
+  --m-logement-texte: #7a3300;
+  --m-travail: #ece6ff;
+  --m-travail-texte: #3d2a85;
+  --m-pratique: #dcf4f4;
+  --m-pratique-texte: #0b5555;
+  --m-urgences: #ffe0e0;
+  --m-urgences-texte: #8a1010;
 
   --rayon: 16px;
   --marge: 16px;
@@ -21,11 +50,51 @@
   --police: system-ui, -apple-system, 'Segoe UI', Roboto, 'Hiragino Sans', 'Noto Sans JP',
     'Yu Gothic UI', 'Meiryo', sans-serif;
 
-  color-scheme: dark;
+  color-scheme: light dark;
   font-family: var(--police);
   color: var(--texte);
   background: var(--fond);
   -webkit-text-size-adjust: 100%;
+}
+
+/* ---- Mode sombre : mêmes noms, autres valeurs ---- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fond: #121418;
+    --surface: #1d2027;
+    --surface-active: #2a2e37;
+    --bordure: #30343e;
+    --texte: #eceef3;
+    --texte-doux: #a4a9b6;
+    --accent: #6ea8ff;
+    --sur-accent: #0b1a33;
+    --bandeau: #2a2e37;
+    --bandeau-texte: #ffffff;
+    --vert: #6fd49a;
+    --vert-fond: #17301f;
+    --vert-bord: #2f6b45;
+    --rouge: #f08a8a;
+    --rouge-fond: #3a1d22;
+    --ambre-texte: #f5d9a8;
+    --ambre-fond: #3a2a12;
+    --ambre-bord: #6b4f1f;
+    --ombre: rgba(0, 0, 0, 0.5);
+
+    --m-apprendre: #16284a;
+    --m-apprendre-texte: #a9c8ff;
+    --m-depart: #3a2e0e;
+    --m-depart-texte: #ffd97a;
+    --m-arrivee: #143424;
+    --m-arrivee-texte: #94e0b4;
+    --m-logement: #3d2414;
+    --m-logement-texte: #ffb98a;
+    --m-travail: #2a2150;
+    --m-travail-texte: #c9bbff;
+    --m-pratique: #0f3434;
+    --m-pratique-texte: #8fe0e0;
+    --m-urgences: #451a1c;
+    --m-urgences-texte: #ffb0b0;
+  }
 }
 
 *,
@@ -56,18 +125,20 @@ a {
 }
 
 /* ---- En-tête ---- */
-.entete {
+.entete-bloc {
   position: sticky;
   top: 0;
   z-index: 10;
+}
+
+.entete {
   display: flex;
   align-items: center;
   gap: 8px;
   min-height: 64px;
   /* « safe-area » : laisse de la place à l'encoche des téléphones */
   padding: calc(env(safe-area-inset-top) + 8px) var(--marge) 8px;
-  background: var(--fond);
-  border-bottom: 1px solid var(--bordure);
+  background: var(--surface);
 }
 
 .entete-retour {
@@ -87,7 +158,7 @@ a {
 .entete-titre {
   margin: 0;
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 /* ---- Contenu de l'écran ---- */
@@ -155,7 +226,7 @@ a {
   border: none;
   border-radius: 12px;
   background: var(--accent);
-  color: #1a0d10;
+  color: var(--sur-accent);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
@@ -175,9 +246,9 @@ a {
   margin: 0 0 16px;
   padding: 12px 14px;
   border-radius: 12px;
-  background: #3a2a12;
-  border: 1px solid #6b4f1f;
-  color: #f5d9a8;
+  background: var(--ambre-fond);
+  border: 1px solid var(--ambre-bord);
+  color: var(--ambre-texte);
   font-size: 15px;
 }
 
@@ -229,12 +300,12 @@ a {
 }
 
 .diagnostic-ok {
-  color: #a6e3b0;
+  color: var(--vert);
 }
 
 .diagnostic-erreur,
 .diagnostic-rien {
-  color: #f5b0b0;
+  color: var(--rouge);
 }
 
 .tuto {
@@ -395,7 +466,7 @@ a {
   background: var(--surface);
   border-top: 1px solid var(--bordure);
   border-radius: 20px 20px 0 0;
-  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 -8px 24px var(--ombre);
 }
 
 .fiche-fermer {
@@ -650,7 +721,7 @@ a {
 
 .segment-actif {
   background: var(--accent);
-  color: #1a0d10;
+  color: var(--sur-accent);
 }
 
 /* Quiz */
@@ -701,9 +772,9 @@ a {
 }
 
 .choix-faux {
-  border-color: #e06c75;
-  background: #3a1d22;
-  color: #f5b0b0;
+  border-color: var(--rouge);
+  background: var(--rouge-fond);
+  color: var(--rouge);
 }
 
 .retour {
@@ -719,12 +790,12 @@ a {
 
 .retour-bon {
   background: var(--vert-fond);
-  color: #c8f0d4;
+  color: var(--vert);
 }
 
 .retour-faux {
-  background: #3a1d22;
-  color: #f5d0d0;
+  background: var(--rouge-fond);
+  color: var(--rouge);
 }
 
 /* Compte à rebours */
@@ -770,7 +841,7 @@ a.carte:active {
 }
 
 .carte-inactive {
-  opacity: 0.45;
+  opacity: 0.6;
 }
 
 .carte-icone {
@@ -818,4 +889,109 @@ a.carte .carte-icone {
   border: 1px solid var(--bordure);
   font-size: 13px;
   color: var(--texte-doux);
+}
+
+/* ---- Accueil Konbini ---- */
+
+/* Fine rayure aux couleurs des modules, sous l'en-tête (clin d'œil à la signalétique) */
+.rayure {
+  display: flex;
+  height: 4px;
+}
+
+.rayure span {
+  flex: 1;
+}
+
+/* Bandeau du compte à rebours */
+.bandeau {
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  border-radius: var(--rayon);
+  background: var(--bandeau);
+  color: var(--bandeau-texte);
+}
+
+.bandeau-etiquette {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--jaune);
+}
+
+.bandeau-titre {
+  margin: 2px 0 0;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.bandeau-texte {
+  margin: 4px 0 0;
+  font-size: 15px;
+  opacity: 0.85;
+}
+
+/* Grille des modules : 2 colonnes, Urgences sur toute la largeur */
+.tuiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.tuile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 112px;
+  padding: 14px;
+  border-radius: var(--rayon);
+  background: var(--tuile-fond);
+  color: var(--tuile-texte);
+  transition: transform 0.1s;
+}
+
+a.tuile:active {
+  transform: scale(0.97);
+}
+
+.tuile-large {
+  grid-column: span 2;
+  flex-direction: row;
+  align-items: center;
+  min-height: 72px;
+}
+
+.tuile-titre {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.tuile-description {
+  font-size: 14px;
+  line-height: 1.3;
+  opacity: 0.85;
+}
+
+.tuile-bientot {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.75;
+}
+
+/* Icônes (dessins de la bibliothèque Tabler) */
+.icone {
+  flex-shrink: 0;
+}
+
+.carte-icone .icone {
+  color: var(--accent);
 }

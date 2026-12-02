@@ -1,26 +1,29 @@
-// Écran d'accueil : la liste des modules de l'appli.
+// Écran d'accueil : bandeau du compte à rebours, puis les 7 modules en tuiles colorées.
 
-import CarteMenu from '../composants/CarteMenu'
 import EnTete from '../composants/EnTete'
+import Tuile from '../composants/Tuile'
+import { MODULES } from '../modules'
 
 export default function EcranAccueil() {
+  const urgences = MODULES.find((m) => m.id === 'urgences')!
+  const autres = MODULES.filter((m) => m.id !== 'urgences')
+
   return (
     <>
       <EnTete titre="PVT Japan Helper" />
       <main className="contenu">
-        <p className="intro">Ton compagnon pour un PVT au Japon, un petit pas chaque jour.</p>
+        {/* Le vrai compte à rebours (J-45…) arrive à l'étape suivante, avec le questionnaire. */}
+        <section className="bandeau">
+          <p className="bandeau-etiquette">Ton PVT au Japon</p>
+          <p className="bandeau-titre">Un petit pas chaque jour</p>
+          <p className="bandeau-texte">Bientôt ici : ton compte à rebours avant le départ.</p>
+        </section>
 
-        <nav className="liste-cartes">
-          <CarteMenu
-            icone="あ"
-            titre="Kana"
-            description="Hiragana et katakana : tableaux et quiz"
-            vers="kana"
-          />
-          <CarteMenu icone="🃏" titre="Révisions" description="Flashcards à répétition espacée" />
-          <CarteMenu icone="📚" titre="Vocabulaire" description="Les mots de survie par thème" />
-          <CarteMenu icone="💬" titre="Phrases" description="Phrases utiles par situation" />
-          <CarteMenu icone="📈" titre="Progression" description="Ta série et tes révisions du jour" />
+        <nav className="tuiles" aria-label="Modules">
+          {autres.map((m) => (
+            <Tuile key={m.id} module={m} />
+          ))}
+          <Tuile module={urgences} large />
         </nav>
       </main>
     </>

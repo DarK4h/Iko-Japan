@@ -27,7 +27,7 @@ export default function EcranKana() {
 
   return (
     <>
-      <EnTete titre="Kana" retour="accueil" />
+      <EnTete titre="Kana" retour="apprendre" />
       <main className="contenu">
         <nav className="liste-cartes">
           <CarteMenu icone="☀" titre="Mes kana du jour" description={descriptionDuJour} vers="jour" />

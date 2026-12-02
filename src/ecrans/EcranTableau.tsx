@@ -54,7 +54,7 @@ export default function EcranTableau() {
           ))}
         </div>
 
-        <p className="astuce">Touche un kana pour l'entendre. En vert : les kana que tu as appris. Un point rose = une remarque à lire.</p>
+        <p className="astuce">Touche un kana pour l'entendre. En vert : les kana que tu as appris. Un point bleu = une remarque à lire.</p>
 
         {PAQUETS.filter((p) => p.alphabet === alphabet).map((p) => (
           <section key={p.titre} className="section-tableau">
