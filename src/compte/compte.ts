@@ -121,6 +121,7 @@ export function messageErreur(e: unknown): string | null {
       return "Pas de connexion internet. Il faut du réseau pour se connecter (l'appli, elle, marche hors ligne)."
     case 'auth/unauthorized-domain':
       return "Cette adresse du site n'est pas autorisée dans Firebase (Authentication → Paramètres → Domaines autorisés)."
+    case 'auth/configuration-not-found':
     case 'auth/operation-not-allowed':
       return "Ce mode de connexion n'est pas activé dans Firebase (Authentication → Sign-in method)."
     default:
