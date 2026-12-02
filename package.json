@@ -14,7 +14,8 @@
     "icones": "pwa-assets-generator",
     "apercu": "npm run build && vite preview --host",
     "dev:test": "vite --mode emulateurs --port 5174 --strictPort",
-    "emulateurs": "firebase emulators:start --project demo-pvt-japan-helper --only auth,firestore"
+    "emulateurs": "firebase emulators:start --project demo-pvt-japan-helper --only auth,firestore",
+    "verifier-vocabulaire": "node scripts/verifier-vocabulaire.ts"
   },
   "dependencies": {
     "@tabler/icons-react": "^3.55.0",

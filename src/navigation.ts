@@ -24,6 +24,8 @@ export const ECRANS = [
   'logement',
   'arrivee',
   'compte',
+  'vocabulaire',
+  'theme',
 ] as const
 export type Ecran = (typeof ECRANS)[number]
 
@@ -68,14 +70,22 @@ export function sensNavigation(): Sens {
 }
 
 // Lit l'écran demandé dans l'adresse. Si l'adresse est inconnue -> accueil.
+// Une adresse peut avoir un « paramètre » après l'écran : #/theme/konbini
 function lireEcran(): Ecran {
-  const nom = window.location.hash.replace(/^#\/?/, '')
+  const nom = window.location.hash.replace(/^#\/?/, '').split('/')[0]
   return (ECRANS as readonly string[]).includes(nom) ? (nom as Ecran) : 'accueil'
 }
 
+// Le paramètre de l'adresse actuelle (« konbini » pour #/theme/konbini), ou '' s'il n'y en a pas.
+export function parametreEcran(): string {
+  return decodeURIComponent(window.location.hash.replace(/^#\/?/, '').split('/')[1] ?? '')
+}
+
 // Donne l'adresse d'un écran, à utiliser dans un lien : <a href={lienVers('kana')}>
-export function lienVers(ecran: Ecran): string {
-  return ecran === 'accueil' ? '#/' : `#/${ecran}`
+// ou avec un paramètre : lienVers('theme', 'konbini')
+export function lienVers(ecran: Ecran, parametre?: string): string {
+  if (ecran === 'accueil') return '#/'
+  return parametre ? `#/${ecran}/${encodeURIComponent(parametre)}` : `#/${ecran}`
 }
 
 // « Hook » React : renvoie l'écran actuel et se met à jour quand l'adresse change.

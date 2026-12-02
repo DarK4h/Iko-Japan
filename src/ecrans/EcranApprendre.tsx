@@ -17,7 +17,12 @@ export default function EcranApprendre() {
             vers="kana"
           />
           <CarteMenu icone="🃏" titre="Flashcards" description="Cartes à répétition espacée" />
-          <CarteMenu icone="📚" titre="Vocabulaire" description="Les mots de survie par thème" />
+          <CarteMenu
+            icone="📚"
+            titre="Vocabulaire"
+            description="Les mots de survie par thème, avec le son"
+            vers="vocabulaire"
+          />
           <CarteMenu icone="💬" titre="Phrases" description="Phrases utiles par situation" />
           <CarteMenu icone="📈" titre="Progression" description="Ta série et tes révisions du jour" />
         </nav>
