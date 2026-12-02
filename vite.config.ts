@@ -3,7 +3,12 @@ import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ command, isPreview }) => ({
+  // En ligne, l'appli vit à https://dark4h.github.io/ejap-learning/ :
+  // la version construite (et npm run apercu) cherche donc ses fichiers sous /ejap-learning/.
+  // En développement (npm run dev), on garde l'adresse simple http://localhost:5173/
+  base: command === 'build' || isPreview ? '/ejap-learning/' : '/',
+
   plugins: [
     react(),
 
@@ -42,4 +47,4 @@ export default defineConfig({
       },
     }),
   ],
-})
+}))

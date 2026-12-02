@@ -10,8 +10,8 @@
     {
       "name": "apercu",
       "runtimeExecutable": "npx",
-      "runtimeArgs": ["vite", "preview", "--port", "4173", "--strictPort"],
-      "port": 4173
+      "runtimeArgs": ["vite", "preview", "--port", "4174", "--strictPort", "--bypass-lock"],
+      "port": 4174
     }
   ]
 }

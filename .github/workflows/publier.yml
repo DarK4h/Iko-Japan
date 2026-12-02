@@ -1,0 +1,50 @@
+# Publication automatique sur GitHub Pages.
+# À chaque envoi (push) sur la branche main, GitHub :
+#   1. vérifie les données des kana,
+#   2. construit l'appli,
+#   3. la met en ligne sur https://dark4h.github.io/ejap-learning/
+# On peut suivre l'avancement dans l'onglet « Actions » du dépôt.
+
+name: Publier l'appli
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # permet aussi de lancer à la main depuis l'onglet Actions
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Une seule publication à la fois
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run verifier-kana
+      - run: npm run build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  publier:
+    needs: construire
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - id: deploiement
+        uses: actions/deploy-pages@v4
