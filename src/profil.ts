@@ -12,12 +12,28 @@ export const NIVEAUX: { id: Niveau; texte: string }[] = [
   { id: 'bases', texte: 'Je sais déjà dire quelques phrases' },
 ]
 
+// Où en est la personne dans son PVT (question « Où en es-tu ? »)
+export type Etape = 'dossier' | 'visa' | 'japon'
+
+export const ETAPES: { id: Etape; texte: string; detail: string }[] = [
+  { id: 'dossier', texte: 'Je prépare mon dossier PVT', detail: "Je n'ai pas encore mon visa" },
+  { id: 'visa', texte: "J'ai mon visa", detail: 'Je prépare mon départ' },
+  { id: 'japon', texte: 'Je suis déjà au Japon', detail: 'Je suis sur place' },
+]
+
 export type Profil = {
   version: 1
   pseudo?: string // comment la personne veut qu'on l'appelle (facultatif, vide = pas de pseudo)
-  auJapon: boolean // déjà arrivé au Japon ?
-  date: string | null // départ (si pas encore parti) ou arrivée (si déjà sur place), ex. « 2027-01-15 »
+  // Absent dans les profils créés avant cette question : on le déduit alors de « auJapon ».
+  etape?: Etape
+  auJapon: boolean // déjà arrivé au Japon ? (gardé pour les anciennes versions de l'appli)
+  // Départ prévu (dossier, visa) ou jour d'arrivée (déjà au Japon), ex. « 2027-01-15 »
+  date: string | null
   niveau: Niveau
+}
+
+export function etapeDuProfil(p: Profil): Etape {
+  return p.etape ?? (p.auJapon ? 'japon' : 'visa')
 }
 
 export const PSEUDO_MAX = 30 // nombre de caractères maximum
@@ -60,7 +76,7 @@ export function joursJusqua(date: string, maintenant: Date = new Date()): number
   return Math.round((lireDate(date).getTime() - aujourdhui.getTime()) / 86_400_000)
 }
 
-export type Moment = 'inconnu' | 'avant' | 'jour-j' | 'sur-place'
+export type Moment = 'inconnu' | 'dossier' | 'avant' | 'jour-j' | 'sur-place'
 
 export type CompteARebours = {
   moment: Moment
@@ -71,6 +87,15 @@ export type CompteARebours = {
 }
 
 export function compteARebours(profil: Profil | null, maintenant: Date = new Date()): CompteARebours {
+  if (profil && !profil.date && etapeDuProfil(profil) === 'dossier') {
+    return {
+      moment: 'dossier',
+      etiquette: 'Ton projet PVT',
+      titre: 'Prépare ton dossier',
+      texte: 'Un petit pas chaque jour, et bientôt le visa en poche !',
+    }
+  }
+
   if (!profil?.date) {
     return {
       moment: 'inconnu',
@@ -81,6 +106,16 @@ export function compteARebours(profil: Profil | null, maintenant: Date = new Dat
   }
 
   const jours = joursJusqua(profil.date, maintenant)
+
+  // Pas encore de visa : le départ n'est qu'une idée, on parle du dossier.
+  if (etapeDuProfil(profil) === 'dossier' && jours > 0) {
+    return {
+      moment: 'dossier',
+      etiquette: 'Ton projet PVT',
+      titre: 'Prépare ton dossier',
+      texte: `Départ envisagé dans ${jours} jour${jours > 1 ? 's' : ''}. Chaque étape te rapproche du Japon !`,
+    }
+  }
 
   if (jours > 0) {
     return {

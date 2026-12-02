@@ -1,8 +1,18 @@
-// Questionnaire : pseudo ? déjà au Japon ? date de départ (ou d'arrivée) ? niveau de japonais ?
+// Questionnaire : pseudo ? où en es-tu (dossier, visa, Japon) ? date de départ (ou d'arrivée) ?
+// niveau de japonais ?
 // Utilisé par l'écran de bienvenue (première ouverture) et par l'écran Réglages.
 
 import { useState, type FormEvent } from 'react'
-import { NIVEAUX, PSEUDO_MAX, joursJusqua, type Niveau, type Profil } from '../profil'
+import {
+  ETAPES,
+  NIVEAUX,
+  PSEUDO_MAX,
+  etapeDuProfil,
+  joursJusqua,
+  type Etape,
+  type Niveau,
+  type Profil,
+} from '../profil'
 import { dateDuJour } from '../temps'
 
 type Props = {
@@ -13,7 +23,9 @@ type Props = {
 
 export default function FormulaireProfil({ initial, texteBouton, onValider }: Props) {
   const [pseudo, setPseudo] = useState(initial?.pseudo ?? '')
-  const [auJapon, setAuJapon] = useState(initial?.auJapon ?? false)
+  // Pas de réponse par défaut au premier lancement : chacun choisit sa situation.
+  const [etape, setEtape] = useState<Etape | null>(initial ? etapeDuProfil(initial) : null)
+  const auJapon = etape === 'japon'
   const [date, setDate] = useState(initial?.date ?? '')
   const [dateInconnue, setDateInconnue] = useState(initial ? initial.date === null : false)
   const [niveau, setNiveau] = useState<Niveau>(initial?.niveau ?? 'aucun')
@@ -21,14 +33,18 @@ export default function FormulaireProfil({ initial, texteBouton, onValider }: Pr
 
   const aujourdhui = dateDuJour()
 
-  function choisirAuJapon(valeur: boolean) {
-    setAuJapon(valeur)
-    if (valeur) setDateInconnue(false)
+  function choisirEtape(valeur: Etape) {
+    setEtape(valeur)
+    if (valeur === 'japon') setDateInconnue(false)
     setErreur('')
   }
 
   function valider(e: FormEvent) {
     e.preventDefault()
+    if (!etape) {
+      setErreur('Dis-nous où tu en es (question 2).')
+      return
+    }
     const sansDate = !auJapon && dateInconnue
 
     if (!sansDate) {
@@ -36,7 +52,9 @@ export default function FormulaireProfil({ initial, texteBouton, onValider }: Pr
         setErreur(
           auJapon
             ? "Indique ton jour d'arrivée au Japon."
-            : 'Indique ta date de départ, ou coche « Je ne sais pas encore ».',
+            : etape === 'dossier'
+              ? 'Indique une date approximative, ou coche « Je ne sais pas encore ».'
+              : 'Indique ta date de départ, ou coche « Je ne sais pas encore ».',
         )
         return
       }
@@ -46,7 +64,7 @@ export default function FormulaireProfil({ initial, texteBouton, onValider }: Pr
         return
       }
       if (!auJapon && jours < 0) {
-        setErreur("Cette date est passée. Si tu es déjà au Japon, réponds « Oui, j'y suis ».")
+        setErreur('Cette date est passée. Si tu es déjà au Japon, réponds « Je suis déjà au Japon ».')
         return
       }
     }
@@ -56,6 +74,7 @@ export default function FormulaireProfil({ initial, texteBouton, onValider }: Pr
     onValider({
       version: 1,
       ...(pseudoPropre ? { pseudo: pseudoPropre } : {}),
+      etape,
       auJapon,
       date: sansDate ? null : date,
       niveau,
@@ -79,30 +98,31 @@ export default function FormulaireProfil({ initial, texteBouton, onValider }: Pr
       </fieldset>
 
       <fieldset className="question">
-        <legend className="question-titre">2. Es-tu déjà au Japon ?</legend>
-        <div className="choix-segment choix-segment-large">
-          <button
-            type="button"
-            className={`segment ${!auJapon ? 'segment-actif' : ''}`}
-            aria-pressed={!auJapon}
-            onClick={() => choisirAuJapon(false)}
-          >
-            Pas encore
-          </button>
-          <button
-            type="button"
-            className={`segment ${auJapon ? 'segment-actif' : ''}`}
-            aria-pressed={auJapon}
-            onClick={() => choisirAuJapon(true)}
-          >
-            Oui, j'y suis
-          </button>
+        <legend className="question-titre">2. Où en es-tu ?</legend>
+        <div className="options">
+          {ETAPES.map((et) => (
+            <button
+              key={et.id}
+              type="button"
+              className={`option option-detail ${etape === et.id ? 'option-active' : ''}`}
+              aria-pressed={etape === et.id}
+              onClick={() => choisirEtape(et.id)}
+            >
+              <span>{et.texte}</span>
+              <span className="option-sous-texte">{et.detail}</span>
+            </button>
+          ))}
         </div>
       </fieldset>
 
       <fieldset className="question">
         <legend className="question-titre">
-          3. {auJapon ? "Ton jour d'arrivée au Japon" : 'Ta date de départ'}
+          3.{' '}
+          {auJapon
+            ? "Ton jour d'arrivée au Japon"
+            : etape === 'dossier'
+              ? 'Quand aimerais-tu partir ? (à peu près)'
+              : 'Ta date de départ'}
         </legend>
         <input
           className="champ-date"
@@ -158,8 +178,7 @@ export default function FormulaireProfil({ initial, texteBouton, onValider }: Pr
         {texteBouton}
       </button>
       <p className="astuce">
-        Tes réponses restent sur ce téléphone. Tu pourras les changer dans les réglages (⚙ sur
-        l'accueil), et y créer un compte pour les retrouver sur tes autres appareils.
+        Tu pourras changer tes réponses à tout moment dans les réglages (⚙ sur l'accueil).
       </p>
     </form>
   )

@@ -40,13 +40,14 @@ function CeQuiEstEnLigne() {
   )
 }
 
-export default function EcranCompte() {
+// « bienvenue » : ouvert depuis le tout premier écran, avant le questionnaire.
+export default function EcranCompte({ bienvenue = false }: { bienvenue?: boolean }) {
   const etat = useCompte()
   const pseudo = lireProfil()?.pseudo
 
   return (
     <>
-      <EnTete titre="Mon compte" retour="reglages" />
+      <EnTete titre="Mon compte" retour={bienvenue ? 'accueil' : 'reglages'} />
       <main className="contenu">
         {etat.statut === 'chargement' && <p className="intro">Chargement…</p>}
 
@@ -94,7 +95,13 @@ export default function EcranCompte() {
                 <span className="fiche-compte-email">{etat.utilisateur.email}</span>
               </div>
             </div>
-            <EtatSynchro />
+            {bienvenue ? (
+              <a className="bouton bouton-large" href={lienVers('accueil')}>
+                Continuer
+              </a>
+            ) : (
+              <EtatSynchro />
+            )}
             <CeQuiEstEnLigne />
             <BoutonDeconnexion />
           </>

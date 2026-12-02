@@ -19,7 +19,7 @@ export default function EcranAccueil() {
       <main className="contenu">
         <section className={`bandeau bandeau-${compte.moment}`}>
           <p className="bandeau-etiquette">{compte.etiquette}</p>
-          <p className={compte.moment === 'inconnu' ? 'bandeau-titre' : 'bandeau-compteur'}>
+          <p className={compte.moment === 'inconnu' || compte.moment === 'dossier' ? 'bandeau-titre' : 'bandeau-compteur'}>
             {compte.titre}
           </p>
           <p className="bandeau-texte">

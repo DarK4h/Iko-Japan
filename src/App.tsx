@@ -84,7 +84,7 @@ export default function App() {
 
   if (!questionnaireFait) {
     // Avant le questionnaire, on peut quand même se connecter à un compte existant.
-    if (ecran === 'compte') return <EcranCompte />
+    if (ecran === 'compte') return <EcranCompte bienvenue />
     return <EcranBienvenue onTermine={() => setQuestionnaireFait(true)} />
   }
 
