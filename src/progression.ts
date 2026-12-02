@@ -32,7 +32,7 @@ function progressionVide(): ProgressionKana {
 function enregistrer(p: ProgressionKana): ProgressionKana {
   try {
     localStorage.setItem(CLE, JSON.stringify(p))
-    signalerModification()
+    signalerModification('kana')
   } catch {
     // stockage indisponible (navigation privée…) : on continue sans sauvegarder
   }
@@ -120,3 +120,62 @@ export function changerParJour(p: ProgressionKana, parJour: ParJour): Progressio
 }
 
 export const NOMBRE_TOTAL_KANA = ORDRE_APPRENTISSAGE.length
+
+// ---------- Fusion entre deux appareils (synchro du compte) ----------
+
+// Vérifie qu'une donnée venue d'ailleurs ressemble bien à une progression.
+export function commeProgression(x: unknown): ProgressionKana | null {
+  const p = x as Partial<ProgressionKana> | null
+  if (!p || p.version !== 1 || !Array.isArray(p.appris)) return null
+  return { ...progressionVide(), ...p, cartes: p.cartes && typeof p.cartes === 'object' ? p.cartes : {} }
+}
+
+// Entre deux cartes du même kana, on garde celle qui a le plus d'historique
+// (plus de révisions = plus à jour). À égalité : celle dont la révision est la plus lointaine.
+function meilleureCarte(a: Carte, b: Carte): Carte {
+  const na = a.reussites + a.echecs
+  const nb = b.reussites + b.echecs
+  if (na !== nb) return na > nb ? a : b
+  return a.prochaine >= b.prochaine ? a : b
+}
+
+// Fusionne la progression de deux appareils sans rien perdre :
+//  - kana appris : on additionne les deux listes ;
+//  - révisions : pour chaque kana, la carte la plus à jour ;
+//  - réglage « kana par jour » : celui de la copie modifiée le plus récemment ;
+//  - lot du jour : celui du jour le plus récent, sans les kana déjà appris ailleurs.
+export function fusionnerProgressions(
+  a: ProgressionKana | null,
+  b: ProgressionKana | null,
+  bPlusRecente: boolean,
+): ProgressionKana | null {
+  if (!a) return b
+  if (!b) return a
+  const recente = bPlusRecente ? b : a
+
+  const appris = [...new Set([...a.appris, ...b.appris])]
+
+  const cartes: Record<string, Carte> = { ...a.cartes }
+  for (const [id, carte] of Object.entries(b.cartes)) {
+    cartes[id] = cartes[id] ? meilleureCarte(cartes[id], carte) : carte
+  }
+
+  const base = a.jour === b.jour ? recente : a.jour > b.jour ? a : b
+  const lotTermine = a.jour === b.jour ? a.lotTermine || b.lotTermine : base.lotTermine
+  const fusion: ProgressionKana = {
+    version: 1,
+    appris,
+    parJour: recente.parJour,
+    jour: base.jour,
+    lot: base.lot,
+    lotTermine,
+    cartes,
+  }
+  // Lot pas fini mais certains de ses kana ont été appris sur l'autre appareil :
+  // on prépare un lot neuf de la même taille avec les suivants.
+  const dejaAppris = new Set(appris)
+  if (!lotTermine && fusion.lot.some((id) => dejaAppris.has(id))) {
+    fusion.lot = prochainsKana(fusion, fusion.lot.length || fusion.parJour)
+  }
+  return fusion
+}

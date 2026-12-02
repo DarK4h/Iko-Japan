@@ -1,32 +1,58 @@
-// Synchro avec le compte : envoie la progression dans la base en ligne (Firestore).
+// Synchro avec le compte : la progression dans les deux sens, entre l'appareil et la base
+// en ligne (Firestore).
 //
 // Fonctionnement :
 //   - l'appareil garde toujours sa copie (localStorage) : l'appli marche hors ligne ;
-//   - à chaque changement, on attend un peu (pour regrouper), puis on envoie tout en ligne ;
-//   - sans réseau, on note « à envoyer » et on réessaie dès que le réseau revient.
+//   - à chaque synchro, on lit la copie en ligne, on FUSIONNE avec celle de l'appareil,
+//     puis on enregistre le résultat des deux côtés (rien n'est perdu) ;
+//   - on synchronise : à la connexion, à l'ouverture de l'appli, après chaque changement
+//     (regroupés), quand on revient dans l'appli et quand le réseau revient.
 //
-// Ce fichier n'est chargé que si quelqu'un est connecté.
+// Règles de fusion :
+//   - kana : on additionne (voir fusionnerProgressions dans progression.ts) ;
+//   - démarches cochées et profil : la copie modifiée le plus récemment gagne ;
+//   - premier lien d'un appareil avec le compte : le profil en ligne gagne,
+//     et les démarches cochées des deux côtés s'additionnent.
+//
+// Ce fichier ne charge Firebase que si quelqu'un est connecté.
 // On utilise « Firestore Lite » : plus léger, il suffit pour lire et écrire un document.
 
 import type { Firestore } from 'firebase/firestore/lite'
+import { commeProgression, fusionnerProgressions } from '../progression'
 import { chargerAuth } from './compte'
-import { CLES_SYNCHRO, CLE_EN_ATTENTE, EVENEMENT_MODIFICATION } from './modifications'
+import {
+  BLOCS,
+  CLES_SYNCHRO,
+  CLE_EN_ATTENTE,
+  EVENEMENT_MODIFICATION,
+  enregistrerDates,
+  lireDates,
+  type Bloc,
+  type Dates,
+} from './modifications'
 
-const CLE_DERNIERE = 'pvt.synchro.derniere' // date du dernier envoi réussi
+const CLE_DERNIERE = 'pvt.synchro.derniere' // date de la dernière synchro réussie
+const CLE_LIE_A = 'pvt.synchro.lieA' // identifiant du compte avec lequel cet appareil est déjà synchronisé
+
 export const EVENEMENT_ETAT = 'pvt:synchro-etat'
+export const EVENEMENT_DONNEES_RECUES = 'pvt:donnees-recues'
 
 const ATTENTE_MS = 1500 // on regroupe les changements faits en moins d'1,5 s
+const PAUSE_RETOUR_MS = 30_000 // en revenant dans l'appli, au plus une synchro toutes les 30 s
 
 type Outils = {
   db: Firestore
   mod: typeof import('firebase/firestore/lite')
 }
 
+type Donnees = Record<Bloc, unknown>
+
 let outils: Promise<Outils> | null = null
 let uid: string | null = null
 let minuteur: ReturnType<typeof setTimeout> | undefined
-let envoiEnCours = false
+let enCours = false
 let ecouteursPoses = false
+let derniereTentative = 0
 
 function chargerFirestore(): Promise<Outils> {
   if (!outils) {
@@ -41,9 +67,28 @@ function chargerFirestore(): Promise<Outils> {
   return outils
 }
 
+// ---- Petits outils de stockage ----
+
+function lire(cle: string): string | null {
+  try {
+    return localStorage.getItem(cle)
+  } catch {
+    return null
+  }
+}
+
+function ecrire(cle: string, valeur: string | null): void {
+  try {
+    if (valeur === null) localStorage.removeItem(cle)
+    else localStorage.setItem(cle, valeur)
+  } catch {
+    // stockage indisponible
+  }
+}
+
 function lireJson(cle: string): unknown {
   try {
-    const brut = localStorage.getItem(cle)
+    const brut = lire(cle)
     return brut ? JSON.parse(brut) : null
   } catch {
     return null
@@ -51,54 +96,128 @@ function lireJson(cle: string): unknown {
 }
 
 function enAttente(): boolean {
-  try {
-    return localStorage.getItem(CLE_EN_ATTENTE) === '1'
-  } catch {
-    return false
-  }
+  return lire(CLE_EN_ATTENTE) === '1'
 }
 
 function prevenirChangementEtat() {
   window.dispatchEvent(new Event(EVENEMENT_ETAT))
 }
 
-// Envoie toutes les données synchronisées en une fois (un seul document par personne).
-async function envoyer(): Promise<void> {
-  if (!uid || envoiEnCours) return
+// ---- Fusion ----
+
+function etapesFaites(x: unknown): string[] {
+  const f = (x as { faites?: unknown } | null)?.faites
+  return Array.isArray(f) ? f.filter((e): e is string => typeof e === 'string') : []
+}
+
+function estProfil(x: unknown): boolean {
+  return (x as { version?: unknown } | null)?.version === 1
+}
+
+function fusionner(
+  local: Donnees,
+  datesLocales: Dates,
+  enLigne: Donnees,
+  datesEnLigne: Dates,
+  premierLien: boolean,
+): Donnees {
+  const plusRecentEnLigne = (b: Bloc) => (datesEnLigne[b] ?? 0) > (datesLocales[b] ?? 0)
+
+  // Profil
+  let profil: unknown
+  if (!estProfil(enLigne.profil)) profil = local.profil
+  else if (!estProfil(local.profil)) profil = enLigne.profil
+  else if (premierLien) profil = enLigne.profil
+  else profil = plusRecentEnLigne('profil') ? enLigne.profil : local.profil
+
+  // Démarches cochées
+  let arrivee: unknown
+  if (enLigne.arrivee === null) arrivee = local.arrivee
+  else if (local.arrivee === null) arrivee = enLigne.arrivee
+  else if (premierLien) {
+    arrivee = { faites: [...new Set([...etapesFaites(local.arrivee), ...etapesFaites(enLigne.arrivee)])] }
+  } else arrivee = plusRecentEnLigne('arrivee') ? enLigne.arrivee : local.arrivee
+
+  // Kana
+  const kana = fusionnerProgressions(
+    commeProgression(local.kana),
+    commeProgression(enLigne.kana),
+    plusRecentEnLigne('kana'),
+  )
+
+  return { profil: profil ?? null, kana: kana ?? null, arrivee: arrivee ?? null }
+}
+
+// ---- Synchro ----
+
+async function synchroniser(): Promise<void> {
+  if (!uid || enCours) return
   if (!navigator.onLine) return // on réessaiera à l'événement « online »
-  envoiEnCours = true
+  enCours = true
+  derniereTentative = Date.now()
   const pourQui = uid
   try {
     const { db, mod } = await chargerFirestore()
-    // On retire le drapeau AVANT de lire : un changement fait pendant l'envoi le remettra.
-    localStorage.removeItem(CLE_EN_ATTENTE)
-    await mod.setDoc(mod.doc(db, 'utilisateurs', pourQui), {
-      version: 1,
+    const ref = mod.doc(db, 'utilisateurs', pourQui)
+
+    // On retire le drapeau AVANT de lire : un changement fait pendant la synchro le remettra.
+    ecrire(CLE_EN_ATTENTE, null)
+    const local: Donnees = {
       profil: lireJson(CLES_SYNCHRO.profil),
       kana: lireJson(CLES_SYNCHRO.kana),
       arrivee: lireJson(CLES_SYNCHRO.arrivee),
-      misAJourLe: mod.serverTimestamp(),
+    }
+    const datesLocales = lireDates()
+    const premierLien = lire(CLE_LIE_A) !== pourQui
+
+    // Transaction : lire puis écrire d'un seul coup, même si un autre appareil écrit en même temps.
+    const { resultat, dates } = await mod.runTransaction(db, async (tx) => {
+      const doc = await tx.get(ref)
+      let resultat = local
+      let dates: Dates = datesLocales
+      if (doc.exists()) {
+        const d = doc.data()
+        const enLigne: Donnees = { profil: d.profil ?? null, kana: d.kana ?? null, arrivee: d.arrivee ?? null }
+        const datesEnLigne: Dates = d.dates && typeof d.dates === 'object' ? d.dates : {}
+        resultat = fusionner(local, datesLocales, enLigne, datesEnLigne, premierLien)
+        dates = {}
+        for (const b of BLOCS) dates[b] = Math.max(datesLocales[b] ?? 0, datesEnLigne[b] ?? 0)
+      }
+      tx.set(ref, { version: 1, ...resultat, dates, misAJourLe: mod.serverTimestamp() })
+      return { resultat, dates }
     })
-    localStorage.setItem(CLE_DERNIERE, new Date().toISOString())
+
+    // Si quelque chose a changé sur l'appareil pendant la synchro, on n'écrase rien :
+    // une nouvelle synchro va refusionner.
+    if (!enAttente()) {
+      let recu = false
+      for (const b of BLOCS) {
+        const nouveau = resultat[b] === null ? null : JSON.stringify(resultat[b])
+        if (nouveau !== null && nouveau !== JSON.stringify(local[b])) {
+          ecrire(CLES_SYNCHRO[b], nouveau)
+          recu = true
+        }
+      }
+      enregistrerDates(dates)
+      ecrire(CLE_LIE_A, pourQui)
+      if (recu) window.dispatchEvent(new Event(EVENEMENT_DONNEES_RECUES))
+    }
+    ecrire(CLE_DERNIERE, new Date().toISOString())
   } catch (e) {
     // Échec (réseau coupé, règles…) : on garde « à envoyer » pour réessayer plus tard.
-    try {
-      localStorage.setItem(CLE_EN_ATTENTE, '1')
-    } catch {
-      // rien
-    }
-    console.warn('Synchro : envoi impossible pour le moment', e)
+    ecrire(CLE_EN_ATTENTE, '1')
+    console.warn('Synchro impossible pour le moment', e)
   } finally {
-    envoiEnCours = false
+    enCours = false
     prevenirChangementEtat()
-    // Si quelque chose a changé pendant l'envoi, on renvoie.
-    if (uid && enAttente() && navigator.onLine) planifierEnvoi()
+    // Si quelque chose a changé pendant la synchro, on recommence.
+    if (uid && enAttente() && navigator.onLine) planifier()
   }
 }
 
-function planifierEnvoi() {
+function planifier() {
   clearTimeout(minuteur)
-  minuteur = setTimeout(envoyer, ATTENTE_MS)
+  minuteur = setTimeout(synchroniser, ATTENTE_MS)
 }
 
 function poserEcouteurs() {
@@ -106,16 +225,22 @@ function poserEcouteurs() {
   ecouteursPoses = true
   window.addEventListener(EVENEMENT_MODIFICATION, () => {
     prevenirChangementEtat()
-    if (uid) planifierEnvoi()
+    if (uid) planifier()
   })
   window.addEventListener('online', () => {
-    if (uid && enAttente()) planifierEnvoi()
+    if (uid) planifier()
   })
-  // Quand on quitte l'appli (ou change d'onglet), on envoie tout de suite ce qui reste.
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden' && uid && enAttente()) {
-      clearTimeout(minuteur)
-      void envoyer()
+    if (!uid) return
+    if (document.visibilityState === 'hidden') {
+      // On quitte l'appli : on envoie tout de suite ce qui reste.
+      if (enAttente()) {
+        clearTimeout(minuteur)
+        void synchroniser()
+      }
+    } else if (Date.now() - derniereTentative > PAUSE_RETOUR_MS) {
+      // On revient dans l'appli : on récupère ce qui a pu changer sur un autre appareil.
+      planifier()
     }
   })
 }
@@ -123,21 +248,15 @@ function poserEcouteurs() {
 // Appelé quand quelqu'un se connecte (ou à l'ouverture de l'appli, s'il était déjà connecté).
 export function surConnexion(id: string): void {
   poserEcouteurs()
-  const nouveau = uid !== id
   uid = id
-  // Étape J2 : on envoie la copie de l'appareil. (La fusion entre appareils arrive à l'étape J3.)
-  if (nouveau || enAttente()) planifierEnvoi()
+  planifier()
 }
 
 export function surDeconnexion(): void {
   uid = null
   clearTimeout(minuteur)
-  try {
-    localStorage.removeItem(CLE_DERNIERE)
-    localStorage.removeItem(CLE_EN_ATTENTE)
-  } catch {
-    // rien
-  }
+  ecrire(CLE_DERNIERE, null)
+  ecrire(CLE_EN_ATTENTE, null)
   prevenirChangementEtat()
 }
 
@@ -147,12 +266,6 @@ export type EtatSynchro =
 
 export function lireEtatSynchro(): EtatSynchro {
   if (enAttente()) return { statut: 'a-envoyer', horsLigne: !navigator.onLine }
-  let derniere: Date | null = null
-  try {
-    const brut = localStorage.getItem(CLE_DERNIERE)
-    if (brut) derniere = new Date(brut)
-  } catch {
-    // rien
-  }
-  return { statut: 'a-jour', derniere }
+  const brut = lire(CLE_DERNIERE)
+  return { statut: 'a-jour', derniere: brut ? new Date(brut) : null }
 }

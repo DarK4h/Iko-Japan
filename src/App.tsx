@@ -1,7 +1,9 @@
 // Composant principal : choisit quel écran afficher selon l'adresse.
-// À la toute première ouverture, on affiche d'abord le questionnaire de bienvenue.
+// À la toute première ouverture, on affiche d'abord le questionnaire de bienvenue
+// (ou l'écran « Mon compte », pour celles et ceux qui ont déjà un compte).
 
-import { useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useState, type ReactNode } from 'react'
+import { EVENEMENT_DONNEES_RECUES } from './compte/synchro'
 import { sensNavigation, useEcran, type Ecran } from './navigation'
 import { lireProfil } from './profil'
 import EcranAccueil from './ecrans/EcranAccueil'
@@ -52,14 +54,30 @@ function choisirEcran(ecran: Ecran): ReactNode {
 export default function App() {
   const ecran = useEcran()
   const [questionnaireFait, setQuestionnaireFait] = useState(() => lireProfil() !== null)
+  // Augmente quand la synchro apporte des données d'un autre appareil : l'écran se réaffiche.
+  const [version, setVersion] = useState(0)
 
-  if (!questionnaireFait) return <EcranBienvenue onTermine={() => setQuestionnaireFait(true)} />
+  useEffect(() => {
+    const quandDonneesRecues = () => {
+      setVersion((v) => v + 1)
+      if (lireProfil() !== null) setQuestionnaireFait(true) // profil récupéré du compte
+    }
+    window.addEventListener(EVENEMENT_DONNEES_RECUES, quandDonneesRecues)
+    return () => window.removeEventListener(EVENEMENT_DONNEES_RECUES, quandDonneesRecues)
+  }, [])
+
+  if (!questionnaireFait) {
+    // Avant le questionnaire, on peut quand même se connecter à un compte existant.
+    if (ecran === 'compte') return <EcranCompte />
+    return <EcranBienvenue onTermine={() => setQuestionnaireFait(true)} />
+  }
 
   // Petite animation de glissement à chaque changement d'écran (voir .page dans index.css).
   // « key » change avec l'écran : React recrée le bloc, donc l'animation se rejoue.
+  // Le Fragment avec « version » réaffiche l'écran (sans animation) quand des données arrivent.
   return (
     <div key={ecran} className={`page page-${sensNavigation()}`}>
-      {choisirEcran(ecran)}
+      <Fragment key={version}>{choisirEcran(ecran)}</Fragment>
     </div>
   )
 }

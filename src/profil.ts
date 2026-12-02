@@ -39,7 +39,7 @@ export function lireProfil(): Profil | null {
 export function enregistrerProfil(p: Profil): void {
   try {
     localStorage.setItem(CLE, JSON.stringify(p))
-    signalerModification()
+    signalerModification('profil')
   } catch {
     // stockage indisponible (navigation privée…) : on continue sans sauvegarder
   }

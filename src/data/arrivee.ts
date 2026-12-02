@@ -191,7 +191,7 @@ export function lireEtapesFaites(): string[] {
 export function enregistrerEtapesFaites(faites: string[]): void {
   try {
     localStorage.setItem(CLE, JSON.stringify({ faites }))
-    signalerModification()
+    signalerModification('arrivee')
   } catch {
     // stockage indisponible : tant pis, rien de grave
   }

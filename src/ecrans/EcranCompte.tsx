@@ -22,9 +22,9 @@ function CeQuiEstEnLigne() {
   return (
     <div className="info-compte">
       <p>
-        <strong>Avec un compte</strong>, tu retrouveras ta progression (kana, démarches cochées,
-        date de départ) est sauvegardée en ligne. Bientôt, tu pourras la retrouver sur tes autres
-        appareils.
+        <strong>Avec un compte</strong>, ta progression (kana, démarches cochées, pseudo,
+        date de départ) est sauvegardée en ligne : connecte-toi avec le même compte sur un autre
+        appareil pour la retrouver.
       </p>
       <p>
         <strong>Tes documents</strong> (visa, carte de résident, photos) restent uniquement sur ce
