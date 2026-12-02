@@ -5,6 +5,7 @@ import { IconUserCircle } from '@tabler/icons-react'
 import CarteMenu from '../composants/CarteMenu'
 import EnTete from '../composants/EnTete'
 import FormulaireProfil from '../composants/FormulaireProfil'
+import ZoneDangereuse from '../composants/ZoneDangereuse'
 import { lienVers } from '../navigation'
 import { enregistrerProfil, lireProfil } from '../profil'
 
@@ -29,6 +30,7 @@ export default function EcranReglages() {
             window.location.hash = lienVers('accueil') // retour à l'accueil
           }}
         />
+        <ZoneDangereuse />
       </main>
     </>
   )

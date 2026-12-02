@@ -122,6 +122,39 @@ export async function creerCompteEmail(email: string, motDePasse: string): Promi
   await mod.createUserWithEmailAndPassword(auth, email.trim(), motDePasse)
 }
 
+// true si le compte se connecte avec e-mail + mot de passe (sinon : Google).
+export function compteAvecMotDePasse(u: User): boolean {
+  return u.providerData.some((p) => p.providerId === 'password')
+}
+
+// Supprimer un compte demande une connexion récente : on redemande donc le mot de passe
+// (ou on rouvre la fenêtre Google) juste avant.
+async function reconnecter(motDePasse: string): Promise<User> {
+  const { auth, mod } = await chargerAuth()
+  const u = auth.currentUser
+  if (!u) throw Object.assign(new Error('Pas connecté'), { code: 'auth/no-current-user' })
+  if (compteAvecMotDePasse(u) && u.email) {
+    await mod.reauthenticateWithCredential(u, mod.EmailAuthProvider.credential(u.email, motDePasse))
+  } else {
+    const fournisseur = new mod.GoogleAuthProvider()
+    fournisseur.setCustomParameters({ prompt: 'select_account' })
+    await mod.reauthenticateWithPopup(u, fournisseur)
+  }
+  return u
+}
+
+// Supprime pour de bon : la copie en ligne, puis le compte lui-même.
+// (supprimerEnLigne est passé en paramètre pour ne pas charger la synchro ici.)
+export async function supprimerCompte(
+  motDePasse: string,
+  supprimerEnLigne: (id: string) => Promise<void>,
+): Promise<void> {
+  const u = await reconnecter(motDePasse)
+  const { mod } = await chargerAuth()
+  await supprimerEnLigne(u.uid)
+  await mod.deleteUser(u)
+}
+
 export async function envoyerMotDePasseOublie(email: string): Promise<void> {
   const { auth, mod } = await chargerAuth()
   await mod.sendPasswordResetEmail(auth, email.trim())
@@ -156,6 +189,11 @@ export function messageErreur(e: unknown): string | null {
       return 'Mot de passe trop court : il faut au moins 6 caractères.'
     case 'auth/too-many-requests':
       return "Trop d'essais. Attends quelques minutes avant de réessayer."
+    case 'auth/user-mismatch':
+      return "Ce n'est pas le compte connecté : choisis le même compte Google."
+    case 'auth/requires-recent-login':
+      return 'Par sécurité, déconnecte-toi puis reconnecte-toi, et réessaie.'
+    case 'hors-ligne':
     case 'auth/network-request-failed':
       return "Pas de connexion internet. Il faut du réseau pour se connecter (l'appli, elle, marche hors ligne)."
     case 'auth/unauthorized-domain':

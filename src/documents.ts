@@ -135,6 +135,11 @@ export function supprimerPhoto(id: string): Promise<unknown> {
   return transaction('readwrite', (m) => m.delete(id))
 }
 
+// Efface toutes les photos (« Tout effacer de ce téléphone », case « documents » cochée).
+export function supprimerToutesLesPhotos(): Promise<unknown> {
+  return transaction('readwrite', (m) => m.clear())
+}
+
 // Réduit une photo du téléphone (souvent 4 000 px, plusieurs Mo) à 1 600 px de large maximum :
 // elle reste lisible et prend beaucoup moins de place.
 export async function reduirePhoto(fichier: File, tailleMax = 1600): Promise<Blob> {

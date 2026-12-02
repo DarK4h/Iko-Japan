@@ -37,6 +37,16 @@ import {
 
 const CLE_DERNIERE = 'pvt.synchro.derniere' // date de la dernière synchro réussie
 const CLE_LIE_A = 'pvt.synchro.lieA' // identifiant du compte avec lequel cet appareil est déjà synchronisé
+// Heure de la dernière « remise à zéro » déjà appliquée sur cet appareil.
+const CLE_REMISE_VUE = 'pvt.synchro.remiseVue'
+
+// Blocs effacés par « Remettre ma progression à zéro » (le profil, lui, est gardé).
+export const BLOCS_PROGRESSION: Bloc[] = ['kana', 'arrivee', 'vocabulaire', 'activite']
+
+// Les dates en ligne contiennent aussi « remiseAZero » : l'heure de la dernière remise à zéro.
+// Les autres appareils la voient à leur synchro suivante et effacent alors leur copie
+// (sinon la fusion, qui additionne, ferait revenir l'ancienne progression).
+type DatesEnLigne = Dates & { remiseAZero?: number }
 
 export const EVENEMENT_ETAT = 'pvt:synchro-etat'
 export const EVENEMENT_DONNEES_RECUES = 'pvt:donnees-recues'
@@ -201,23 +211,55 @@ async function synchroniser(): Promise<void> {
     const local = Object.fromEntries(BLOCS.map((b) => [b, lireJson(CLES_SYNCHRO[b])])) as Donnees
     const datesLocales = lireDates()
     const premierLien = lire(CLE_LIE_A) !== pourQui
+    const remiseVue = Number(lire(CLE_REMISE_VUE)) || 0
 
     // Transaction : lire puis écrire d'un seul coup, même si un autre appareil écrit en même temps.
     // Limite de 30 s : si Firebase ne répond jamais, on abandonne et on réessaiera plus tard
     // (sinon la synchro resterait bloquée jusqu'au redémarrage de l'appli).
-    const { resultat, dates } = await avecLimite(
+    const { resultat, dates, remiseEnLigne, remiseAppliquee, supprimeAilleurs } = await avecLimite(
       30_000,
       mod.runTransaction(db, async (tx) => {
         const doc = await tx.get(ref)
+        // Cet appareil était déjà synchronisé, mais plus rien en ligne : le compte a été
+        // supprimé depuis un autre appareil. On n'écrit rien (sinon on recréerait les données).
+        if (!doc.exists() && !premierLien) {
+          return {
+            resultat: local,
+            dates: datesLocales,
+            remiseEnLigne: 0,
+            remiseAppliquee: false,
+            supprimeAilleurs: true,
+          }
+        }
         let resultat = local
-        let dates: Dates = datesLocales
+        let dates: DatesEnLigne = datesLocales
+        let remiseEnLigne = 0
+        let remiseAppliquee = false
         if (doc.exists()) {
           const d = doc.data()
           const enLigne = Object.fromEntries(BLOCS.map((b) => [b, d[b] ?? null])) as Donnees
-          const datesEnLigne: Dates = d.dates && typeof d.dates === 'object' ? d.dates : {}
-          resultat = fusionner(local, datesLocales, enLigne, datesEnLigne, premierLien)
+          const datesEnLigne: DatesEnLigne = d.dates && typeof d.dates === 'object' ? d.dates : {}
+          remiseEnLigne =
+            typeof datesEnLigne.remiseAZero === 'number' ? datesEnLigne.remiseAZero : 0
+
+          // Progression remise à zéro depuis un autre appareil : on oublie celle de cet appareil.
+          // (Pas au premier lien : la progression de cet appareil n'a jamais fait partie du compte.)
+          let localUtilise = local
+          let datesUtilisees = datesLocales
+          if (!premierLien && remiseEnLigne > remiseVue) {
+            localUtilise = { ...local }
+            datesUtilisees = { ...datesLocales }
+            for (const b of BLOCS_PROGRESSION) {
+              localUtilise[b] = null
+              delete datesUtilisees[b]
+            }
+            remiseAppliquee = true
+          }
+
+          resultat = fusionner(localUtilise, datesUtilisees, enLigne, datesEnLigne, premierLien)
           dates = {}
-          for (const b of BLOCS) dates[b] = Math.max(datesLocales[b] ?? 0, datesEnLigne[b] ?? 0)
+          for (const b of BLOCS) dates[b] = Math.max(datesUtilisees[b] ?? 0, datesEnLigne[b] ?? 0)
+          if (remiseEnLigne) dates.remiseAZero = remiseEnLigne
         }
         tx.set(ref, {
           version: 1,
@@ -225,9 +267,20 @@ async function synchroniser(): Promise<void> {
           dates,
           misAJourLe: mod.serverTimestamp(),
         })
-        return { resultat, dates }
+        return { resultat, dates, remiseEnLigne, remiseAppliquee, supprimeAilleurs: false }
       }),
     )
+
+    if (supprimeAilleurs) {
+      // On se déconnecte ; la progression reste sur l'appareil, utilisable sans compte.
+      uid = null
+      ecrire(CLE_LIE_A, null)
+      ecrire(CLE_EN_ATTENTE, null)
+      const { auth } = await chargerAuth()
+      const { signOut } = await import('firebase/auth')
+      await signOut(auth)
+      return
+    }
 
     // Si quelque chose a changé sur l'appareil pendant la synchro, on n'écrase rien :
     // une nouvelle synchro va refusionner.
@@ -238,10 +291,14 @@ async function synchroniser(): Promise<void> {
         if (nouveau !== null && nouveau !== JSON.stringify(local[b])) {
           ecrire(CLES_SYNCHRO[b], nouveau)
           recu = true
+        } else if (nouveau === null && remiseAppliquee && local[b] !== null) {
+          ecrire(CLES_SYNCHRO[b], null) // effacé par la remise à zéro
+          recu = true
         }
       }
-      enregistrerDates(dates)
+      enregistrerDates(sansRemise(dates))
       ecrire(CLE_LIE_A, pourQui)
+      if (remiseEnLigne) ecrire(CLE_REMISE_VUE, String(remiseEnLigne))
       if (recu) window.dispatchEvent(new Event(EVENEMENT_DONNEES_RECUES))
     }
     ecrire(CLE_DERNIERE, new Date().toISOString())
@@ -256,6 +313,93 @@ async function synchroniser(): Promise<void> {
     prevenirChangementEtat()
     // Si quelque chose a changé pendant la synchro, on recommence.
     if (uid && enAttente() && navigator.onLine) planifier(delaiEchec || ATTENTE_MS)
+  }
+}
+
+// Sur l'appareil, on ne garde que les dates des blocs (pas « remiseAZero »).
+function sansRemise(dates: DatesEnLigne): Dates {
+  const resultat: Dates = {}
+  for (const b of BLOCS) if (dates[b] !== undefined) resultat[b] = dates[b]
+  return resultat
+}
+
+// Attend la fin d'une synchro en cours, puis bloque les suivantes (enCours = true)
+// le temps d'une opération spéciale (remise à zéro, suppression du compte).
+async function prendreLaMain(): Promise<void> {
+  clearTimeout(minuteur)
+  while (enCours) await new Promise((r) => setTimeout(r, 200))
+  enCours = true
+}
+
+// Identifiant du compte connecté (attend que Firebase sache qui est connecté).
+async function compteConnecte(): Promise<string | null> {
+  if (uid) return uid
+  const { auth } = await chargerAuth()
+  await auth.authStateReady()
+  return auth.currentUser?.uid ?? null
+}
+
+// « Remettre ma progression à zéro » : kana, flashcards, série de jours, démarches cochées.
+// Garde le profil, le compte et les documents. Avec un compte, la copie en ligne est
+// remise à zéro aussi, et les autres appareils suivront à leur prochaine synchro.
+export async function remettreProgressionAZero(avecCompte: boolean): Promise<void> {
+  const maintenant = Date.now()
+  if (avecCompte) {
+    if (!navigator.onLine) throw Object.assign(new Error('hors ligne'), { code: 'hors-ligne' })
+    const id = await compteConnecte()
+    if (id) {
+      await prendreLaMain()
+      try {
+        const { db, mod } = await chargerFirestore()
+        const ref = mod.doc(db, 'utilisateurs', id)
+        await avecLimite(
+          30_000,
+          mod.runTransaction(db, async (tx) => {
+            const doc = await tx.get(ref)
+            const d = doc.exists() ? doc.data() : {}
+            const dates: DatesEnLigne = {
+              ...(d.dates && typeof d.dates === 'object' ? d.dates : {}),
+              remiseAZero: maintenant,
+            }
+            for (const b of BLOCS_PROGRESSION) dates[b] = maintenant
+            tx.set(ref, {
+              version: 1,
+              profil: d.profil ?? lireJson(CLES_SYNCHRO.profil),
+              kana: null,
+              arrivee: null,
+              vocabulaire: null,
+              activite: null,
+              dates,
+              misAJourLe: mod.serverTimestamp(),
+            })
+          }),
+        )
+        ecrire(CLE_REMISE_VUE, String(maintenant))
+        ecrire(CLE_LIE_A, id)
+      } finally {
+        enCours = false
+      }
+    }
+  }
+  for (const b of BLOCS_PROGRESSION) ecrire(CLES_SYNCHRO[b], null)
+  const dates = lireDates()
+  for (const b of BLOCS_PROGRESSION) dates[b] = maintenant
+  enregistrerDates(dates)
+  // Pas d'événement « données reçues » ici : il recréerait l'écran des réglages et
+  // effacerait le message « C'est fait ». Les autres écrans relisent tout en s'ouvrant.
+  prevenirChangementEtat()
+}
+
+// Avant de supprimer le compte : arrête la synchro (pour qu'elle ne recrée rien),
+// puis supprime la copie en ligne.
+export async function supprimerDonneesEnLigne(id: string): Promise<void> {
+  await prendreLaMain()
+  try {
+    uid = null
+    const { db, mod } = await chargerFirestore()
+    await avecLimite(30_000, mod.deleteDoc(mod.doc(db, 'utilisateurs', id)))
+  } finally {
+    enCours = false
   }
 }
 

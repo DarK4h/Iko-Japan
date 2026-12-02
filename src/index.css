@@ -2201,3 +2201,116 @@ a.tuile:active {
     display: none;
   }
 }
+
+/* ---- Zone dangereuse (réglages) ---- */
+.zone-danger {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 32px;
+  padding: 16px;
+  border: 2px solid var(--rouge);
+  border-radius: var(--rayon);
+  background: var(--rouge-fond);
+}
+
+.zone-danger-titre {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--rouge);
+}
+
+.bouton-danger-plein {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  /* Rouge foncé fixe : texte blanc bien lisible, en clair comme en sombre */
+  background: #c0262d;
+  color: #ffffff;
+}
+
+/* ---- Fenêtre de confirmation ---- */
+.modale {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: var(--marge);
+  background: rgba(10, 12, 20, 0.6);
+  overflow-y: auto;
+  animation: modale-fond 0.2s ease-out both;
+}
+
+.modale-carte {
+  width: 100%;
+  max-width: 400px;
+  padding: 20px;
+  border-radius: var(--rayon);
+  background: var(--surface);
+  color: var(--texte);
+  box-shadow: 0 12px 40px var(--ombre);
+  animation: compte-cree-carte 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.modale-carte p {
+  margin: 0 0 12px;
+}
+
+.modale-titre {
+  margin: 0 0 12px;
+  font-size: 1.3rem;
+}
+
+.modale-liste {
+  margin: 0 0 12px;
+  padding-left: 22px;
+}
+
+.modale-attention {
+  color: var(--rouge);
+  font-weight: 700;
+}
+
+.modale-case {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface-active);
+  cursor: pointer;
+}
+
+.modale-case input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: var(--rouge);
+}
+
+.modale-boutons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+@keyframes modale-fond {
+  from {
+    background: rgba(10, 12, 20, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modale,
+  .modale-carte {
+    animation: none;
+  }
+}
