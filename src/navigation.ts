@@ -47,20 +47,12 @@ function lireProfondeur(): number | null {
 let profondeur = lireProfondeur() ?? 0
 if (lireProfondeur() === null) history.replaceState({ profondeur }, '')
 
-// Sens du dernier changement d'écran, pour l'animation de glissement :
-// « avant » = on ouvre un nouvel écran, « arriere » = on revient, « aucun » = premier affichage.
-export type Sens = 'avant' | 'arriere' | 'aucun'
-let sens: Sens = 'aucun'
-
-// Ce code s'exécute avant celui de useEcran (plus bas) : le sens est donc
-// déjà connu quand React affiche le nouvel écran.
+// À chaque changement d'écran, on met la profondeur à jour (retour ou nouvel écran).
 window.addEventListener('hashchange', () => {
   const connue = lireProfondeur()
   if (connue !== null) {
-    sens = connue < profondeur ? 'arriere' : 'avant' // retour ou avance dans l'historique
     profondeur = connue
   } else {
-    sens = 'avant' // nouvel écran ouvert
     profondeur += 1
     history.replaceState({ profondeur }, '')
   }
@@ -68,10 +60,6 @@ window.addEventListener('hashchange', () => {
 
 export function peutRevenirEnArriere(): boolean {
   return profondeur > 0
-}
-
-export function sensNavigation(): Sens {
-  return sens
 }
 
 // Lit l'écran demandé dans l'adresse. Si l'adresse est inconnue -> accueil.

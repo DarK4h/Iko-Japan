@@ -1631,56 +1631,6 @@ a.tuile:active {
   color: var(--vert);
 }
 
-/* ---- Animation de changement d'écran ----
-   En avançant, la page arrive de la droite ; en revenant, de la gauche.
-   Courte (0,2 s) pour rester vive. Pas de « fill-mode » : une fois finie,
-   la page n'a plus de « transform », ce qui évite de gêner la fiche du tableau
-   et la photo en plein écran (position: fixed).
-   Pas de fondu (opacity) : en partant de « transparent », le fond sombre de l'appli
-   apparaissait une fraction de seconde, comme un petit flash noir sur téléphone. */
-.page-avant {
-  animation: glisser-depuis-droite 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.page-arriere {
-  animation: glisser-depuis-gauche 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-@keyframes glisser-depuis-droite {
-  from {
-    transform: translateX(24px);
-  }
-  to {
-    transform: none;
-  }
-}
-
-@keyframes glisser-depuis-gauche {
-  from {
-    transform: translateX(-24px);
-  }
-  to {
-    transform: none;
-  }
-}
-
-/* Évite une barre de défilement horizontale pendant le glissement
-   (« clip » coupe sans gêner l'en-tête qui reste collé en haut).
-   Fond opaque : la page ne laisse jamais voir ce qu'il y a derrière. */
-.page {
-  overflow-x: clip;
-  background: var(--fond);
-  min-height: 100dvh;
-}
-
-/* Respecte le réglage « Réduire les animations » du téléphone */
-@media (prefers-reduced-motion: reduce) {
-  .page-avant,
-  .page-arriere {
-    animation: none;
-  }
-}
-
 /* ---- Mon compte ---- */
 .connexion,
 .formulaire-compte {

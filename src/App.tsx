@@ -4,7 +4,7 @@
 
 import { Fragment, useEffect, useState, type ReactNode } from 'react'
 import { EVENEMENT_DONNEES_RECUES } from './compte/synchro'
-import { sensNavigation, useEcran, type Ecran } from './navigation'
+import { useEcran, type Ecran } from './navigation'
 import { lireProfil } from './profil'
 import EcranAccueil from './ecrans/EcranAccueil'
 import EcranApprendre from './ecrans/EcranApprendre'
@@ -91,11 +91,12 @@ export default function App() {
     return <EcranBienvenue onTermine={() => setQuestionnaireFait(true)} />
   }
 
-  // Petite animation de glissement à chaque changement d'écran (voir .page dans index.css).
-  // « key » change avec l'écran : React recrée le bloc, donc l'animation se rejoue.
-  // Le Fragment avec « version » réaffiche l'écran (sans animation) quand des données arrivent.
+  // « key » change avec l'écran : React recrée l'écran (il repart de zéro).
+  // Le Fragment avec « version » réaffiche l'écran quand des données arrivent d'un autre appareil.
+  // Pas d'animation entre les écrans : sur iPhone, elle faisait de petits flashs noirs
+  // (l'iPhone ne dessinait plus rien pendant quelques images à la fin du glissement).
   return (
-    <div key={ecran} className={`page page-${sensNavigation()}`}>
+    <div key={ecran}>
       <Fragment key={version}>{choisirEcran(ecran)}</Fragment>
     </div>
   )
