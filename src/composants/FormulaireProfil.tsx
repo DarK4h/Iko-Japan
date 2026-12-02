@@ -159,7 +159,7 @@ export default function FormulaireProfil({ initial, texteBouton, onValider }: Pr
       </button>
       <p className="astuce">
         Tes réponses restent sur ce téléphone. Tu pourras les changer dans les réglages (⚙ sur
-        l'accueil).
+        l'accueil), et y créer un compte pour les retrouver sur tes autres appareils.
       </p>
     </form>
   )

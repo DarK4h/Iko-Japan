@@ -27,6 +27,12 @@ function CeQuiEstEnLigne() {
         même compte sur un autre appareil pour la retrouver.
       </p>
       <p>
+        <strong>Sans compte</strong>, l'appli marche aussi, mais ta progression reste uniquement
+        sur cet appareil : aucune synchro entre ton téléphone, ta tablette ou ton ordinateur, et
+        tout est perdu si tu changes de téléphone. Le compte reste facultatif, mais c'est bien plus
+        pratique.
+      </p>
+      <p>
         <strong>Tes documents</strong> (visa, carte de résident, photos) restent uniquement sur ce
         téléphone : ils ne sont jamais envoyés en ligne.
       </p>

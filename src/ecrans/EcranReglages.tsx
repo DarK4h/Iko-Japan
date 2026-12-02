@@ -17,7 +17,7 @@ export default function EcranReglages() {
           <CarteMenu
             icone={<IconUserCircle size={30} stroke={1.8} />}
             titre="Mon compte"
-            description="Facultatif : pour retrouver ta progression sur tous tes appareils"
+            description="Facultatif mais plus pratique : sans compte, aucune synchro entre tes appareils"
             vers="compte"
           />
         </nav>

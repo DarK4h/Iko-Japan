@@ -1,8 +1,9 @@
 // Flashcards du vocabulaire : on voit le mot en français, on essaie de le dire en japonais,
 // on retourne la carte, puis on répond honnêtement « Je savais » ou « Pas encore ».
 // Les mots ratés reviennent en fin de séance, et plus souvent les jours suivants.
+// Les cartes arrivent dans le désordre, et on peut demander un indice (lettre par lettre).
 
-import { IconVolume } from '@tabler/icons-react'
+import { IconBulb, IconVolume } from '@tabler/icons-react'
 import { useState } from 'react'
 import { parler } from '../audio'
 import EnTete from '../composants/EnTete'
@@ -10,10 +11,37 @@ import { MOT_PAR_ID } from '../data/vocabulaire'
 import { lireVocab, motsAReviser, prochaineRevision, repondre } from '../flashcards'
 import { lienVers } from '../navigation'
 import { kanaAReviser, lireProgression } from '../progression'
+import { melanger } from '../quiz'
 import { lireAffichage } from '../vocabulaire'
 
 function formatDate(jour: string): string {
   return new Date(`${jour}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
+}
+
+// Indice : le romaji avec seulement les « lettres » premières lettres visibles,
+// le reste remplacé par des tirets (les espaces et la ponctuation restent visibles).
+// Ex. « arigatō » avec 2 lettres : « ar _ _ _ _ _ ».
+export function texteIndice(romaji: string, lettres: number): string {
+  let vues = 0
+  return romaji
+    .split(' ')
+    .map((mot) => {
+      const morceaux = [...mot].map((c) => (estLettre(c) && ++vues > lettres ? '_' : c))
+      // Les lettres visibles restent collées, les tirets sont espacés : « ar_ _ » → « ar _ _ »
+      return morceaux.reduce(
+        (texte, m, i) => texte + (i > 0 && (m === '_' || morceaux[i - 1] === '_') ? ' ' : '') + m,
+        '',
+      )
+    })
+    .join('   ') // espace large entre les mots
+}
+
+function estLettre(c: string): boolean {
+  return /\p{L}/u.test(c)
+}
+
+function nombreLettres(romaji: string): number {
+  return [...romaji].filter(estLettre).length
 }
 
 function LienKana() {
@@ -27,9 +55,11 @@ function LienKana() {
 }
 
 export default function EcranFlashcards() {
-  const [file, setFile] = useState<string[]>(() => motsAReviser(lireVocab()))
+  // Les mots les plus en retard sont choisis, puis mélangés : jamais le même ordre que la liste
+  const [file, setFile] = useState<string[]>(() => melanger(motsAReviser(lireVocab())))
   const [total] = useState(file.length)
   const [revele, setRevele] = useState(false)
+  const [indice, setIndice] = useState(0) // nombre de lettres montrées en indice
   const [deja, setDeja] = useState<Set<string>>(new Set()) // mots déjà notés pendant la séance
   const [reussisDuPremierCoup, setReussis] = useState(0)
   const affichage = lireAffichage()
@@ -95,16 +125,20 @@ export default function EcranFlashcards() {
     parler(mot.kana)
   }
 
+  const lettresMax = Math.max(1, nombreLettres(mot.romaji) - 1) // on ne donne jamais tout le mot
+
   function noter(reussi: boolean) {
-    // Seule la première réponse de la séance compte pour la répétition espacée
+    // Seule la première réponse de la séance compte pour la répétition espacée.
+    // Trouvé grâce à l'indice : bravo, mais le mot revient dès demain pour bien l'ancrer.
     if (!deja.has(id)) {
-      repondre(id, reussi)
+      repondre(id, reussi && indice === 0)
       setDeja(new Set(deja).add(id))
-      if (reussi) setReussis((n) => n + 1)
+      if (reussi && indice === 0) setReussis((n) => n + 1)
     }
     // Raté : le mot revient à la fin de la séance
     setFile(reussi ? file.slice(1) : [...file.slice(1), id])
     setRevele(false)
+    setIndice(0)
   }
 
   const faits = total - file.filter((x) => !deja.has(x)).length
@@ -128,6 +162,11 @@ export default function EcranFlashcards() {
         <div className="flash-carte">
           <p className="flash-consigne">Comment dit-on…</p>
           <p className="flash-fr">{mot.fr}</p>
+          {!revele && indice > 0 && (
+            <p className="flash-indice" aria-live="polite">
+              {texteIndice(mot.romaji, indice)}
+            </p>
+          )}
           {revele && (
             <div className="flash-reponse">
               <button type="button" className="flash-ecouter" onClick={() => parler(mot.kana)}>
@@ -157,15 +196,29 @@ export default function EcranFlashcards() {
               Pas encore
             </button>
             <button type="button" className="bouton" onClick={() => noter(true)}>
-              Je savais
+              {indice > 0 ? 'Trouvé avec l’indice' : 'Je savais'}
             </button>
           </div>
         ) : (
-          <button type="button" className="bouton bouton-large" onClick={retourner}>
-            Voir la réponse
-          </button>
+          <>
+            <button
+              type="button"
+              className="bouton bouton-secondaire bouton-large flash-bouton-indice"
+              onClick={() => setIndice((n) => n + 1)}
+              disabled={indice >= lettresMax}
+            >
+              <IconBulb size={20} aria-hidden="true" />
+              {indice === 0 ? 'Un indice ?' : indice >= lettresMax ? 'Plus d’indice' : 'Encore une lettre'}
+            </button>
+            <button type="button" className="bouton bouton-large" onClick={retourner}>
+              Voir la réponse
+            </button>
+          </>
         )}
-        <p className="astuce">Dis le mot à voix haute avant de retourner la carte, puis réponds honnêtement.</p>
+        <p className="astuce">
+          Dis le mot à voix haute avant de retourner la carte, puis réponds honnêtement. Un mot trouvé
+          avec l'indice revient dès demain.
+        </p>
       </main>
     </>
   )
