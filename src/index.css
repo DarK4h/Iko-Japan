@@ -9,6 +9,9 @@
   --texte: #eceef3;
   --texte-doux: #a4a9b6;
   --accent: #ff6b81; /* rose sakura */
+  --vert: #6fd49a; /* réussi / appris */
+  --vert-fond: #18301f;
+  --vert-bord: #2f6b45;
 
   --rayon: 16px;
   --marge: 16px;
@@ -438,6 +441,289 @@ a {
   grid-template-columns: 1fr 1fr;
   gap: 10px;
   margin-top: 14px;
+}
+
+/* ---- Kana appris dans le tableau ---- */
+.case-apprise {
+  border-color: var(--vert-bord);
+  background: var(--vert-fond);
+}
+
+.case-apprise .case-kana {
+  color: var(--vert);
+}
+
+.titre-section {
+  margin: 28px 0 4px;
+  font-size: 18px;
+}
+
+/* ---- Kana du jour ---- */
+.carte-centre {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 20px 16px;
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  text-align: center;
+}
+
+.carte-centre h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.carte-centre .intro {
+  margin: 0;
+}
+
+.grand-emoji {
+  margin: 0;
+  font-size: 48px;
+  line-height: 1;
+}
+
+.apercu-lot {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin: 4px 0;
+  font-size: 48px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.apercu-lot-petit {
+  font-size: 32px;
+}
+
+.bouton-large {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 56px;
+  font-size: 18px;
+  text-align: center;
+}
+
+.etape {
+  margin: 0;
+  font-size: 14px;
+  color: var(--texte-doux);
+}
+
+.kana-geant {
+  margin: 0;
+  padding: 0 12px;
+  border: none;
+  background: none;
+  color: var(--texte);
+  font: inherit;
+  font-size: 120px;
+  font-weight: 600;
+  line-height: 1.15;
+  cursor: pointer;
+}
+
+.romaji-geant {
+  margin: -8px 0 0;
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.romaji-enonce {
+  margin: 12px 0;
+  font-size: 64px;
+  font-weight: 700;
+  color: var(--accent);
+  text-align: center;
+}
+
+.remarque {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-active);
+  color: var(--texte-doux);
+  font-size: 15px;
+  text-align: left;
+}
+
+.rangee-boutons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+}
+
+.pile-boutons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Barre de progression */
+.progression {
+  margin-bottom: 20px;
+}
+
+.progression-texte {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 15px;
+  color: var(--texte-doux);
+}
+
+.progression-texte strong {
+  color: var(--texte);
+}
+
+.progression-barre {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface-active);
+  overflow: hidden;
+}
+
+.progression-remplie {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--vert);
+  transition: width 0.3s;
+}
+
+/* Réglage 2 / 3 / 5 kana par jour */
+.reglage {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--texte-doux);
+  font-size: 15px;
+}
+
+.choix-segment {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.segment {
+  min-width: 48px;
+  min-height: 44px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--texte-doux);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.segment-actif {
+  background: var(--accent);
+  color: #1a0d10;
+}
+
+/* Quiz */
+.quiz {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.quiz .progression-barre {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.choix-grille {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.choix {
+  min-height: 72px;
+  border: 2px solid var(--bordure);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--texte);
+  font: inherit;
+  font-size: 24px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.choix-kana {
+  font-size: 36px;
+}
+
+.choix:disabled {
+  opacity: 0.35;
+}
+
+.choix-bon {
+  border-color: var(--vert);
+  background: var(--vert-fond);
+  color: var(--vert);
+}
+
+.choix-faux {
+  border-color: #e06c75;
+  background: #3a1d22;
+  color: #f5b0b0;
+}
+
+.retour {
+  width: 100%;
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 14px;
+}
+
+.retour p {
+  margin: 0 0 12px;
+}
+
+.retour-bon {
+  background: var(--vert-fond);
+  color: #c8f0d4;
+}
+
+.retour-faux {
+  background: #3a1d22;
+  color: #f5d0d0;
+}
+
+/* Compte à rebours */
+.compte-a-rebours {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 20px;
+  padding: 16px;
+  border-radius: var(--rayon);
+  border: 1px dashed var(--bordure);
+  color: var(--texte-doux);
+}
+
+.compte-a-rebours strong {
+  font-size: 30px;
+  color: var(--texte);
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---- Cartes de menu (gros boutons) ---- */

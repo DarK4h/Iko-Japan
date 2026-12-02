@@ -3,6 +3,7 @@
 import { useEcran } from './navigation'
 import EcranAccueil from './ecrans/EcranAccueil'
 import EcranKana from './ecrans/EcranKana'
+import EcranKanaDuJour from './ecrans/EcranKanaDuJour'
 import EcranTableau from './ecrans/EcranTableau'
 
 export default function App() {
@@ -13,6 +14,8 @@ export default function App() {
       return <EcranKana />
     case 'tableau':
       return <EcranTableau />
+    case 'jour':
+      return <EcranKanaDuJour />
     default:
       return <EcranAccueil />
   }

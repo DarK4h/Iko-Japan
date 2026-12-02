@@ -1,14 +1,39 @@
-// Écran Kana : explication courte, puis accès aux tableaux et au quiz.
+// Écran Kana : le bouton « Mes kana du jour » en premier, le tableau,
+// puis une courte explication et la progression par groupe.
 
 import CarteMenu from '../composants/CarteMenu'
 import EnTete from '../composants/EnTete'
-import { PAQUETS, ORDRE_APPRENTISSAGE } from '../kana'
+import { ORDRE_APPRENTISSAGE, PAQUETS } from '../kana'
+import { lireProgression } from '../progression'
+import { formatDuree, msAvantMinuit, useMaintenant } from '../temps'
 
 export default function EcranKana() {
+  const maintenant = useMaintenant(30_000) // mis à jour toutes les 30 s
+  const progression = lireProgression()
+  const appris = new Set(progression.appris)
+
+  let descriptionDuJour: string
+  if (progression.lot.length === 0) descriptionDuJour = 'Tous les kana sont appris 🎉'
+  else if (progression.lotTermine)
+    descriptionDuJour = `Fait ✓ · prochains dans ${formatDuree(msAvantMinuit(maintenant), false)}`
+  else
+    descriptionDuJour = `${progression.lot.length} nouveaux kana t'attendent : ${progression.lot.join(' ')}`
+
   return (
     <>
       <EnTete titre="Kana" retour="accueil" />
       <main className="contenu">
+        <nav className="liste-cartes">
+          <CarteMenu icone="☀" titre="Mes kana du jour" description={descriptionDuJour} vers="jour" />
+          <CarteMenu
+            icone="表"
+            titre="Tableau"
+            description="Tous les kana, avec le son"
+            vers="tableau"
+          />
+        </nav>
+
+        <h2 className="titre-section">C'est quoi, les kana ?</h2>
         <p className="intro">
           Le japonais utilise deux alphabets de sons, les <strong>kana</strong>. Chacun a 46
           caractères de base.
@@ -26,33 +51,23 @@ export default function EcranKana() {
 
         <section className="bloc">
           <h2 className="bloc-titre">
-            {ORDRE_APPRENTISSAGE.length} kana à apprendre, dans cet ordre :
+            Ta progression : {appris.size} / {ORDRE_APPRENTISSAGE.length} kana
           </h2>
           <ol className="liste-paquets">
-            {PAQUETS.map((p) => (
-              <li key={p.titre}>
-                <span>{p.titre}</span>
-                <span className="nombre">
-                  {p.lignes.reduce((total, l) => total + l.cases.filter((c) => c).length, 0)}
-                </span>
-              </li>
-            ))}
+            {PAQUETS.map((p) => {
+              const ids = p.lignes.flatMap((l) => l.cases.filter((c) => c !== null).map((c) => c[0]))
+              const faits = ids.filter((id) => appris.has(id)).length
+              return (
+                <li key={p.titre}>
+                  <span>{p.titre}</span>
+                  <span className="nombre">
+                    {faits} / {ids.length}
+                  </span>
+                </li>
+              )
+            })}
           </ol>
         </section>
-
-        <nav className="liste-cartes">
-          <CarteMenu
-            icone="☀"
-            titre="Mes kana du jour"
-            description="Révisions, puis 3 nouveaux kana"
-          />
-          <CarteMenu
-            icone="表"
-            titre="Tableau"
-            description="Tous les kana, avec le son"
-            vers="tableau"
-          />
-        </nav>
       </main>
     </>
   )

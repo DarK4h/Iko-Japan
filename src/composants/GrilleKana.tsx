@@ -6,10 +6,11 @@ import type { Ligne } from '../data/kana'
 type Props = {
   lignes: Ligne[]
   selectionId?: string
+  appris?: Set<string> // kana déjà appris, mis en valeur
   onChoisir: (kana: string) => void
 }
 
-export default function GrilleKana({ lignes, selectionId, onChoisir }: Props) {
+export default function GrilleKana({ lignes, selectionId, appris, onChoisir }: Props) {
   const colonnes = lignes[0]?.cases.length ?? 5
 
   return (
@@ -22,7 +23,7 @@ export default function GrilleKana({ lignes, selectionId, onChoisir }: Props) {
             <button
               key={c[0]}
               type="button"
-              className={`case${c[0] === selectionId ? ' case-choisie' : ''}`}
+              className={`case${appris?.has(c[0]) ? ' case-apprise' : ''}${c[0] === selectionId ? ' case-choisie' : ''}`}
               onClick={() => onChoisir(c[0])}
               aria-label={`${c[0]}, ${c[1]}`}
             >

@@ -8,6 +8,7 @@ import DiagnosticSon from '../composants/DiagnosticSon'
 import EnTete from '../composants/EnTete'
 import GrilleKana from '../composants/GrilleKana'
 import { KANA_PAR_ID, PAQUETS, type Alphabet, type Groupe } from '../kana'
+import { lireProgression } from '../progression'
 
 // Petite explication sous le titre de chaque groupe
 const EXPLICATIONS: Record<Groupe, string> = {
@@ -21,6 +22,7 @@ export default function EcranTableau() {
   const [alphabet, setAlphabet] = useState<Alphabet>('hiragana')
   const [selectionId, setSelectionId] = useState<string>()
   const etatVoix = useVoixJaponaise()
+  const [appris] = useState(() => new Set(lireProgression().appris))
 
   const selection = selectionId ? KANA_PAR_ID.get(selectionId) : undefined
 
@@ -52,13 +54,18 @@ export default function EcranTableau() {
           ))}
         </div>
 
-        <p className="astuce">Touche un kana pour l'entendre. Un point rose = une remarque à lire.</p>
+        <p className="astuce">Touche un kana pour l'entendre. En vert : les kana que tu as appris. Un point rose = une remarque à lire.</p>
 
         {PAQUETS.filter((p) => p.alphabet === alphabet).map((p) => (
           <section key={p.titre} className="section-tableau">
             <h2 className="section-titre">{p.titre}</h2>
             <p className="section-explication">{EXPLICATIONS[p.groupe]}</p>
-            <GrilleKana lignes={p.lignes} selectionId={selectionId} onChoisir={choisir} />
+            <GrilleKana
+              lignes={p.lignes}
+              selectionId={selectionId}
+              appris={appris}
+              onChoisir={choisir}
+            />
           </section>
         ))}
       </main>
