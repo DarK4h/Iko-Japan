@@ -2,8 +2,9 @@
 // un bouton Réglages (facultatif), et dessous une fine rayure aux couleurs des 7 modules.
 
 import { IconSettings } from '@tabler/icons-react'
+import type { MouseEvent } from 'react'
 import { MODULES } from '../modules'
-import { lienVers, type Ecran } from '../navigation'
+import { lienVers, peutRevenirEnArriere, type Ecran } from '../navigation'
 
 type Props = {
   titre: string
@@ -12,11 +13,25 @@ type Props = {
 }
 
 export default function EnTete({ titre, retour, reglages = false }: Props) {
+  // Si on est arrivé ici depuis un autre écran de l'appli, ← revient à cet écran-là.
+  // Sinon (appli ouverte directement sur cet écran), ← mène à l'écran « retour ».
+  function quandRetour(e: MouseEvent) {
+    if (peutRevenirEnArriere()) {
+      e.preventDefault()
+      history.back()
+    }
+  }
+
   return (
     <header className="entete-bloc">
       <div className="entete">
         {retour && (
-          <a className="entete-retour" href={lienVers(retour)} aria-label="Retour">
+          <a
+            className="entete-retour"
+            href={lienVers(retour)}
+            onClick={quandRetour}
+            aria-label="Retour"
+          >
             ←
           </a>
         )}

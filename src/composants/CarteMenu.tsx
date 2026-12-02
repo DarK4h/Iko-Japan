@@ -1,10 +1,11 @@
 // Gros bouton de menu : une icône, un titre, une description.
 // Sans « vers », le bouton est grisé avec la mention « Bientôt ».
 
+import type { ReactNode } from 'react'
 import { lienVers, type Ecran } from '../navigation'
 
 type Props = {
-  icone: string
+  icone: ReactNode // un caractère (« あ », un emoji) ou une icône Tabler
   titre: string
   description: string
   vers?: Ecran

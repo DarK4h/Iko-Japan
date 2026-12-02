@@ -6,9 +6,12 @@ import { useEcran } from './navigation'
 import { lireProfil } from './profil'
 import EcranAccueil from './ecrans/EcranAccueil'
 import EcranApprendre from './ecrans/EcranApprendre'
+import EcranAssurance from './ecrans/EcranAssurance'
+import EcranAvantDepart from './ecrans/EcranAvantDepart'
 import EcranBienvenue from './ecrans/EcranBienvenue'
 import EcranKana from './ecrans/EcranKana'
 import EcranKanaDuJour from './ecrans/EcranKanaDuJour'
+import EcranLogement from './ecrans/EcranLogement'
 import EcranReglages from './ecrans/EcranReglages'
 import EcranTableau from './ecrans/EcranTableau'
 
@@ -29,6 +32,12 @@ export default function App() {
       return <EcranKanaDuJour />
     case 'reglages':
       return <EcranReglages />
+    case 'depart':
+      return <EcranAvantDepart />
+    case 'assurance':
+      return <EcranAssurance />
+    case 'logement':
+      return <EcranLogement />
     default:
       return <EcranAccueil />
   }

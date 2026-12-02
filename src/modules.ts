@@ -34,6 +34,7 @@ export const MODULES: Module[] = [
     titre: 'Avant le départ',
     description: 'Visa, assurance, logement',
     icone: IconPlane,
+    vers: 'depart',
   },
   {
     id: 'arrivee',
@@ -46,6 +47,7 @@ export const MODULES: Module[] = [
     titre: 'Logement',
     description: 'Share houses, appartements',
     icone: IconHome,
+    vers: 'logement',
   },
   {
     id: 'travail',

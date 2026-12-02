@@ -1139,3 +1139,101 @@ a.tuile:active {
 .champ-date::-webkit-date-and-time-value {
   text-align: left;
 }
+
+/* ---- Liens utiles (Assurance, Logement) ---- */
+.liens {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.lien {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--surface);
+}
+
+.lien:active {
+  background: var(--surface-active);
+}
+
+.lien-haut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lien-nom {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.lien-icone {
+  flex-shrink: 0;
+  color: var(--texte-doux);
+}
+
+.lien-description {
+  font-size: 15px;
+  color: var(--texte-doux);
+}
+
+.lien-budget {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--m-depart);
+  color: var(--m-depart-texte);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Encadré rouge d'avertissement */
+.avertissement {
+  display: flex;
+  gap: 10px;
+  margin: 0 0 20px;
+  padding: 14px;
+  border: 2px solid var(--rouge);
+  border-radius: var(--rayon);
+  background: var(--rouge-fond);
+  color: var(--rouge);
+}
+
+.avertissement svg {
+  flex-shrink: 0;
+}
+
+.avertissement p {
+  margin: 0;
+  font-size: 15px;
+}
+
+.explications-serrees {
+  margin: 0;
+}
+
+.explications-serrees li {
+  color: var(--texte);
+}
+
+.section-liens .titre-section:first-child {
+  margin-top: 0;
+}
+
+/* Date de dernière vérification, en bas des pages d'infos */
+.verification {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--texte-doux);
+}
