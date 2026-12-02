@@ -111,6 +111,8 @@ body {
   line-height: 1.5;
   /* Évite le surlignage bleu au toucher sur Android */
   -webkit-tap-highlight-color: transparent;
+  /* Un balayage horizontal ne fait pas changer de page (là où le navigateur le permet) */
+  overscroll-behavior-x: none;
 }
 
 a {
@@ -1669,11 +1671,6 @@ a.tuile:active {
   overflow-x: clip;
   background: var(--fond);
   min-height: 100dvh;
-}
-
-/* Pendant le geste retour : une ombre sur le bord gauche de la page qui suit le doigt */
-.page-balayee {
-  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.35);
 }
 
 /* Respecte le réglage « Réduire les animations » du téléphone */
