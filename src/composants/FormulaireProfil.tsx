@@ -64,7 +64,9 @@ export default function FormulaireProfil({ initial, texteBouton, onValider }: Pr
         return
       }
       if (!auJapon && jours < 0) {
-        setErreur('Cette date est passée. Si tu es déjà au Japon, réponds « Je suis déjà au Japon ».')
+        setErreur(
+          'Cette date est passée. Si tu es déjà au Japon, réponds « Je suis déjà au Japon ».',
+        )
         return
       }
     }
@@ -172,6 +174,11 @@ export default function FormulaireProfil({ initial, texteBouton, onValider }: Pr
             </button>
           ))}
         </div>
+        <p className="astuce">
+          L'appli est pensée pour les <strong>débutants</strong> : kana et japonais de survie. Pas
+          encore de cours plus poussés (kanji, grammaire) : ils viendront plus tard. Ta réponse
+          règle ton point de départ : si tu lis déjà les kana, tu ne les réapprends pas.
+        </p>
       </fieldset>
 
       <button type="submit" className="bouton bouton-large">

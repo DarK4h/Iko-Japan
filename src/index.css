@@ -2314,3 +2314,11 @@ a.tuile:active {
     animation: none;
   }
 }
+
+/* ---- Écran Kana : « Je les connais déjà » sous chaque groupe ---- */
+.paquet-connu {
+  display: block;
+  padding: 6px 0 2px;
+  font-size: 0.9rem;
+  text-align: left;
+}

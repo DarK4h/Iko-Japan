@@ -10,6 +10,7 @@ import EnTete from '../composants/EnTete'
 import FormulaireProfil from '../composants/FormulaireProfil'
 import { etaitConnecte } from '../compte/compte'
 import { lienVers } from '../navigation'
+import { appliquerNiveau } from '../niveau'
 import { enregistrerProfil } from '../profil'
 
 export default function EcranBienvenue({ onTermine }: { onTermine: () => void }) {
@@ -23,8 +24,8 @@ export default function EcranBienvenue({ onTermine }: { onTermine: () => void })
         <main className="contenu">
           <p className="intro">
             <span className="jp">ようこそ</span> (yōkoso) ! PVT Japan Helper t'accompagne pour ton
-            PVT au Japon : monter ton dossier, préparer ton départ, t'installer sur place et apprendre
-            le japonais de survie.
+            PVT au Japon : monter ton dossier, préparer ton départ, t'installer sur place et
+            apprendre le japonais de survie.
           </p>
           <p className="bienvenue-pays">
             🇫🇷 Pour l'instant, l'appli est faite pour les <strong>Français</strong> (PVT
@@ -71,6 +72,7 @@ export default function EcranBienvenue({ onTermine }: { onTermine: () => void })
           texteBouton="C'est parti !"
           onValider={(p) => {
             enregistrerProfil(p)
+            appliquerNiveau(p.niveau, null)
             onTermine()
           }}
         />

@@ -90,6 +90,21 @@ export function terminerLot(p: ProgressionKana): ProgressionKana {
   return enregistrer({ ...p, appris: [...p.appris, ...nouveaux], lotTermine: true, cartes })
 }
 
+// « Je connais déjà ces kana » : ils passent directement en révision, sans leçon.
+// Première révision demain ; ceux qu'on rate reviendront plus souvent.
+export function marquerConnus(ids: string[]): ProgressionKana {
+  const p = lireProgression()
+  const deja = new Set(p.appris)
+  const nouveaux = ids.filter((id) => KANA_PAR_ID.has(id) && !deja.has(id))
+  if (nouveaux.length === 0) return p
+  const cartes = { ...p.cartes }
+  for (const id of nouveaux) cartes[id] = nouvelleCarte()
+  const suite: ProgressionKana = { ...p, appris: [...p.appris, ...nouveaux], cartes }
+  // Lot du jour pas encore fait : on le remplace par les kana suivants, encore inconnus.
+  if (!p.lotTermine) suite.lot = prochainsKana(suite, p.parJour)
+  return enregistrer(suite)
+}
+
 // Les kana à réviser aujourd'hui, les plus en retard d'abord
 export function kanaAReviser(p: ProgressionKana): string[] {
   return p.appris
@@ -130,7 +145,11 @@ export const NOMBRE_TOTAL_KANA = ORDRE_APPRENTISSAGE.length
 export function commeProgression(x: unknown): ProgressionKana | null {
   const p = x as Partial<ProgressionKana> | null
   if (!p || p.version !== 1 || !Array.isArray(p.appris)) return null
-  return { ...progressionVide(), ...p, cartes: p.cartes && typeof p.cartes === 'object' ? p.cartes : {} }
+  return {
+    ...progressionVide(),
+    ...p,
+    cartes: p.cartes && typeof p.cartes === 'object' ? p.cartes : {},
+  }
 }
 
 // Fusionne la progression de deux appareils sans rien perdre :

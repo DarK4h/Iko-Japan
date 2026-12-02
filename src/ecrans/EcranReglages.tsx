@@ -7,6 +7,7 @@ import EnTete from '../composants/EnTete'
 import FormulaireProfil from '../composants/FormulaireProfil'
 import ZoneDangereuse from '../composants/ZoneDangereuse'
 import { lienVers } from '../navigation'
+import { appliquerNiveau } from '../niveau'
 import { enregistrerProfil, lireProfil } from '../profil'
 
 export default function EcranReglages() {
@@ -26,7 +27,9 @@ export default function EcranReglages() {
           initial={lireProfil()}
           texteBouton="Enregistrer"
           onValider={(p) => {
+            const ancienNiveau = lireProfil()?.niveau ?? null
             enregistrerProfil(p)
+            appliquerNiveau(p.niveau, ancienNiveau)
             window.location.hash = lienVers('accueil') // retour à l'accueil
           }}
         />

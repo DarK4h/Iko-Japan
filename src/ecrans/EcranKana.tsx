@@ -3,12 +3,18 @@
 
 import CarteMenu from '../composants/CarteMenu'
 import EnTete from '../composants/EnTete'
+import { useState } from 'react'
 import { ORDRE_APPRENTISSAGE, PAQUETS } from '../kana'
-import { kanaAReviser, lireProgression } from '../progression'
+import { idsDuPaquet, lisLesKana } from '../niveau'
+import { lireProfil } from '../profil'
+import { kanaAReviser, lireProgression, marquerConnus } from '../progression'
 import { formatDuree, msAvantMinuit, useMaintenant } from '../temps'
 
 export default function EcranKana() {
   const maintenant = useMaintenant(30_000) // mis à jour toutes les 30 s
+  // Augmente après « Je les connais déjà » : l'écran relit la progression.
+  const [, setVersion] = useState(0)
+  const niveau = lireProfil()?.niveau
   const progression = lireProgression()
   const appris = new Set(progression.appris)
 
@@ -16,8 +22,7 @@ export default function EcranKana() {
   const revisions = nbRevisions > 0 ? `🔁 ${nbRevisions} à réviser · ` : ''
 
   let descriptionDuJour: string
-  if (progression.lot.length === 0)
-    descriptionDuJour = `${revisions}Tous les kana sont appris 🎉`
+  if (progression.lot.length === 0) descriptionDuJour = `${revisions}Tous les kana sont appris 🎉`
   else if (progression.lotTermine)
     descriptionDuJour = nbRevisions
       ? `${revisions}nouveaux kana déjà faits ✓`
@@ -30,7 +35,12 @@ export default function EcranKana() {
       <EnTete titre="Kana" retour="apprendre" />
       <main className="contenu">
         <nav className="liste-cartes">
-          <CarteMenu icone="☀" titre="Mes kana du jour" description={descriptionDuJour} vers="jour" />
+          <CarteMenu
+            icone="☀"
+            titre="Mes kana du jour"
+            description={descriptionDuJour}
+            vers="jour"
+          />
           <CarteMenu
             icone="表"
             titre="Tableau"
@@ -46,12 +56,12 @@ export default function EcranKana() {
         </p>
         <ul className="explications">
           <li>
-            <span className="jp">ひらがな</span> <strong>hiragana</strong> : les mots japonais et
-            la grammaire.
+            <span className="jp">ひらがな</span> <strong>hiragana</strong> : les mots japonais et la
+            grammaire.
           </li>
           <li>
-            <span className="jp">カタカナ</span> <strong>katakana</strong> : les mots venus
-            d'autres langues, comme <span className="jp">コンビニ</span> (konbini, la supérette).
+            <span className="jp">カタカナ</span> <strong>katakana</strong> : les mots venus d'autres
+            langues, comme <span className="jp">コンビニ</span> (konbini, la supérette).
           </li>
         </ul>
 
@@ -59,9 +69,15 @@ export default function EcranKana() {
           <h2 className="bloc-titre">
             Ta progression : {appris.size} / {ORDRE_APPRENTISSAGE.length} kana
           </h2>
+          {lisLesKana(niveau) && (
+            <p className="astuce">
+              Tu lis déjà les kana : ceux de base et ceux avec ゛ et ゜ sont passés directement en
+              révision. Ceux que tu rates reviendront plus souvent.
+            </p>
+          )}
           <ol className="liste-paquets">
             {PAQUETS.map((p) => {
-              const ids = p.lignes.flatMap((l) => l.cases.filter((c) => c !== null).map((c) => c[0]))
+              const ids = idsDuPaquet(p)
               const faits = ids.filter((id) => appris.has(id)).length
               return (
                 <li key={p.titre}>
@@ -69,6 +85,27 @@ export default function EcranKana() {
                   <span className="nombre">
                     {faits} / {ids.length}
                   </span>
+                  {faits < ids.length && (
+                    <button
+                      type="button"
+                      className="bouton-texte paquet-connu"
+                      onClick={() => {
+                        const reste = ids.length - faits
+                        if (
+                          window.confirm(
+                            `Tu connais déjà les ${p.titre.toLowerCase()} ?\n\n` +
+                              `Les ${reste} qui restent passent directement en révision, sans leçon. ` +
+                              'Ceux que tu rates reviendront plus souvent.',
+                          )
+                        ) {
+                          marquerConnus(ids)
+                          setVersion((v) => v + 1)
+                        }
+                      }}
+                    >
+                      Je les connais déjà
+                    </button>
+                  )}
                 </li>
               )
             })}
