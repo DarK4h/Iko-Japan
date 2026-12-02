@@ -12,7 +12,7 @@
 //   - kana : on additionne (voir fusionnerProgressions dans progression.ts) ;
 //   - flashcards : meilleure carte par mot, thèmes de la copie la plus récente (fusionnerVocab) ;
 //   - série de jours : on additionne les jours (fusionnerActivite) ;
-//   - démarches cochées et profil : la copie modifiée le plus récemment gagne ;
+//   - démarches cochées, dossier PVT et profil : la copie modifiée le plus récemment gagne ;
 //   - premier lien d'un appareil avec le compte : le profil en ligne gagne,
 //     et les démarches cochées des deux côtés s'additionnent.
 //
@@ -21,6 +21,7 @@
 
 import type { Firestore } from 'firebase/firestore/lite'
 import { fusionnerActivite } from '../activite'
+import { commeDossier, fusionnerDossier } from '../data/dossierPvt'
 import { commeVocab, fusionnerVocab } from '../flashcards'
 import { commeProgression, fusionnerProgressions } from '../progression'
 import { EMULATEURS, chargerAuth } from './compte'
@@ -41,7 +42,7 @@ const CLE_LIE_A = 'pvt.synchro.lieA' // identifiant du compte avec lequel cet ap
 const CLE_REMISE_VUE = 'pvt.synchro.remiseVue'
 
 // Blocs effacés par « Remettre ma progression à zéro » (le profil, lui, est gardé).
-export const BLOCS_PROGRESSION: Bloc[] = ['kana', 'arrivee', 'vocabulaire', 'activite']
+export const BLOCS_PROGRESSION: Bloc[] = ['kana', 'arrivee', 'vocabulaire', 'activite', 'dossier']
 
 // Les dates en ligne contiennent aussi « remiseAZero » : l'heure de la dernière remise à zéro.
 // Les autres appareils la voient à leur synchro suivante et effacent alors leur copie
@@ -177,12 +178,21 @@ function fusionner(
   // Série de jours
   const activite = fusionnerActivite(local.activite, enLigne.activite)
 
+  // Dossier PVT (étapes et pièces cochées)
+  const dossier = fusionnerDossier(
+    commeDossier(local.dossier),
+    commeDossier(enLigne.dossier),
+    plusRecentEnLigne('dossier'),
+    premierLien,
+  )
+
   return {
     profil: profil ?? null,
     kana: kana ?? null,
     arrivee: arrivee ?? null,
     vocabulaire: vocabulaire ?? null,
     activite,
+    dossier: dossier ?? null,
   }
 }
 
@@ -369,6 +379,7 @@ export async function remettreProgressionAZero(avecCompte: boolean): Promise<voi
               arrivee: null,
               vocabulaire: null,
               activite: null,
+              dossier: null,
               dates,
               misAJourLe: mod.serverTimestamp(),
             })

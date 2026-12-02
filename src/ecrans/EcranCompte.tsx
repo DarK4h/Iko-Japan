@@ -29,8 +29,8 @@ function CeQuiEstEnLigne() {
     <div className="info-compte">
       <p>
         <strong>Avec un compte</strong>, toute ta progression (kana, flashcards, série de jours,
-        démarches cochées, pseudo, date de départ) est sauvegardée en ligne : connecte-toi avec le
-        même compte sur un autre appareil pour la retrouver.
+        démarches cochées, dossier PVT, pseudo, date de départ) est sauvegardée en ligne :
+        connecte-toi avec le même compte sur un autre appareil pour la retrouver.
       </p>
       <p>
         <strong>Sans compte</strong>, l'appli marche aussi, mais ta progression reste uniquement sur

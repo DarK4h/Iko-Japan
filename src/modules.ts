@@ -7,6 +7,7 @@ import {
   IconFileText,
   IconHome,
   IconLanguage,
+  IconLicense,
   IconPlane,
   IconShoppingCart,
   type Icon,
@@ -69,3 +70,13 @@ export const MODULES: Module[] = [
     icone: IconAlertTriangle,
   },
 ]
+
+// Profil « Je prépare mon dossier PVT » : l'accueil ne montre que Apprendre et ce module.
+// (id « depart » : il reprend les couleurs du module Avant le départ.)
+export const MODULE_VISA_PVT: Module = {
+  id: 'depart',
+  titre: 'Mon visa PVT',
+  description: 'Étapes et papiers du dossier',
+  icone: IconLicense,
+  vers: 'visa-pvt',
+}

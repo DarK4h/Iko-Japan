@@ -7,6 +7,7 @@
 //   - les démarches cochées « À l'arrivée »
 //   - les flashcards du vocabulaire (thèmes ajoutés + révisions)
 //   - la série de jours (jours où l'on a appris quelque chose)
+//   - le dossier PVT (étapes et pièces cochées, module « Mon visa PVT »)
 // Les documents (visa, carte de résident, photos) ne sont JAMAIS synchronisés.
 
 export const CLES_SYNCHRO = {
@@ -15,6 +16,7 @@ export const CLES_SYNCHRO = {
   arrivee: 'pvt.arrivee',
   vocabulaire: 'pvt.vocabulaire.progression',
   activite: 'pvt.activite',
+  dossier: 'pvt.dossier',
 } as const
 
 export type Bloc = keyof typeof CLES_SYNCHRO

@@ -11,9 +11,10 @@ type Props = {
   titre: string
   retour?: Ecran // écran où mène le bouton retour ; pas de bouton si absent
   raccourcis?: boolean // affiche la carte de résident (à côté du titre) et ⚙ (à droite)
+  carte?: boolean // false = pas de raccourci carte de résident (profil « avant le visa »)
 }
 
-export default function EnTete({ titre, retour, raccourcis = false }: Props) {
+export default function EnTete({ titre, retour, raccourcis = false, carte = true }: Props) {
   // ← revient à l'écran d'où l'on vient (ou à « retour » si l'appli a été ouverte ici).
   // Voir revenir() dans navigation.ts : pas de history.back(), qui fait flasher l'iPhone.
   function quandRetour(e: MouseEvent) {
@@ -37,14 +38,16 @@ export default function EnTete({ titre, retour, raccourcis = false }: Props) {
         <h1 className="entete-titre">{titre}</h1>
         {raccourcis && (
           <>
-            <a
-              className="entete-carte"
-              href={lienVers('carte')}
-              aria-label="Ma carte de résident"
-              title="Ma carte de résident"
-            >
-              <IconId size={24} stroke={1.8} aria-hidden="true" />
-            </a>
+            {carte && (
+              <a
+                className="entete-carte"
+                href={lienVers('carte')}
+                aria-label="Ma carte de résident"
+                title="Ma carte de résident"
+              >
+                <IconId size={24} stroke={1.8} aria-hidden="true" />
+              </a>
+            )}
             <a className="entete-action" href={lienVers('reglages')} aria-label="Réglages">
               <IconSettings size={26} stroke={1.8} aria-hidden="true" />
             </a>

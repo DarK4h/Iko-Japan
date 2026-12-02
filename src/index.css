@@ -2354,3 +2354,31 @@ a.tuile:active {
   background: var(--vert-fond);
   color: var(--vert);
 }
+
+/* ---- Mon visa PVT : les pièges de chaque pièce du dossier ---- */
+.pieges {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 4px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.pieges li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--ambre-fond);
+  border: 1px solid var(--ambre-bord);
+  color: var(--ambre-texte);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.pieges svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
