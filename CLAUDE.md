@@ -21,7 +21,9 @@ Elle doit marcher **hors ligne**. En ligne : https://dark4h.github.io/PVT-Japan-
   Date de départ ? Déjà parti ? Les réponses règlent le compte à rebours et le niveau
   des modules d'apprentissage.
 - **Logement** : liens utiles (share houses, appartements, sites de référence),
-  classés du plus cher au moins cher. À rechercher.
+  **sans estimation de prix** : les prix bougent trop, chacun regarde sur les sites.
+- **Carte de résident (zairyū card)** : c'est pour l'arrivée, pas « Avant le départ ».
+  Accessible par l'icône de carte à côté du titre de l'accueil.
 - **Travail** : sites de référence + petits exemples des étapes pour trouver un travail.
 - Les infos pratiques (visa, démarches, assurance, liens) viennent de **sources fiables**
   et affichent une **date de dernière vérification** : une info fausse peut gêner quelqu'un.

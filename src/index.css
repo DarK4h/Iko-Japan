@@ -1481,3 +1481,19 @@ a.tuile:active {
   color: #fff;
   cursor: pointer;
 }
+
+/* Raccourci « carte de résident », juste à côté du titre de l'accueil */
+.entete-carte {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--m-arrivee);
+  color: var(--m-arrivee-texte);
+}
+
+.entete-carte:active {
+  transform: scale(0.95);
+}

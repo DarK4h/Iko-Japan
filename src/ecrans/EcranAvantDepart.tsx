@@ -1,6 +1,6 @@
 // Module « Avant le départ » : trois sous-menus.
 
-import { IconBuildingCommunity, IconId, IconShieldCheck } from '@tabler/icons-react'
+import { IconBuildingCommunity, IconLicense, IconShieldCheck } from '@tabler/icons-react'
 import CarteMenu from '../composants/CarteMenu'
 import EnTete from '../composants/EnTete'
 
@@ -12,9 +12,9 @@ export default function EcranAvantDepart() {
         <p className="intro">Tout ce qu'il faut préparer avant de prendre l'avion.</p>
         <nav className="liste-cartes">
           <CarteMenu
-            icone={<IconId className="icone" size={30} stroke={1.8} />}
+            icone={<IconLicense className="icone" size={30} stroke={1.8} />}
             titre="Visa et documents"
-            description="Tes infos de visa et de carte de résident, gardées sur ce téléphone"
+            description="Tes infos de visa, gardées sur ce téléphone"
             vers="documents"
           />
           <CarteMenu

@@ -19,6 +19,7 @@ export const ECRANS = [
   'reglages',
   'depart',
   'documents',
+  'carte',
   'assurance',
   'logement',
 ] as const

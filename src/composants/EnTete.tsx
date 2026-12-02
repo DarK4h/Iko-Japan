@@ -1,7 +1,8 @@
 // Barre du haut de chaque écran : un bouton retour (facultatif), un titre,
-// un bouton Réglages (facultatif), et dessous une fine rayure aux couleurs des 7 modules.
+// un raccourci vers la carte de résident et un bouton Réglages (facultatifs),
+// et dessous une fine rayure aux couleurs des 7 modules.
 
-import { IconSettings } from '@tabler/icons-react'
+import { IconId, IconSettings } from '@tabler/icons-react'
 import type { MouseEvent } from 'react'
 import { MODULES } from '../modules'
 import { lienVers, peutRevenirEnArriere, type Ecran } from '../navigation'
@@ -9,10 +10,10 @@ import { lienVers, peutRevenirEnArriere, type Ecran } from '../navigation'
 type Props = {
   titre: string
   retour?: Ecran // écran où mène le bouton retour ; pas de bouton si absent
-  reglages?: boolean // affiche le bouton ⚙ vers les réglages
+  raccourcis?: boolean // affiche la carte de résident (à côté du titre) et ⚙ (à droite)
 }
 
-export default function EnTete({ titre, retour, reglages = false }: Props) {
+export default function EnTete({ titre, retour, raccourcis = false }: Props) {
   // Si on est arrivé ici depuis un autre écran de l'appli, ← revient à cet écran-là.
   // Sinon (appli ouverte directement sur cet écran), ← mène à l'écran « retour ».
   function quandRetour(e: MouseEvent) {
@@ -36,10 +37,20 @@ export default function EnTete({ titre, retour, reglages = false }: Props) {
           </a>
         )}
         <h1 className="entete-titre">{titre}</h1>
-        {reglages && (
-          <a className="entete-action" href={lienVers('reglages')} aria-label="Réglages">
-            <IconSettings size={26} stroke={1.8} aria-hidden="true" />
-          </a>
+        {raccourcis && (
+          <>
+            <a
+              className="entete-carte"
+              href={lienVers('carte')}
+              aria-label="Ma carte de résident"
+              title="Ma carte de résident"
+            >
+              <IconId size={24} stroke={1.8} aria-hidden="true" />
+            </a>
+            <a className="entete-action" href={lienVers('reglages')} aria-label="Réglages">
+              <IconSettings size={26} stroke={1.8} aria-hidden="true" />
+            </a>
+          </>
         )}
       </div>
       <div className="rayure" aria-hidden="true">

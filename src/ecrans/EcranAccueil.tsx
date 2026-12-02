@@ -15,7 +15,7 @@ export default function EcranAccueil() {
 
   return (
     <>
-      <EnTete titre="PVT Japan Helper" reglages />
+      <EnTete titre="PVT Japan Helper" raccourcis />
       <main className="contenu">
         <section className={`bandeau bandeau-${compte.moment}`}>
           <p className="bandeau-etiquette">{compte.etiquette}</p>

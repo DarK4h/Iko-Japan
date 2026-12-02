@@ -36,7 +36,9 @@ export default function App() {
     case 'depart':
       return <EcranAvantDepart />
     case 'documents':
-      return <EcranDocuments />
+      return <EcranDocuments titre="Visa et documents" retour="depart" ids={['visa']} />
+    case 'carte':
+      return <EcranDocuments titre="Carte de résident" retour="accueil" ids={['zairyu']} />
     case 'assurance':
       return <EcranAssurance />
     case 'logement':

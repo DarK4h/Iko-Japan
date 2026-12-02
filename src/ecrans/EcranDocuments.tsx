@@ -1,17 +1,26 @@
-// Sous-menu « Visa et documents » : les fiches visa et carte de résident.
+// Écran de documents : affiche les fiches demandées (visa, carte de résident…).
+// Utilisé pour « Visa et documents » (avant le départ) et « Carte de résident » (sur place).
 // Tout est gardé uniquement sur ce téléphone.
 
 import { IconLock } from '@tabler/icons-react'
 import EnTete from '../composants/EnTete'
 import FicheDocument from '../composants/FicheDocument'
-import { TYPES_DOCUMENTS, lireDocuments } from '../documents'
+import { TYPES_DOCUMENTS, lireDocuments, type TypeDocument } from '../documents'
+import type { Ecran } from '../navigation'
 
-export default function EcranDocuments() {
+type Props = {
+  titre: string
+  retour: Ecran
+  ids: TypeDocument['id'][] // les fiches à afficher
+}
+
+export default function EcranDocuments({ titre, retour, ids }: Props) {
   const documents = lireDocuments()
+  const types = TYPES_DOCUMENTS.filter((t) => ids.includes(t.id))
 
   return (
     <>
-      <EnTete titre="Visa et documents" retour="depart" />
+      <EnTete titre={titre} retour={retour} />
       <main className="contenu">
         <div className="info-securite">
           <IconLock size={24} stroke={2} aria-hidden="true" />
@@ -20,10 +29,7 @@ export default function EcranDocuments() {
               <strong>Gardé uniquement sur ce téléphone.</strong> Rien n'est envoyé sur internet,
               même plus tard avec les comptes.
             </p>
-            <p>
-              Ça ne remplace pas les originaux : au Japon, garde toujours ta vraie carte de
-              résident sur toi.
-            </p>
+            <p>Ça ne remplace pas les originaux : garde toujours tes vrais documents sur toi.</p>
             <p>
               Sur iPhone, ajoute l'appli à l'écran d'accueil : sinon Safari peut effacer ces infos
               si tu n'ouvres pas le site pendant 7 jours.
@@ -31,7 +37,7 @@ export default function EcranDocuments() {
           </div>
         </div>
 
-        {TYPES_DOCUMENTS.map((type) => (
+        {types.map((type) => (
           <FicheDocument key={type.id} type={type} infosDepart={documents[type.id]} />
         ))}
 
