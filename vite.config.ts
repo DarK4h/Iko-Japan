@@ -4,10 +4,10 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 // https://vite.dev/config/
 export default defineConfig(({ command, isPreview }) => ({
-  // En ligne, l'appli vit à https://dark4h.github.io/ejap-learning/ :
-  // la version construite (et npm run apercu) cherche donc ses fichiers sous /ejap-learning/.
+  // En ligne, l'appli vit à https://dark4h.github.io/pvt-japan-helper/ :
+  // la version construite (et npm run apercu) cherche donc ses fichiers sous /pvt-japan-helper/.
   // En développement (npm run dev), on garde l'adresse simple http://localhost:5173/
-  base: command === 'build' || isPreview ? '/ejap-learning/' : '/',
+  base: command === 'build' || isPreview ? '/pvt-japan-helper/' : '/',
 
   plugins: [
     react(),
@@ -19,9 +19,9 @@ export default defineConfig(({ command, isPreview }) => ({
       registerType: 'autoUpdate', // une nouvelle version s'installe toute seule
       includeAssets: ['favicon.ico', 'icone.svg', 'apple-touch-icon-180x180.png'],
       manifest: {
-        name: 'Japonais de survie',
-        short_name: 'Japonais',
-        description: 'Apprendre les kana et le japonais de survie pour un PVT au Japon.',
+        name: 'PVT Japan Helper',
+        short_name: 'PVT Japan',
+        description: 'Ton compagnon pour un PVT au Japon : apprendre le japonais, préparer le départ, s’installer.',
         lang: 'fr',
         start_url: '.',
         scope: '.',

@@ -1,4 +1,4 @@
-# Projet : appli pour apprendre le japonais (préparation PVT)
+# Projet : PVT Japan Helper
 
 ## Contexte
 - Je pars au Japon en PVT (Permis Vacances-Travail) dans 1 à 3 mois.
@@ -7,8 +7,24 @@
   et dis-moi toujours comment tester chaque changement.
 
 ## Objectif
-Une **PWA** (application web installable sur téléphone) pour apprendre le japonais
-de survie avant et pendant mon séjour. Elle doit marcher **hors ligne**.
+**PVT Japan Helper** : une **PWA** (application web installable sur téléphone) pour
+**toutes les personnes qui font un PVT au Japon**, pas seulement moi. Elle aide à apprendre
+le japonais de survie, à préparer le départ et à s'installer sur place.
+Elle doit marcher **hors ligne**. En ligne : https://dark4h.github.io/pvt-japan-helper/
+
+## Vision (idées à affiner ensemble, découper en V1 / V2…)
+- **Accueil multi-modules** : Apprendre, Avant le départ, À l'arrivée (démarches),
+  Logement, Travail, Vie pratique, Urgences. DA (direction artistique) à redéfinir.
+- **Compte à rebours personnel** en haut de l'accueil : « J-45 avant le départ »,
+  puis « Jour 12 au Japon ». L'accueil s'adapte au moment (avant / arrivée / sur place).
+- **Questionnaire à la création du compte** : as-tu commencé le japonais (oui / non, niveau) ?
+  Date de départ ? Déjà parti ? Les réponses règlent le compte à rebours et le niveau
+  des modules d'apprentissage.
+- **Logement** : liens utiles (share houses, appartements, sites de référence),
+  classés du plus cher au moins cher. À rechercher.
+- **Travail** : sites de référence + petits exemples des étapes pour trouver un travail.
+- Les infos pratiques (visa, démarches, assurance, liens) viennent de **sources fiables**
+  et affichent une **date de dernière vérification** : une info fausse peut gêner quelqu'un.
 
 ## Choix techniques
 - React + Vite + TypeScript

@@ -21,6 +21,7 @@ export type ProgressionKana = {
   cartes: Record<string, Carte> // répétition espacée : quand revoir chaque kana appris
 }
 
+// Nom de stockage gardé tel quel malgré le renommage de l'appli : le changer effacerait la progression
 const CLE = 'ejap.kana.progression'
 
 function progressionVide(): ProgressionKana {

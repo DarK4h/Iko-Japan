@@ -6,9 +6,9 @@ import EnTete from '../composants/EnTete'
 export default function EcranAccueil() {
   return (
     <>
-      <EnTete titre="Japonais de survie" />
+      <EnTete titre="PVT Japan Helper" />
       <main className="contenu">
-        <p className="intro">Prépare ton PVT, un petit pas chaque jour.</p>
+        <p className="intro">Ton compagnon pour un PVT au Japon, un petit pas chaque jour.</p>
 
         <nav className="liste-cartes">
           <CarteMenu
