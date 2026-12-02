@@ -1,6 +1,7 @@
 // Progression des kana, enregistrée sur le téléphone (localStorage).
 // Envoyée en ligne seulement si on a un compte (voir compte/synchro.ts).
 
+import { noterActivite } from './activite'
 import { signalerModification } from './compte/modifications'
 import { KANA_PAR_ID, ORDRE_APPRENTISSAGE } from './kana'
 import { estDue, nouvelleCarte, reviser, type Carte } from './srs'
@@ -85,6 +86,7 @@ export function terminerLot(p: ProgressionKana): ProgressionKana {
   const nouveaux = p.lot.filter((id) => !dejaAppris.has(id))
   const cartes = { ...p.cartes }
   for (const id of nouveaux) cartes[id] = nouvelleCarte()
+  noterActivite()
   return enregistrer({ ...p, appris: [...p.appris, ...nouveaux], lotTermine: true, cartes })
 }
 
@@ -105,6 +107,7 @@ export function enregistrerRevisions(
   for (const [id, reussi] of Object.entries(resultats)) {
     if (cartes[id]) cartes[id] = reviser(cartes[id], reussi)
   }
+  if (Object.keys(resultats).length > 0) noterActivite()
   return enregistrer({ ...p, cartes })
 }
 

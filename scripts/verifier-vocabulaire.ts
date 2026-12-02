@@ -4,6 +4,7 @@
 // Utilisation : npm run verifier-vocabulaire  (à lancer après chaque modification du vocabulaire)
 
 import * as K from '../src/data/kana.ts'
+import { SITUATIONS } from '../src/data/phrases.ts'
 import { THEMES } from '../src/data/vocabulaire.ts'
 
 let erreurs = 0
@@ -19,6 +20,8 @@ for (const lignes of [K.HIRAGANA_BASE, K.HIRAGANA_DAKUTEN, K.HIRAGANA_YOON, K.KA
 }
 table.set('を', 'o')
 table.set('ヲ', 'o')
+// Katakana « étendus » (mots étrangers)
+for (const [k, r] of Object.entries({ シェ: 'she', ジェ: 'je', チェ: 'che', ティ: 'ti', ディ: 'di', ファ: 'fa', フィ: 'fi', フェ: 'fe', フォ: 'fo', ウィ: 'wi', ウェ: 'we', ウォ: 'wo' })) table.set(k, r)
 
 const MACRONS: Record<string, string> = { a: 'ā', i: 'ī', u: 'ū', e: 'ē', o: 'ō' }
 
@@ -64,6 +67,10 @@ function versRomaji(kana: string, haEnWa: boolean[]): string | null {
     r += s === 'n' && suivante && /^[aiueoy]/.test(suivante) ? "n'" : s
   })
   // Voyelles longues en hiragana : ou, oo -> ō ; uu -> ū
+  return voyellesLongues(r)
+}
+
+function voyellesLongues(r: string): string {
   return r.replace(/o[ou]/g, 'ō').replace(/uu/g, 'ū')
 }
 
@@ -82,8 +89,8 @@ function lecturesPossibles(kana: string): string[] {
 const ids = new Set<string>()
 const idsThemes = new Set<string>()
 let nbMots = 0
-for (const t of THEMES) {
-  if (idsThemes.has(t.id)) err(`thème en double : ${t.id}`)
+for (const t of [...THEMES, ...SITUATIONS]) {
+  // (un même identifiant de thème peut exister côté vocabulaire et côté phrases)
   idsThemes.add(t.id)
   for (const m of t.mots) {
     nbMots++
@@ -94,12 +101,14 @@ for (const t of THEMES) {
     if (!/^[ぁ-ゖァ-ヺー]+$/.test(m.kana)) err(`${m.id} : « ${m.kana} » contient autre chose que des kana`)
     const lectures = lecturesPossibles(m.kana)
     if (lectures.length === 0) err(`${m.id} : kana inconnus dans « ${m.kana} »`)
-    const attendu = m.romaji.replace(/ /g, '')
+    // Les espaces séparent les mots : « ichido onegai » n'est pas une voyelle longue.
+    // On applique la même règle des voyelles longues au romaji écrit, une fois les espaces retirés.
+    const attendu = voyellesLongues(m.romaji.replace(/ /g, '').replace(/’/g, "'").toLowerCase())
     if (!lectures.includes(attendu)) err(`${m.id} : romaji « ${m.romaji} », attendu « ${lectures.join(' » ou « ')} »`)
   }
 }
 
-console.log(`${THEMES.length} thèmes, ${nbMots} mots vérifiés.`)
+console.log(`${THEMES.length} thèmes de vocabulaire + ${SITUATIONS.length} situations, ${nbMots} mots et phrases vérifiés.`)
 if (erreurs) {
   console.log(`${erreurs} erreur(s).`)
   process.exit(1)

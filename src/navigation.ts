@@ -26,6 +26,10 @@ export const ECRANS = [
   'compte',
   'vocabulaire',
   'theme',
+  'phrases',
+  'situation',
+  'flashcards',
+  'progression',
 ] as const
 export type Ecran = (typeof ECRANS)[number]
 

@@ -1,28 +1,36 @@
-// Vocabulaire : la liste des thèmes (konbini, transports…).
+// Vocabulaire (#/vocabulaire) ou Phrases (#/phrases) : la liste des thèmes / situations.
 
-import CarteMenu from '../composants/CarteMenu'
 import EnTete from '../composants/EnTete'
+import { SITUATIONS } from '../data/phrases'
 import { THEMES } from '../data/vocabulaire'
+import { lireVocab } from '../flashcards'
 import { lienVers } from '../navigation'
 
-export default function EcranVocabulaire() {
+export default function EcranVocabulaire({ source }: { source: 'vocabulaire' | 'phrases' }) {
+  const vocabulaire = source === 'vocabulaire'
+  const liste = vocabulaire ? THEMES : SITUATIONS
+  const dansRevisions = new Set(lireVocab().themes)
+
   return (
     <>
-      <EnTete titre="Vocabulaire" retour="apprendre" />
+      <EnTete titre={vocabulaire ? 'Vocabulaire' : 'Phrases utiles'} retour="apprendre" />
       <main className="contenu">
         <p className="intro">
-          Les mots de survie, rangés par situation. Touche un mot pour l'entendre.
+          {vocabulaire
+            ? 'Les mots de survie, rangés par situation. Ajoute un thème à tes flashcards pour le réviser chaque jour.'
+            : 'Des phrases toutes faites pour les situations du quotidien, à écouter ou à montrer.'}
         </p>
         <nav className="liste-cartes">
-          {THEMES.map((t) => (
-            <a key={t.id} className="carte" href={lienVers('theme', t.id)}>
+          {liste.map((t) => (
+            <a key={t.id} className="carte" href={lienVers(vocabulaire ? 'theme' : 'situation', t.id)}>
               <span className="carte-icone" aria-hidden="true">
                 {t.icone}
               </span>
               <span className="carte-texte">
                 <span className="carte-titre">{t.titre}</span>
                 <span className="carte-description">
-                  {t.description} · {t.mots.length} mots
+                  {t.description} · {t.mots.length} {vocabulaire ? 'mots' : 'phrases'}
+                  {vocabulaire && dansRevisions.has(t.id) ? ' · 🃏 en révision' : ''}
                 </span>
               </span>
               <span className="carte-fleche" aria-hidden="true">
@@ -30,12 +38,6 @@ export default function EcranVocabulaire() {
               </span>
             </a>
           ))}
-          <CarteMenu icone="🍜" titre="Restaurant" description="Commander, demander l'addition" />
-          <CarteMenu icone="🏛" titre="Mairie et démarches" description="Inscription, jūminhyō, assurance" />
-          <CarteMenu icone="🏦" titre="Banque" description="Ouvrir un compte, retirer de l'argent" />
-          <CarteMenu icone="🏠" titre="Logement" description="Visiter, signer, les charges" />
-          <CarteMenu icone="💼" titre="Petit boulot" description="Entretien, horaires, salaire" />
-          <CarteMenu icone="🚑" titre="Urgences et santé" description="Appeler à l'aide, chez le médecin" />
         </nav>
       </main>
     </>

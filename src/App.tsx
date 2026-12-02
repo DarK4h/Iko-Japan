@@ -21,6 +21,8 @@ import EcranReglages from './ecrans/EcranReglages'
 import EcranTableau from './ecrans/EcranTableau'
 import EcranTheme from './ecrans/EcranTheme'
 import EcranVocabulaire from './ecrans/EcranVocabulaire'
+import EcranFlashcards from './ecrans/EcranFlashcards'
+import EcranProgression from './ecrans/EcranProgression'
 
 function choisirEcran(ecran: Ecran): ReactNode {
   switch (ecran) {
@@ -47,9 +49,17 @@ function choisirEcran(ecran: Ecran): ReactNode {
     case 'compte':
       return <EcranCompte />
     case 'vocabulaire':
-      return <EcranVocabulaire />
+      return <EcranVocabulaire source="vocabulaire" />
     case 'theme':
-      return <EcranTheme />
+      return <EcranTheme source="vocabulaire" />
+    case 'phrases':
+      return <EcranVocabulaire source="phrases" />
+    case 'situation':
+      return <EcranTheme source="phrases" />
+    case 'flashcards':
+      return <EcranFlashcards />
+    case 'progression':
+      return <EcranProgression />
     case 'logement':
       return <EcranLogement />
     default:

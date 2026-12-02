@@ -1,14 +1,16 @@
-// Un thème de vocabulaire : la liste de ses mots, avec l'audio.
-// L'adresse donne le thème : #/theme/konbini
+// Un thème de vocabulaire (#/theme/konbini) ou une situation de phrases (#/situation/konbini) :
+// la liste de ses mots ou phrases, avec l'audio.
 
-import { IconVolume } from '@tabler/icons-react'
+import { IconCheck, IconVolume } from '@tabler/icons-react'
 import { useState } from 'react'
 import { parler, useVoixJaponaise } from '../audio'
 import AlerteVoix from '../composants/AlerteVoix'
 import DiagnosticSon from '../composants/DiagnosticSon'
 import EnTete from '../composants/EnTete'
+import { SITUATIONS } from '../data/phrases'
 import { THEMES, type Mot } from '../data/vocabulaire'
-import { parametreEcran } from '../navigation'
+import { ajouterTheme, lireVocab, retirerTheme } from '../flashcards'
+import { lienVers, parametreEcran } from '../navigation'
 import { enregistrerAffichage, lireAffichage, type Affichage } from '../vocabulaire'
 
 function CarteMot({ mot, affichage }: { mot: Mot; affichage: Affichage }) {
@@ -46,8 +48,52 @@ function CarteMot({ mot, affichage }: { mot: Mot; affichage: Affichage }) {
   )
 }
 
-export default function EcranTheme() {
-  const theme = THEMES.find((t) => t.id === parametreEcran())
+// Bouton « Ajouter à mes flashcards » (vocabulaire seulement)
+function BoutonRevisions({ themeId }: { themeId: string }) {
+  const [ajoute, setAjoute] = useState(() => lireVocab().themes.includes(themeId))
+
+  if (!ajoute) {
+    return (
+      <button
+        type="button"
+        className="bouton bouton-large"
+        onClick={() => {
+          ajouterTheme(themeId)
+          setAjoute(true)
+        }}
+      >
+        Ajouter ce thème à mes flashcards
+      </button>
+    )
+  }
+  return (
+    <div className="revisions-ajoute">
+      <p>
+        <IconCheck size={20} aria-hidden="true" /> Ce thème est dans tes flashcards.
+      </p>
+      <a className="bouton bouton-large" href={lienVers('flashcards')}>
+        Réviser maintenant
+      </a>
+      <button
+        type="button"
+        className="bouton-texte bouton-danger"
+        onClick={() => {
+          if (window.confirm('Retirer ce thème de tes flashcards ? Ta progression sur ces mots sera effacée.')) {
+            retirerTheme(themeId)
+            setAjoute(false)
+          }
+        }}
+      >
+        Retirer de mes flashcards
+      </button>
+    </div>
+  )
+}
+
+export default function EcranTheme({ source }: { source: 'vocabulaire' | 'phrases' }) {
+  const liste = source === 'vocabulaire' ? THEMES : SITUATIONS
+  const retour = source === 'vocabulaire' ? 'vocabulaire' : 'phrases'
+  const theme = liste.find((t) => t.id === parametreEcran())
   const [affichage, setAffichage] = useState<Affichage>(lireAffichage)
   const etatVoix = useVoixJaponaise()
 
@@ -59,7 +105,7 @@ export default function EcranTheme() {
   if (!theme) {
     return (
       <>
-        <EnTete titre="Vocabulaire" retour="vocabulaire" />
+        <EnTete titre={source === 'vocabulaire' ? 'Vocabulaire' : 'Phrases'} retour={retour} />
         <main className="contenu">
           <p className="intro">Ce thème n'existe pas (ou plus).</p>
         </main>
@@ -69,7 +115,7 @@ export default function EcranTheme() {
 
   return (
     <>
-      <EnTete titre={theme.titre} retour="vocabulaire" />
+      <EnTete titre={theme.titre} retour={retour} />
       <main className="contenu">
         <AlerteVoix etat={etatVoix} />
         <DiagnosticSon />
@@ -98,10 +144,14 @@ export default function EcranTheme() {
           ))}
         </ul>
 
-        <p className="astuce">
-          Touche un mot pour l'entendre. Bientôt : ajouter ce thème à tes flashcards pour le
-          réviser chaque jour.
-        </p>
+        {source === 'vocabulaire' ? (
+          <BoutonRevisions themeId={theme.id} />
+        ) : (
+          <p className="astuce">
+            Touche une phrase pour l'entendre. Astuce : montre l'écran à ton interlocuteur, le
+            japonais est écrit juste en dessous.
+          </p>
+        )}
       </main>
     </>
   )
