@@ -4,10 +4,10 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 // https://vite.dev/config/
 export default defineConfig(({ command, isPreview }) => ({
-  // En ligne, l'appli vit à https://dark4h.github.io/pvt-japan-helper/ :
-  // la version construite (et npm run apercu) cherche donc ses fichiers sous /pvt-japan-helper/.
+  // En ligne, l'appli vit à https://dark4h.github.io/PVT-Japan-Helper/ :
+  // la version construite (et npm run apercu) cherche donc ses fichiers sous /PVT-Japan-Helper/.
   // En développement (npm run dev), on garde l'adresse simple http://localhost:5173/
-  base: command === 'build' || isPreview ? '/pvt-japan-helper/' : '/',
+  base: command === 'build' || isPreview ? '/PVT-Japan-Helper/' : '/',
 
   plugins: [
     react(),

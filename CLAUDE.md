@@ -10,7 +10,7 @@
 **PVT Japan Helper** : une **PWA** (application web installable sur téléphone) pour
 **toutes les personnes qui font un PVT au Japon**, pas seulement moi. Elle aide à apprendre
 le japonais de survie, à préparer le départ et à s'installer sur place.
-Elle doit marcher **hors ligne**. En ligne : https://dark4h.github.io/pvt-japan-helper/
+Elle doit marcher **hors ligne**. En ligne : https://dark4h.github.io/PVT-Japan-Helper/
 
 ## Vision (idées à affiner ensemble, découper en V1 / V2…)
 - **Accueil multi-modules** : Apprendre, Avant le départ, À l'arrivée (démarches),

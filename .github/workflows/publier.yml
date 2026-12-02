@@ -2,7 +2,7 @@
 # À chaque envoi (push) sur la branche main, GitHub :
 #   1. vérifie les données des kana,
 #   2. construit l'appli,
-#   3. la met en ligne sur https://dark4h.github.io/pvt-japan-helper/
+#   3. la met en ligne sur https://dark4h.github.io/PVT-Japan-Helper/
 # On peut suivre l'avancement dans l'onglet « Actions » du dépôt.
 
 name: Publier l'appli
