@@ -1,5 +1,8 @@
-// Réglages : changer ses réponses au questionnaire (date de départ, niveau…).
+// Réglages : accès à « Mon compte », et changer ses réponses au questionnaire
+// (date de départ, niveau…).
 
+import { IconUserCircle } from '@tabler/icons-react'
+import CarteMenu from '../composants/CarteMenu'
 import EnTete from '../composants/EnTete'
 import FormulaireProfil from '../composants/FormulaireProfil'
 import { lienVers } from '../navigation'
@@ -10,6 +13,14 @@ export default function EcranReglages() {
     <>
       <EnTete titre="Réglages" retour="accueil" />
       <main className="contenu">
+        <nav className="liste-cartes reglages-compte" aria-label="Compte">
+          <CarteMenu
+            icone={<IconUserCircle size={30} stroke={1.8} />}
+            titre="Mon compte"
+            description="Facultatif : pour retrouver ta progression sur tous tes appareils"
+            vers="compte"
+          />
+        </nav>
         <FormulaireProfil
           initial={lireProfil()}
           texteBouton="Enregistrer"

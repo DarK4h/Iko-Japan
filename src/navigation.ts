@@ -23,6 +23,7 @@ export const ECRANS = [
   'assurance',
   'logement',
   'arrivee',
+  'compte',
 ] as const
 export type Ecran = (typeof ECRANS)[number]
 

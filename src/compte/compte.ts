@@ -1,0 +1,129 @@
+// Comptes utilisateurs (Firebase Authentication).
+//
+// Firebase est assez lourd : on ne le télécharge que quand on en a besoin
+// (import(...) « dynamique »), pour que l'appli reste rapide à ouvrir.
+// Le compte est facultatif : sans compte, tout marche sur l'appareil, hors ligne.
+
+import { useEffect, useState } from 'react'
+import type { Auth, User } from 'firebase/auth'
+import { FIREBASE_CONFIG } from './firebaseConfig'
+
+type Outils = {
+  auth: Auth
+  mod: typeof import('firebase/auth')
+}
+
+let chargement: Promise<Outils> | null = null
+
+// Charge Firebase une seule fois, puis renvoie toujours le même objet.
+function chargerAuth(): Promise<Outils> {
+  if (!chargement) {
+    chargement = (async () => {
+      const [{ initializeApp }, mod] = await Promise.all([
+        import('firebase/app'),
+        import('firebase/auth'),
+      ])
+      const app = initializeApp(FIREBASE_CONFIG)
+      const auth = mod.getAuth(app)
+      auth.languageCode = 'fr' // e-mails de Firebase (mot de passe oublié) en français
+      return { auth, mod }
+    })()
+    // Si le chargement échoue (pas de réseau…), on pourra réessayer plus tard.
+    chargement.catch(() => {
+      chargement = null
+    })
+  }
+  return chargement
+}
+
+export type EtatCompte =
+  | { statut: 'chargement' }
+  | { statut: 'indisponible' } // Firebase n'a pas pu être chargé (hors ligne ?)
+  | { statut: 'deconnecte' }
+  | { statut: 'connecte'; utilisateur: User }
+
+// « Hook » React : dit si quelqu'un est connecté, et se met à jour tout seul.
+export function useCompte(): EtatCompte {
+  const [etat, setEtat] = useState<EtatCompte>({ statut: 'chargement' })
+
+  useEffect(() => {
+    let arreter: (() => void) | undefined
+    let fini = false
+    chargerAuth()
+      .then(({ auth, mod }) => {
+        if (fini) return
+        arreter = mod.onAuthStateChanged(auth, (u) =>
+          setEtat(u ? { statut: 'connecte', utilisateur: u } : { statut: 'deconnecte' }),
+        )
+      })
+      .catch(() => !fini && setEtat({ statut: 'indisponible' }))
+    return () => {
+      fini = true
+      arreter?.()
+    }
+  }, [])
+
+  return etat
+}
+
+export async function connecterAvecGoogle(): Promise<void> {
+  const { auth, mod } = await chargerAuth()
+  const fournisseur = new mod.GoogleAuthProvider()
+  fournisseur.setCustomParameters({ prompt: 'select_account' }) // laisse choisir le compte Google
+  await mod.signInWithPopup(auth, fournisseur)
+}
+
+export async function connecterAvecEmail(email: string, motDePasse: string): Promise<void> {
+  const { auth, mod } = await chargerAuth()
+  await mod.signInWithEmailAndPassword(auth, email.trim(), motDePasse)
+}
+
+export async function creerCompteEmail(email: string, motDePasse: string): Promise<void> {
+  const { auth, mod } = await chargerAuth()
+  await mod.createUserWithEmailAndPassword(auth, email.trim(), motDePasse)
+}
+
+export async function envoyerMotDePasseOublie(email: string): Promise<void> {
+  const { auth, mod } = await chargerAuth()
+  await mod.sendPasswordResetEmail(auth, email.trim())
+}
+
+export async function deconnecter(): Promise<void> {
+  const { auth, mod } = await chargerAuth()
+  await mod.signOut(auth)
+}
+
+// Transforme une erreur Firebase en phrase compréhensible.
+// Renvoie null quand il n'y a rien à afficher (la personne a juste fermé la fenêtre Google).
+export function messageErreur(e: unknown): string | null {
+  const code = (e as { code?: string })?.code ?? ''
+  switch (code) {
+    case 'auth/popup-closed-by-user':
+    case 'auth/cancelled-popup-request':
+      return null
+    case 'auth/popup-blocked':
+      return 'La fenêtre de connexion Google a été bloquée. Autorise les fenêtres pop-up pour ce site, puis réessaie.'
+    case 'auth/invalid-email':
+      return "Cette adresse e-mail n'a pas l'air valide."
+    case 'auth/missing-password':
+      return 'Écris ton mot de passe.'
+    case 'auth/invalid-credential':
+    case 'auth/wrong-password':
+    case 'auth/user-not-found':
+      return 'E-mail ou mot de passe incorrect.'
+    case 'auth/email-already-in-use':
+      return 'Un compte existe déjà avec cet e-mail. Choisis « Déjà inscrit ».'
+    case 'auth/weak-password':
+      return 'Mot de passe trop court : il faut au moins 6 caractères.'
+    case 'auth/too-many-requests':
+      return 'Trop d\'essais. Attends quelques minutes avant de réessayer.'
+    case 'auth/network-request-failed':
+      return "Pas de connexion internet. Il faut du réseau pour se connecter (l'appli, elle, marche hors ligne)."
+    case 'auth/unauthorized-domain':
+      return "Cette adresse du site n'est pas autorisée dans Firebase (Authentication → Paramètres → Domaines autorisés)."
+    case 'auth/operation-not-allowed':
+      return "Ce mode de connexion n'est pas activé dans Firebase (Authentication → Sign-in method)."
+    default:
+      return `Ça n'a pas marché (${code || 'erreur inconnue'}). Réessaie dans un moment.`
+  }
+}

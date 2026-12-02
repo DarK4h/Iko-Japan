@@ -1677,3 +1677,112 @@ a.tuile:active {
     animation: none;
   }
 }
+
+/* ---- Mon compte ---- */
+.connexion,
+.formulaire-compte {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.formulaire-compte {
+  margin-top: 4px;
+}
+
+.bouton-google {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.bouton:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.separateur {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--texte-doux);
+  font-size: 14px;
+}
+
+.separateur::before,
+.separateur::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--bordure);
+}
+
+.info-ok {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-active);
+  font-size: 15px;
+}
+
+.info-compte {
+  margin: 20px 0;
+  padding: 14px 16px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--surface);
+  font-size: 15px;
+}
+
+.info-compte p {
+  margin: 0 0 8px;
+}
+
+.info-compte p:last-child {
+  margin-bottom: 0;
+}
+
+.fiche-compte {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--surface);
+}
+
+.fiche-compte-photo {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  color: var(--texte-doux);
+}
+
+.fiche-compte-texte {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.fiche-compte-titre {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--texte-doux);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.fiche-compte-nom {
+  font-weight: 700;
+}
+
+.fiche-compte-email {
+  overflow-wrap: anywhere;
+}
+
+.reglages-compte {
+  margin-bottom: 24px;
+}

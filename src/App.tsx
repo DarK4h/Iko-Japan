@@ -10,6 +10,7 @@ import EcranArrivee from './ecrans/EcranArrivee'
 import EcranAssurance from './ecrans/EcranAssurance'
 import EcranAvantDepart from './ecrans/EcranAvantDepart'
 import EcranBienvenue from './ecrans/EcranBienvenue'
+import EcranCompte from './ecrans/EcranCompte'
 import EcranDocuments from './ecrans/EcranDocuments'
 import EcranKana from './ecrans/EcranKana'
 import EcranKanaDuJour from './ecrans/EcranKanaDuJour'
@@ -39,6 +40,8 @@ function choisirEcran(ecran: Ecran): ReactNode {
       return <EcranAssurance />
     case 'arrivee':
       return <EcranArrivee />
+    case 'compte':
+      return <EcranCompte />
     case 'logement':
       return <EcranLogement />
     default:
