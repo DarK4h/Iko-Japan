@@ -34,32 +34,44 @@ export const ECRANS = [
 ] as const
 export type Ecran = (typeof ECRANS)[number]
 
-// « Profondeur » de l'écran actuel dans l'historique de l'appli :
-// 0 = le premier écran ouvert, 1 = l'écran suivant, etc. Elle est notée dans
-// l'historique du navigateur, ce qui la garde juste même avec le bouton retour du téléphone.
-// Si elle est > 0, le bouton ← revient simplement à l'écran précédent
-// (utile quand un écran, comme Logement, s'ouvre depuis deux endroits).
-function lireProfondeur(): number | null {
-  const etat = history.state as { profondeur?: unknown } | null
-  return typeof etat?.profondeur === 'number' ? etat.profondeur : null
+// Le bouton ← : l'appli retient elle-même les écrans visités (« pile »), et ← ouvre
+// l'écran d'avant en REMPLAÇANT l'adresse (location.replace), sans reculer dans
+// l'historique du navigateur. Pourquoi : sur iPhone, reculer dans l'historique
+// (history.back) affiche une photo de l'ancien écran, puis un écran noir une fraction
+// de seconde avant de redessiner la page.
+// Le bouton ← revient ainsi au VRAI écran d'avant (utile quand un écran, comme Logement,
+// s'ouvre depuis deux endroits).
+function adresseActuelle(): string {
+  return window.location.hash || '#/'
 }
 
-let profondeur = lireProfondeur() ?? 0
-if (lireProfondeur() === null) history.replaceState({ profondeur }, '')
+const pile: string[] = [adresseActuelle()]
+let retourEnCours = false
 
-// À chaque changement d'écran, on met la profondeur à jour (retour ou nouvel écran).
 window.addEventListener('hashchange', () => {
-  const connue = lireProfondeur()
-  if (connue !== null) {
-    profondeur = connue
-  } else {
-    profondeur += 1
-    history.replaceState({ profondeur }, '')
+  const adresse = adresseActuelle()
+  if (retourEnCours) {
+    retourEnCours = false // la pile a déjà été mise à jour par revenir()
+    return
   }
+  if (adresse === pile[pile.length - 2])
+    pile.pop() // bouton retour du téléphone (Android)
+  else if (adresse !== pile[pile.length - 1]) pile.push(adresse) // nouvel écran
 })
 
-export function peutRevenirEnArriere(): boolean {
-  return profondeur > 0
+// Revient à l'écran d'avant (ou à « defaut » si l'appli a été ouverte directement ici).
+export function revenir(defaut: Ecran): void {
+  let cible: string
+  if (pile.length > 1) {
+    pile.pop()
+    cible = pile[pile.length - 1]
+  } else {
+    cible = lienVers(defaut)
+    pile[0] = cible
+  }
+  if (cible === adresseActuelle()) return
+  retourEnCours = true
+  window.location.replace(cible)
 }
 
 // Lit l'écran demandé dans l'adresse. Si l'adresse est inconnue -> accueil.

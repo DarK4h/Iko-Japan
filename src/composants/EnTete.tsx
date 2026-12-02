@@ -5,7 +5,7 @@
 import { IconId, IconSettings } from '@tabler/icons-react'
 import type { MouseEvent } from 'react'
 import { MODULES } from '../modules'
-import { lienVers, peutRevenirEnArriere, type Ecran } from '../navigation'
+import { lienVers, revenir, type Ecran } from '../navigation'
 
 type Props = {
   titre: string
@@ -14,13 +14,11 @@ type Props = {
 }
 
 export default function EnTete({ titre, retour, raccourcis = false }: Props) {
-  // Si on est arrivé ici depuis un autre écran de l'appli, ← revient à cet écran-là.
-  // Sinon (appli ouverte directement sur cet écran), ← mène à l'écran « retour ».
+  // ← revient à l'écran d'où l'on vient (ou à « retour » si l'appli a été ouverte ici).
+  // Voir revenir() dans navigation.ts : pas de history.back(), qui fait flasher l'iPhone.
   function quandRetour(e: MouseEvent) {
-    if (peutRevenirEnArriere()) {
-      e.preventDefault()
-      history.back()
-    }
+    e.preventDefault()
+    if (retour) revenir(retour)
   }
 
   return (
