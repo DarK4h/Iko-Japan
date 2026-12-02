@@ -5,7 +5,7 @@
 
 import EnTete from '../composants/EnTete'
 import Tuile from '../composants/Tuile'
-import { estEligible, lireDossier } from '../data/dossierPvt'
+import { lireDossier } from '../data/dossierPvt'
 import { MODULES, modulesAvantVisa } from '../modules'
 import { compteARebours, etapeDuProfil, lireProfil } from '../profil'
 import { useMaintenant } from '../temps'
@@ -44,7 +44,7 @@ export default function EcranAccueil() {
 
         {avantVisa ? (
           <nav className="tuiles" aria-label="Modules">
-            {modulesAvantVisa(estEligible(lireDossier())).map((m) => (
+            {modulesAvantVisa(lireDossier()).map((m) => (
               <Tuile key={m.id} module={m} large={TUILES_LARGES.has(m.id)} />
             ))}
           </nav>

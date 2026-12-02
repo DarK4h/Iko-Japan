@@ -33,6 +33,7 @@ export const ECRANS = [
   'connaissances',
   'eligibilite',
   'preparer-dossier',
+  'rendez-vous',
 ] as const
 export type Ecran = (typeof ECRANS)[number]
 

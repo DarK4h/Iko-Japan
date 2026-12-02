@@ -2474,3 +2474,184 @@ a.tuile:active {
 .eligible p {
   margin: 0 0 8px;
 }
+
+/* ---- Prendre rendez-vous : carte des consulats ---- */
+.carte-consulats {
+  margin: 0 0 12px;
+  padding: 8px;
+  border-radius: var(--rayon);
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+}
+
+.carte-consulats svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Couleur franche du consulat, un peu transparente : le département choisi ressort en plein */
+.carte-departement {
+  fill-opacity: 0.5;
+  stroke: var(--surface);
+  stroke-width: 0.8;
+  cursor: pointer;
+}
+
+.carte-departement-choisi {
+  stroke: var(--texte);
+  stroke-width: 2.5;
+  pointer-events: none;
+}
+
+.carte-legende {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 14px;
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.carte-legende-element {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.carte-legende-pastille {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+
+.recherche-departement {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: var(--texte-doux);
+}
+
+.recherche-departement .champ-texte {
+  flex: 1;
+}
+
+.resultats-departement {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.resultats-departement .option {
+  width: 100%;
+}
+
+.resultat-code {
+  display: inline-block;
+  min-width: 2.4em;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.hors-carte {
+  margin-bottom: 16px;
+}
+
+.hors-carte summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+  padding: 8px 0;
+}
+
+.hors-carte-liste {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.fiche-consulat {
+  margin: 0 0 20px;
+  padding: 16px;
+  border: 3px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--surface);
+}
+
+.fiche-consulat-lieu {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  color: var(--texte-doux);
+  font-weight: 600;
+}
+
+.fiche-consulat-titre {
+  margin: 4px 0 6px;
+  font-size: 1.4rem;
+}
+
+.fiche-consulat-adresse {
+  margin: 0 0 8px;
+  color: var(--texte-doux);
+}
+
+.fiche-consulat-sous-titre {
+  margin: 14px 0 6px;
+  font-size: 1rem;
+}
+
+.fiche-consulat-liste {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.fiche-consulat-liste li {
+  margin-bottom: 4px;
+}
+
+.bloc-date-rdv {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.bloc-date-rdv .titre-section {
+  margin-bottom: 0;
+}
+
+.compte-rdv {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.planning {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.planning li {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px;
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.planning strong::first-letter {
+  text-transform: uppercase;
+}

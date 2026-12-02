@@ -16,6 +16,7 @@ import EcranCompte from './ecrans/EcranCompte'
 import EcranConnaissances from './ecrans/EcranConnaissances'
 import EcranEligibilite from './ecrans/EcranEligibilite'
 import EcranPreparerDossier from './ecrans/EcranPreparerDossier'
+import EcranRendezVous from './ecrans/EcranRendezVous'
 import EcranDocuments from './ecrans/EcranDocuments'
 import EcranKana from './ecrans/EcranKana'
 import EcranKanaDuJour from './ecrans/EcranKanaDuJour'
@@ -69,6 +70,8 @@ function choisirEcran(ecran: Ecran): ReactNode {
       return <EcranEligibilite />
     case 'preparer-dossier':
       return <EcranPreparerDossier />
+    case 'rendez-vous':
+      return <EcranRendezVous />
     case 'logement':
       return <EcranLogement />
     default:

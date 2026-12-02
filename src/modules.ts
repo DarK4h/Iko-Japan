@@ -16,7 +16,15 @@ import {
   IconUserCheck,
   type Icon,
 } from '@tabler/icons-react'
+import { CONSULATS, consulatDe } from './data/consulats'
+import { estEligible, type ProgressionDossier } from './data/dossierPvt'
 import type { Ecran } from './navigation'
+
+// « 2027-01-15 » → « 15 janv. »
+function dateCourte(date: string): string {
+  const [a, mo, j] = date.split('-').map(Number)
+  return new Date(a, mo - 1, j).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
+}
 
 export type Module = {
   id: string // sert aussi à trouver sa couleur dans index.css (--m-<id>)
@@ -81,7 +89,9 @@ export const MODULES: Module[] = [
 // Au début, seules « Vérifier mon éligibilité » et « Apprendre » s'ouvrent ; les autres sont
 // visibles mais verrouillées. Une fois éligible, la tuile Éligibilité disparaît (elle reste
 // dans les Réglages) et les étapes se débloquent, dans l'ordre du parcours.
-export function modulesAvantVisa(eligible: boolean): Module[] {
+export function modulesAvantVisa(dossier: ProgressionDossier): Module[] {
+  const eligible = estEligible(dossier)
+  const idConsulat = dossier.departement ? consulatDe(dossier.departement) : null
   const verrou = eligible ? undefined : "Après l'éligibilité"
   const apprendre = MODULES.find((m) => m.id === 'apprendre')!
   const etapes: Module[] = [
@@ -89,8 +99,11 @@ export function modulesAvantVisa(eligible: boolean): Module[] {
       id: 'rendez-vous',
       couleur: 'logement',
       titre: 'Prendre rendez-vous',
-      description: 'Ton consulat et ses dates',
+      description: idConsulat
+        ? `Consulat : ${CONSULATS[idConsulat].ville}${dossier.dateRdv ? ' · ' + dateCourte(dossier.dateRdv) : ''}`
+        : 'Ton consulat et ses dates',
       icone: IconCalendarEvent,
+      vers: 'rendez-vous',
       verrou,
     },
     {
