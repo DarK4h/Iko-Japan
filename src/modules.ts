@@ -41,6 +41,7 @@ export const MODULES: Module[] = [
     titre: "À l'arrivée",
     description: 'Mairie, carte, banque',
     icone: IconFileText,
+    vers: 'arrivee',
   },
   {
     id: 'logement',

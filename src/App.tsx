@@ -6,6 +6,7 @@ import { useEcran } from './navigation'
 import { lireProfil } from './profil'
 import EcranAccueil from './ecrans/EcranAccueil'
 import EcranApprendre from './ecrans/EcranApprendre'
+import EcranArrivee from './ecrans/EcranArrivee'
 import EcranAssurance from './ecrans/EcranAssurance'
 import EcranAvantDepart from './ecrans/EcranAvantDepart'
 import EcranBienvenue from './ecrans/EcranBienvenue'
@@ -41,6 +42,8 @@ export default function App() {
       return <EcranDocuments titre="Carte de résident" retour="accueil" ids={['zairyu']} />
     case 'assurance':
       return <EcranAssurance />
+    case 'arrivee':
+      return <EcranArrivee />
     case 'logement':
       return <EcranLogement />
     default:

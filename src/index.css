@@ -1497,3 +1497,134 @@ a.tuile:active {
 .entete-carte:active {
   transform: scale(0.95);
 }
+
+/* Texte lu seulement par les lecteurs d'écran (accessibilité), invisible à l'écran */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---- À l'arrivée : étapes à cocher ---- */
+.etapes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.etape-arrivee {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.etape-coche {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 64px;
+  cursor: pointer;
+}
+
+.etape-coche input {
+  width: 28px;
+  height: 28px;
+  accent-color: var(--vert);
+  cursor: pointer;
+}
+
+.etape-details {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--surface);
+}
+
+.etape-details summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 14px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.etape-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.etape-numero {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--m-arrivee);
+  color: var(--m-arrivee-texte);
+  font-weight: 800;
+}
+
+.etape-entete {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.etape-titre {
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.etape-quand {
+  font-size: 14px;
+  color: var(--texte-doux);
+}
+
+.etape-chevron {
+  flex-shrink: 0;
+  color: var(--texte-doux);
+  transition: transform 0.2s;
+}
+
+.etape-details[open] .etape-chevron {
+  transform: rotate(180deg);
+}
+
+.etape-contenu {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 14px 14px;
+}
+
+.etape-contenu p {
+  margin: 0;
+  font-size: 16px;
+}
+
+.etape-contenu .liens {
+  margin: 0;
+}
+
+/* Étape faite : titre barré, numéro en vert */
+.etape-faite .etape-titre {
+  text-decoration: line-through;
+  color: var(--texte-doux);
+}
+
+.etape-faite .etape-numero {
+  background: var(--vert-fond);
+  color: var(--vert);
+}
