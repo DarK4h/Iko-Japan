@@ -1,5 +1,7 @@
 // Profil de la personne (réponses au questionnaire de bienvenue),
-// enregistré sur le téléphone (localStorage). Rien n'est envoyé sur internet.
+// enregistré sur le téléphone (localStorage). Envoyé en ligne seulement si on a un compte.
+
+import { signalerModification } from './compte/modifications'
 
 export type Niveau = 'aucun' | 'quelques-kana' | 'lit-kana' | 'bases'
 
@@ -37,6 +39,7 @@ export function lireProfil(): Profil | null {
 export function enregistrerProfil(p: Profil): void {
   try {
     localStorage.setItem(CLE, JSON.stringify(p))
+    signalerModification()
   } catch {
     // stockage indisponible (navigation privée…) : on continue sans sauvegarder
   }

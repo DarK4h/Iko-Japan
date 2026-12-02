@@ -4,6 +4,7 @@
 // Pas d'estimation de prix : les tarifs bougent, chacun regarde sur les sites.
 // Pense à mettre à jour ARRIVEE_VERIFIE_LE quand tu revérifies.
 
+import { signalerModification } from '../compte/modifications'
 import type { LienUtile } from './avantDepart'
 import type { Ecran } from '../navigation'
 
@@ -190,6 +191,7 @@ export function lireEtapesFaites(): string[] {
 export function enregistrerEtapesFaites(faites: string[]): void {
   try {
     localStorage.setItem(CLE, JSON.stringify({ faites }))
+    signalerModification()
   } catch {
     // stockage indisponible : tant pis, rien de grave
   }

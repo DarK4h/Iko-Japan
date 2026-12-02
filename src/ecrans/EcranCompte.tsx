@@ -1,8 +1,8 @@
 // Mon compte : se connecter (Google ou e-mail + mot de passe), voir qui est connecté, se déconnecter.
 // Le compte est facultatif. Il servira à retrouver sa progression sur tous ses appareils.
 
-import { IconBrandGoogleFilled, IconUserCircle } from '@tabler/icons-react'
-import { useState, type FormEvent } from 'react'
+import { IconBrandGoogleFilled, IconCloudCheck, IconCloudUp, IconUserCircle } from '@tabler/icons-react'
+import { useEffect, useState, type FormEvent } from 'react'
 import EnTete from '../composants/EnTete'
 import {
   connecterAvecEmail,
@@ -15,13 +15,16 @@ import {
 } from '../compte/compte'
 import { lienVers } from '../navigation'
 import { lireProfil } from '../profil'
+import { EVENEMENT_ETAT, lireEtatSynchro } from '../compte/synchro'
+import { EVENEMENT_MODIFICATION } from '../compte/modifications'
 
 function CeQuiEstEnLigne() {
   return (
     <div className="info-compte">
       <p>
         <strong>Avec un compte</strong>, tu retrouveras ta progression (kana, démarches cochées,
-        date de départ) sur tous tes appareils. La synchro arrive bientôt.
+        date de départ) est sauvegardée en ligne. Bientôt, tu pourras la retrouver sur tes autres
+        appareils.
       </p>
       <p>
         <strong>Tes documents</strong> (visa, carte de résident, photos) restent uniquement sur ce
@@ -85,12 +88,51 @@ export default function EcranCompte() {
                 <span className="fiche-compte-email">{etat.utilisateur.email}</span>
               </div>
             </div>
+            <EtatSynchro />
             <CeQuiEstEnLigne />
             <BoutonDeconnexion />
           </>
         )}
       </main>
     </>
+  )
+}
+
+// « Sauvegardé en ligne à 14 h 32 » ou « En attente de réseau… »
+function EtatSynchro() {
+  const [etat, setEtat] = useState(lireEtatSynchro)
+
+  useEffect(() => {
+    const relire = () => setEtat(lireEtatSynchro())
+    const evenements = [EVENEMENT_ETAT, EVENEMENT_MODIFICATION, 'online', 'offline']
+    for (const e of evenements) window.addEventListener(e, relire)
+    return () => {
+      for (const e of evenements) window.removeEventListener(e, relire)
+    }
+  }, [])
+
+  if (etat.statut === 'a-envoyer') {
+    return (
+      <p className="etat-synchro" role="status">
+        <IconCloudUp size={22} aria-hidden="true" />
+        {etat.horsLigne
+          ? 'Pas de réseau : tes changements seront envoyés dès que tu seras connecté à internet.'
+          : 'Sauvegarde en ligne en cours…'}
+      </p>
+    )
+  }
+  return (
+    <p className="etat-synchro" role="status">
+      <IconCloudCheck size={22} aria-hidden="true" />
+      {etat.derniere
+        ? `Progression sauvegardée en ligne (${etat.derniere.toLocaleString('fr-FR', {
+            day: 'numeric',
+            month: 'long',
+            hour: '2-digit',
+            minute: '2-digit',
+          })}).`
+        : 'Progression sauvegardée en ligne.'}
+    </p>
   )
 }
 

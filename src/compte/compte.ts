@@ -7,6 +7,7 @@
 import { useEffect, useState } from 'react'
 import type { Auth, User } from 'firebase/auth'
 import { FIREBASE_CONFIG } from './firebaseConfig'
+import { surConnexion, surDeconnexion } from './synchro'
 
 type Outils = {
   auth: Auth
@@ -15,8 +16,20 @@ type Outils = {
 
 let chargement: Promise<Outils> | null = null
 
+// « 1 » = quelqu'un était connecté la dernière fois. À l'ouverture de l'appli,
+// main.tsx regarde ce drapeau pour savoir s'il faut charger Firebase et lancer la synchro.
+const CLE_CONNECTE = 'pvt.compte.connecte'
+
+export function etaitConnecte(): boolean {
+  try {
+    return localStorage.getItem(CLE_CONNECTE) === '1'
+  } catch {
+    return false
+  }
+}
+
 // Charge Firebase une seule fois, puis renvoie toujours le même objet.
-function chargerAuth(): Promise<Outils> {
+export function chargerAuth(): Promise<Outils> {
   if (!chargement) {
     chargement = (async () => {
       const [{ initializeApp }, mod] = await Promise.all([
@@ -26,6 +39,18 @@ function chargerAuth(): Promise<Outils> {
       const app = initializeApp(FIREBASE_CONFIG)
       const auth = mod.getAuth(app)
       auth.languageCode = 'fr' // e-mails de Firebase (mot de passe oublié) en français
+
+      // Connexion / déconnexion : on lance ou on arrête la synchro.
+      mod.onAuthStateChanged(auth, (u) => {
+        try {
+          if (u) localStorage.setItem(CLE_CONNECTE, '1')
+          else localStorage.removeItem(CLE_CONNECTE)
+        } catch {
+          // stockage indisponible
+        }
+        if (u) surConnexion(u.uid)
+        else surDeconnexion()
+      })
       return { auth, mod }
     })()
     // Si le chargement échoue (pas de réseau…), on pourra réessayer plus tard.

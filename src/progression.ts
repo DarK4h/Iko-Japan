@@ -1,6 +1,7 @@
 // Progression des kana, enregistrée sur le téléphone (localStorage).
-// Rien n'est envoyé sur internet.
+// Envoyée en ligne seulement si on a un compte (voir compte/synchro.ts).
 
+import { signalerModification } from './compte/modifications'
 import { KANA_PAR_ID, ORDRE_APPRENTISSAGE } from './kana'
 import { estDue, nouvelleCarte, reviser, type Carte } from './srs'
 import { dateDuJour } from './temps'
@@ -31,6 +32,7 @@ function progressionVide(): ProgressionKana {
 function enregistrer(p: ProgressionKana): ProgressionKana {
   try {
     localStorage.setItem(CLE, JSON.stringify(p))
+    signalerModification()
   } catch {
     // stockage indisponible (navigation privée…) : on continue sans sauvegarder
   }
