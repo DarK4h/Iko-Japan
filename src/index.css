@@ -1028,6 +1028,7 @@ a.tuile:active {
 }
 
 .question {
+  min-width: 0; /* un cadre « fieldset » s'élargit sinon pour suivre son contenu */
   margin: 0;
   padding: 16px;
   border: 1px solid var(--bordure);
@@ -1059,6 +1060,12 @@ a.tuile:active {
   clear: both;
   display: block;
   width: 100%;
+  /* iPhone : Safari donne au champ date une largeur minimale qui le faisait dépasser */
+  min-width: 0;
+  max-width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+  text-align: left;
   min-height: 52px;
   padding: 10px 12px;
   border: 1px solid var(--bordure);
@@ -1126,4 +1133,9 @@ a.tuile:active {
 /* Garde un petit mot (souvent japonais) sur une seule ligne */
 .sans-coupure {
   white-space: nowrap;
+}
+
+/* iPhone : la date affichée dans le champ, alignée à gauche comme le reste */
+.champ-date::-webkit-date-and-time-value {
+  text-align: left;
 }
