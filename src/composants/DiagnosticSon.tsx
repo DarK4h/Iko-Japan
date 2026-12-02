@@ -117,10 +117,9 @@ function TutoIphone() {
       <strong>iPhone</strong>
       <ol>
         <li>
-          Ouvre <strong>Réglages</strong> et tape <strong>« énoncé »</strong> ou{' '}
-          <strong>« Voix »</strong> dans la barre de recherche en haut. Le menu a changé de nom
-          avec iOS 26 (en anglais « Read &amp; Speak », avant « Contenu énoncé »), selon les
-          versions dans <em>Accessibilité</em> ou <em>Général</em>.
+          Ouvre <strong>Réglages</strong> → <strong>Accessibilité</strong> → (partie Vision){' '}
+          <strong>Lire et énoncer</strong>. Sur les anciennes versions d’iOS, ce menu
+          s’appelait « Contenu énoncé ».
         </li>
         <li>
           Ouvre <strong>Voix</strong>, puis <strong>Japonais</strong>, et télécharge une voix
