@@ -1,15 +1,17 @@
-// Barre du haut de chaque écran : un bouton retour (facultatif) et un titre,
-// avec dessous une fine rayure aux couleurs des 7 modules.
+// Barre du haut de chaque écran : un bouton retour (facultatif), un titre,
+// un bouton Réglages (facultatif), et dessous une fine rayure aux couleurs des 7 modules.
 
+import { IconSettings } from '@tabler/icons-react'
 import { MODULES } from '../modules'
 import { lienVers, type Ecran } from '../navigation'
 
 type Props = {
   titre: string
   retour?: Ecran // écran où mène le bouton retour ; pas de bouton si absent
+  reglages?: boolean // affiche le bouton ⚙ vers les réglages
 }
 
-export default function EnTete({ titre, retour }: Props) {
+export default function EnTete({ titre, retour, reglages = false }: Props) {
   return (
     <header className="entete-bloc">
       <div className="entete">
@@ -19,6 +21,11 @@ export default function EnTete({ titre, retour }: Props) {
           </a>
         )}
         <h1 className="entete-titre">{titre}</h1>
+        {reglages && (
+          <a className="entete-action" href={lienVers('reglages')} aria-label="Réglages">
+            <IconSettings size={26} stroke={1.8} aria-hidden="true" />
+          </a>
+        )}
       </div>
       <div className="rayure" aria-hidden="true">
         {MODULES.map((m) => (

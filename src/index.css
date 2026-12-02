@@ -995,3 +995,135 @@ a.tuile:active {
 .carte-icone .icone {
   color: var(--accent);
 }
+
+/* Gros chiffre du compte à rebours (J-45, Jour 12…) */
+.bandeau-compteur {
+  margin: 0;
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Bouton ⚙ à droite de l'en-tête */
+.entete-action {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin: 0 -8px 0 auto;
+  border-radius: 50%;
+  color: var(--texte-doux);
+}
+
+.entete-action:active {
+  background: var(--surface-active);
+}
+
+/* ---- Questionnaire (bienvenue et réglages) ---- */
+.formulaire {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.question {
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--surface);
+}
+
+.question-titre {
+  float: left; /* place le titre dans le cadre plutôt que sur la bordure */
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.choix-segment-large {
+  clear: both;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--surface-active);
+}
+
+.choix-segment-large .segment {
+  min-height: 48px;
+}
+
+.champ-date {
+  clear: both;
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 12px;
+  border: 1px solid var(--bordure);
+  border-radius: 12px;
+  background: var(--fond);
+  color: var(--texte);
+  font: inherit;
+  font-size: 18px;
+}
+
+.champ-date:disabled {
+  opacity: 0.45;
+}
+
+.case-a-cocher {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: 8px;
+  color: var(--texte-doux);
+}
+
+.case-a-cocher input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--accent);
+}
+
+.erreur {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--rouge-fond);
+  color: var(--rouge);
+  font-size: 15px;
+}
+
+.options {
+  clear: both;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.option {
+  min-height: 52px;
+  padding: 10px 14px;
+  border: 2px solid var(--bordure);
+  border-radius: 12px;
+  background: var(--fond);
+  color: var(--texte);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.option-active {
+  border-color: var(--accent);
+  background: var(--m-apprendre);
+  color: var(--m-apprendre-texte);
+  font-weight: 700;
+}
+
+/* Garde un petit mot (souvent japonais) sur une seule ligne */
+.sans-coupure {
+  white-space: nowrap;
+}

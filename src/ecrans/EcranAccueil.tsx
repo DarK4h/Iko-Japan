@@ -3,20 +3,28 @@
 import EnTete from '../composants/EnTete'
 import Tuile from '../composants/Tuile'
 import { MODULES } from '../modules'
+import { compteARebours, lireProfil } from '../profil'
+import { useMaintenant } from '../temps'
 
 export default function EcranAccueil() {
+  const maintenant = useMaintenant(60_000) // le compteur change tout seul à minuit
+  const compte = compteARebours(lireProfil(), maintenant)
+
   const urgences = MODULES.find((m) => m.id === 'urgences')!
   const autres = MODULES.filter((m) => m.id !== 'urgences')
 
   return (
     <>
-      <EnTete titre="PVT Japan Helper" />
+      <EnTete titre="PVT Japan Helper" reglages />
       <main className="contenu">
-        {/* Le vrai compte à rebours (J-45…) arrive à l'étape suivante, avec le questionnaire. */}
-        <section className="bandeau">
-          <p className="bandeau-etiquette">Ton PVT au Japon</p>
-          <p className="bandeau-titre">Un petit pas chaque jour</p>
-          <p className="bandeau-texte">Bientôt ici : ton compte à rebours avant le départ.</p>
+        <section className={`bandeau bandeau-${compte.moment}`}>
+          <p className="bandeau-etiquette">{compte.etiquette}</p>
+          <p className={compte.moment === 'inconnu' ? 'bandeau-titre' : 'bandeau-compteur'}>
+            {compte.titre}
+          </p>
+          <p className="bandeau-texte">
+            {compte.texte} {compte.jp && <span className="sans-coupure">{compte.jp}</span>}
+          </p>
         </section>
 
         <nav className="tuiles" aria-label="Modules">
