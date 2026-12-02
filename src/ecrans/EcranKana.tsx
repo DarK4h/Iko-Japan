@@ -4,7 +4,7 @@
 import CarteMenu from '../composants/CarteMenu'
 import EnTete from '../composants/EnTete'
 import { ORDRE_APPRENTISSAGE, PAQUETS } from '../kana'
-import { lireProgression } from '../progression'
+import { kanaAReviser, lireProgression } from '../progression'
 import { formatDuree, msAvantMinuit, useMaintenant } from '../temps'
 
 export default function EcranKana() {
@@ -12,12 +12,18 @@ export default function EcranKana() {
   const progression = lireProgression()
   const appris = new Set(progression.appris)
 
+  const nbRevisions = kanaAReviser(progression).length
+  const revisions = nbRevisions > 0 ? `🔁 ${nbRevisions} à réviser · ` : ''
+
   let descriptionDuJour: string
-  if (progression.lot.length === 0) descriptionDuJour = 'Tous les kana sont appris 🎉'
+  if (progression.lot.length === 0)
+    descriptionDuJour = `${revisions}Tous les kana sont appris 🎉`
   else if (progression.lotTermine)
-    descriptionDuJour = `Fait ✓ · prochains dans ${formatDuree(msAvantMinuit(maintenant), false)}`
+    descriptionDuJour = nbRevisions
+      ? `${revisions}nouveaux kana déjà faits ✓`
+      : `Fait ✓ · prochains dans ${formatDuree(msAvantMinuit(maintenant), false)}`
   else
-    descriptionDuJour = `${progression.lot.length} nouveaux kana t'attendent : ${progression.lot.join(' ')}`
+    descriptionDuJour = `${revisions}${progression.lot.length} nouveaux kana : ${progression.lot.join(' ')}`
 
   return (
     <>

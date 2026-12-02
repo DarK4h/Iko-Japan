@@ -9,6 +9,13 @@ export function dateDuJour(d: Date = new Date()): string {
   return `${d.getFullYear()}-${mois}-${jour}`
 }
 
+// Ajoute des jours à une date et renvoie le jour obtenu, ex. « 2026-12-05 »
+export function ajouterJours(jours: number, depuis: Date = new Date()): string {
+  const d = new Date(depuis)
+  d.setDate(d.getDate() + jours)
+  return dateDuJour(d)
+}
+
 // Millisecondes restantes avant minuit (heure du téléphone)
 export function msAvantMinuit(d: Date = new Date()): number {
   const minuit = new Date(d)

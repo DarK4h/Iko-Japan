@@ -1,5 +1,5 @@
-// Écran « Mes kana du jour » : découverte des nouveaux kana un par un,
-// puis mini-quiz, puis compte à rebours jusqu'aux prochains.
+// Écran « Mes kana du jour » : d'abord les révisions des kana déjà appris,
+// puis découverte des nouveaux kana un par un, mini-quiz, et compte à rebours.
 
 import { useState } from 'react'
 import { parler } from '../audio'
@@ -10,71 +10,113 @@ import {
   CHOIX_PAR_JOUR,
   NOMBRE_TOTAL_KANA,
   changerParJour,
+  enregistrerRevisions,
+  kanaAReviser,
   lireProgression,
   lotBonus,
   terminerLot,
   type ProgressionKana,
 } from '../progression'
-import { creerQuiz, reposer, type Question } from '../quiz'
+import { creerQuiz, creerQuizRevision, reposer, type Question } from '../quiz'
 import { dateDuJour, formatDuree, msAvantMinuit, useMaintenant } from '../temps'
 
-type Phase = 'accueil' | 'decouverte' | 'quiz' | 'fin'
+type Phase = 'accueil' | 'revision' | 'decouverte' | 'quiz' | 'fin'
+type Bilan = { total: number; reussis: number } // résultat des révisions
+
+const versKana = (ids: string[]) =>
+  ids.map((id) => KANA_PAR_ID.get(id)).filter((k): k is Kana => k !== undefined)
+
+function phaseDeDepart(p: ProgressionKana): Phase {
+  return p.lotTermine && kanaAReviser(p).length === 0 ? 'fin' : 'accueil'
+}
 
 export default function EcranKanaDuJour() {
   const [progression, setProgression] = useState(lireProgression)
-  const [phase, setPhase] = useState<Phase>(progression.lotTermine ? 'fin' : 'accueil')
+  const [phase, setPhase] = useState<Phase>(() => phaseDeDepart(progression))
   const [erreurs, setErreurs] = useState<number | null>(null) // null = pas de quiz fait cette fois
+  const [bilan, setBilan] = useState<Bilan | null>(null)
   const maintenant = useMaintenant()
 
   // Passage de minuit pendant que l'écran est ouvert : on recharge le nouveau lot
   if (dateDuJour(maintenant) !== progression.jour) {
     const p = lireProgression()
     setProgression(p)
-    setPhase(p.lotTermine ? 'fin' : 'accueil')
+    setPhase(phaseDeDepart(p))
     setErreurs(null)
+    setBilan(null)
   }
 
-  const lot = progression.lot
-    .map((id) => KANA_PAR_ID.get(id))
-    .filter((k): k is Kana => k !== undefined)
+  const lot = versKana(progression.lot)
+  const aReviser = versKana(kanaAReviser(progression))
+  const resteDesNouveaux = !progression.lotTermine && lot.length > 0
+
+  // Lance la découverte des nouveaux kana (ou la fin s'il n'y en a pas)
+  const allerAuxNouveaux = () => {
+    if (resteDesNouveaux) {
+      parler(lot[0].kana)
+      setPhase('decouverte')
+    } else {
+      setPhase('fin')
+    }
+  }
 
   let contenu
   if (phase === 'accueil') {
     contenu = (
       <PhaseAccueil
         progression={progression}
-        lot={lot}
+        lot={resteDesNouveaux ? lot : []}
+        aReviser={aReviser}
         onChangerParJour={(n) => setProgression(changerParJour(progression, n))}
-        onCommencer={() => {
-          parler(lot[0].kana)
-          setPhase('decouverte')
-        }}
+        onCommencer={() => (aReviser.length > 0 ? setPhase('revision') : allerAuxNouveaux())}
       />
+    )
+  } else if (phase === 'revision') {
+    contenu = (
+      <>
+        <p className="bandeau-phase">🔁 Révisions</p>
+        <PhaseQuiz
+          key="revision"
+          creer={() => creerQuizRevision(aReviser)}
+          onFini={(_, rates) => {
+            const resultats = Object.fromEntries(aReviser.map((k) => [k.id, !rates.has(k.id)]))
+            setProgression(enregistrerRevisions(progression, resultats))
+            setBilan({ total: aReviser.length, reussis: aReviser.length - rates.size })
+            allerAuxNouveaux()
+          }}
+        />
+      </>
     )
   } else if (phase === 'decouverte') {
     contenu = <PhaseDecouverte lot={lot} onFini={() => setPhase('quiz')} />
   } else if (phase === 'quiz') {
     contenu = (
-      <PhaseQuiz
-        lot={lot}
-        onFini={(nbErreurs) => {
-          setErreurs(nbErreurs)
-          setProgression(terminerLot(progression))
-          setPhase('fin')
-        }}
-      />
+      <>
+        <p className="bandeau-phase">✏️ Quiz des nouveaux kana</p>
+        <PhaseQuiz
+          key="quiz"
+          creer={() => creerQuiz(lot)}
+          onFini={(nbErreurs) => {
+            setErreurs(nbErreurs)
+            setProgression(terminerLot(progression))
+            setPhase('fin')
+          }}
+        />
+      </>
     )
   } else {
     contenu = (
       <PhaseFin
         progression={progression}
         erreurs={erreurs}
+        bilan={bilan}
         lot={lot}
         msRestantes={msAvantMinuit(maintenant)}
         onBonus={() => {
           const p = lotBonus(progression)
           setProgression(p)
           setErreurs(null)
+          setBilan(null)
           setPhase('accueil')
         }}
       />
@@ -110,13 +152,14 @@ function BarreProgression({ appris }: { appris: number }) {
 // ---------- 1. Accueil ----------
 function PhaseAccueil(props: {
   progression: ProgressionKana
-  lot: Kana[]
+  lot: Kana[] // vide si le lot du jour est déjà fait
+  aReviser: Kana[]
   onChangerParJour: (n: 2 | 3 | 5) => void
   onCommencer: () => void
 }) {
-  const { progression, lot } = props
+  const { progression, lot, aReviser } = props
 
-  if (lot.length === 0) {
+  if (lot.length === 0 && aReviser.length === 0) {
     return (
       <div className="carte-centre">
         <p className="grand-emoji">🎉</p>
@@ -134,16 +177,35 @@ function PhaseAccueil(props: {
       <BarreProgression appris={progression.appris.length} />
 
       <div className="carte-centre">
-        <p className="intro">
-          Aujourd'hui, {lot.length} nouveau{lot.length > 1 ? 'x' : ''} kana :
-        </p>
-        <p className="apercu-lot" lang="ja">
-          {lot.map((k) => (
-            <span key={k.id}>{k.kana}</span>
-          ))}
-        </p>
+        {aReviser.length > 0 && (
+          <>
+            <p className="intro">
+              🔁 D'abord, {aReviser.length} kana à réviser :
+            </p>
+            <p className="apercu-revision" lang="ja">
+              {aReviser.map((k) => (
+                <span key={k.id}>{k.kana}</span>
+              ))}
+            </p>
+          </>
+        )}
+        {lot.length > 0 ? (
+          <>
+            <p className="intro">
+              {aReviser.length > 0 ? 'Puis ' : "Aujourd'hui, "}
+              {lot.length} nouveau{lot.length > 1 ? 'x' : ''} kana :
+            </p>
+            <p className="apercu-lot" lang="ja">
+              {lot.map((k) => (
+                <span key={k.id}>{k.kana}</span>
+              ))}
+            </p>
+          </>
+        ) : (
+          <p className="intro">Tes nouveaux kana du jour sont déjà faits ✓</p>
+        )}
         <button type="button" className="bouton bouton-large" onClick={props.onCommencer}>
-          C'est parti !
+          {aReviser.length > 0 ? 'Commencer les révisions' : "C'est parti !"}
         </button>
       </div>
 
@@ -221,10 +283,18 @@ function PhaseDecouverte({ lot, onFini }: { lot: Kana[]; onFini: () => void }) {
 
 // ---------- 3. Mini-quiz ----------
 // Une question ratée revient à la fin : il faut tout réussir au moins une fois.
-function PhaseQuiz({ lot, onFini }: { lot: Kana[]; onFini: (erreurs: number) => void }) {
-  const [file, setFile] = useState<Question[]>(() => creerQuiz(lot))
-  const [total] = useState(lot.length * 2)
+// À la fin : nombre d'erreurs, et la liste des kana ratés au moins une fois.
+function PhaseQuiz({
+  creer,
+  onFini,
+}: {
+  creer: () => Question[]
+  onFini: (erreurs: number, rates: Set<string>) => void
+}) {
+  const [file, setFile] = useState<Question[]>(creer)
+  const [total] = useState(file.length)
   const [reussies, setReussies] = useState(0)
+  const [rates, setRates] = useState<Set<string>>(() => new Set())
   const [erreurs, setErreurs] = useState(0)
   const [reponse, setReponse] = useState<string | null>(null)
 
@@ -235,15 +305,19 @@ function PhaseQuiz({ lot, onFini }: { lot: Kana[]; onFini: (erreurs: number) => 
     if (reponse !== null) return
     setReponse(choix)
     parler(question.kana.kana)
-    if (choix === question.bonneReponse) setReussies(reussies + 1)
-    else setErreurs(erreurs + 1)
+    if (choix === question.bonneReponse) {
+      setReussies(reussies + 1)
+    } else {
+      setErreurs(erreurs + 1)
+      setRates(new Set(rates).add(question.kana.id))
+    }
   }
 
   const continuer = () => {
     const reste = file.slice(1)
     const nouvelleFile = juste ? reste : [...reste, reposer(question)]
     if (nouvelleFile.length === 0) {
-      onFini(erreurs)
+      onFini(erreurs, rates)
       return
     }
     setFile(nouvelleFile)
@@ -304,23 +378,31 @@ function PhaseQuiz({ lot, onFini }: { lot: Kana[]; onFini: (erreurs: number) => 
 function PhaseFin(props: {
   progression: ProgressionKana
   erreurs: number | null
+  bilan: Bilan | null
   lot: Kana[]
   msRestantes: number
   onBonus: () => void
 }) {
-  const { progression, erreurs, lot } = props
+  const { progression, erreurs, bilan, lot } = props
   const toutAppris = progression.appris.length >= NOMBRE_TOTAL_KANA
+  const sansFaute = erreurs === 0 && (bilan === null || bilan.reussis === bilan.total)
 
   return (
     <>
       <div className="carte-centre">
-        <p className="grand-emoji">{erreurs === 0 ? '🌸' : '✅'}</p>
-        <h2>{erreurs === null ? 'Kana du jour terminés !' : 'Bravo, lot terminé !'}</h2>
+        <p className="grand-emoji">{sansFaute ? '🌸' : '✅'}</p>
+        <h2>{erreurs === null && bilan === null ? 'Kana du jour terminés !' : 'Bravo, journée terminée !'}</h2>
+        {bilan !== null && (
+          <p className="intro">
+            🔁 Révisions : {bilan.reussis} / {bilan.total} du premier coup
+            {bilan.reussis < bilan.total && ' (les ratés reviendront demain)'}
+          </p>
+        )}
         {erreurs !== null && (
           <p className="intro">
             {erreurs === 0
-              ? 'Sans aucune erreur, impressionnant !'
-              : `${erreurs} erreur${erreurs > 1 ? 's' : ''} corrigée${erreurs > 1 ? 's' : ''}, c'est comme ça qu'on apprend.`}
+              ? '✏️ Nouveaux kana : sans aucune erreur, impressionnant !'
+              : `✏️ Nouveaux kana : ${erreurs} erreur${erreurs > 1 ? 's' : ''} corrigée${erreurs > 1 ? 's' : ''}, c'est comme ça qu'on apprend.`}
           </p>
         )}
         <p className="apercu-lot apercu-lot-petit" lang="ja">

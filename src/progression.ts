@@ -2,7 +2,11 @@
 // Rien n'est envoyé sur internet.
 
 import { KANA_PAR_ID, ORDRE_APPRENTISSAGE } from './kana'
+import { estDue, nouvelleCarte, reviser, type Carte } from './srs'
 import { dateDuJour } from './temps'
+
+// Nombre maximum de kana à réviser en une fois (les plus en retard d'abord)
+const REVISIONS_MAX = 30
 
 export type ParJour = 2 | 3 | 5
 export const CHOIX_PAR_JOUR: ParJour[] = [2, 3, 5]
@@ -14,12 +18,13 @@ export type ProgressionKana = {
   jour: string // jour du lot en cours, ex. « 2026-12-02 »
   lot: string[] // les nouveaux kana du lot en cours
   lotTermine: boolean // true quand le lot du jour est fini
+  cartes: Record<string, Carte> // répétition espacée : quand revoir chaque kana appris
 }
 
 const CLE = 'ejap.kana.progression'
 
 function progressionVide(): ProgressionKana {
-  return { version: 1, appris: [], parJour: 3, jour: '', lot: [], lotTermine: false }
+  return { version: 1, appris: [], parJour: 3, jour: '', lot: [], lotTermine: false, cartes: {} }
 }
 
 function enregistrer(p: ProgressionKana): ProgressionKana {
@@ -56,6 +61,14 @@ export function lireProgression(): ProgressionKana {
   p.appris = p.appris.filter((id) => KANA_PAR_ID.has(id))
   p.lot = p.lot.filter((id) => KANA_PAR_ID.has(id))
 
+  // Kana appris avant l'arrivée des révisions : on leur crée une carte (révision demain)
+  const sansCarte = p.appris.filter((id) => !p.cartes[id])
+  if (sansCarte.length > 0) {
+    const cartes = { ...p.cartes }
+    for (const id of sansCarte) cartes[id] = nouvelleCarte()
+    p = enregistrer({ ...p, cartes })
+  }
+
   const aujourdhui = dateDuJour()
   if (p.jour !== aujourdhui) {
     p = enregistrer({ ...p, jour: aujourdhui, lot: prochainsKana(p, p.parJour), lotTermine: false })
@@ -67,7 +80,29 @@ export function lireProgression(): ProgressionKana {
 export function terminerLot(p: ProgressionKana): ProgressionKana {
   const dejaAppris = new Set(p.appris)
   const nouveaux = p.lot.filter((id) => !dejaAppris.has(id))
-  return enregistrer({ ...p, appris: [...p.appris, ...nouveaux], lotTermine: true })
+  const cartes = { ...p.cartes }
+  for (const id of nouveaux) cartes[id] = nouvelleCarte()
+  return enregistrer({ ...p, appris: [...p.appris, ...nouveaux], lotTermine: true, cartes })
+}
+
+// Les kana à réviser aujourd'hui, les plus en retard d'abord
+export function kanaAReviser(p: ProgressionKana): string[] {
+  return p.appris
+    .filter((id) => p.cartes[id] && estDue(p.cartes[id]))
+    .sort((a, b) => p.cartes[a].prochaine.localeCompare(p.cartes[b].prochaine))
+    .slice(0, REVISIONS_MAX)
+}
+
+// Enregistre le résultat des révisions : true = réussi du premier coup
+export function enregistrerRevisions(
+  p: ProgressionKana,
+  resultats: Record<string, boolean>,
+): ProgressionKana {
+  const cartes = { ...p.cartes }
+  for (const [id, reussi] of Object.entries(resultats)) {
+    if (cartes[id]) cartes[id] = reviser(cartes[id], reussi)
+  }
+  return enregistrer({ ...p, cartes })
 }
 
 // « J'en veux plus ! » : un lot supplémentaire tout de suite

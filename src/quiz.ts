@@ -83,6 +83,13 @@ export function creerQuiz(kanas: Kana[]): Question[] {
   )
 }
 
+// Révisions : une seule question par kana, dans un sens tiré au hasard
+export function creerQuizRevision(kanas: Kana[]): Question[] {
+  return melanger(
+    kanas.map((k) => creerQuestion(k, Math.random() < 0.5 ? 'kana-romaji' : 'romaji-kana')),
+  )
+}
+
 // Recrée une question ratée (nouveaux choix mélangés) pour la reposer plus tard
 export function reposer(q: Question): Question {
   return creerQuestion(q.kana, q.sens)

@@ -13,8 +13,10 @@ de survie avant et pendant mon séjour. Elle doit marcher **hors ligne**.
 ## Choix techniques
 - React + Vite + TypeScript
 - PWA avec `vite-plugin-pwa` (installable, fonctionne hors ligne)
-- Pas de serveur ni de compte utilisateur : la progression est stockée sur le téléphone
-  (localStorage ou IndexedDB)
+- Progression stockée sur l'appareil (localStorage), ce qui permet le hors ligne.
+  Après la mise en ligne : **comptes + synchro avec Firebase** (connexion Google ou lien
+  par e-mail) pour retrouver sa progression sur tous ses appareils. La copie locale reste,
+  la synchro se fait quand le réseau revient.
 - Audio : synthèse vocale du navigateur (Web Speech API, voix `ja-JP`), gratuite
 - Pensé **mobile d'abord** : gros boutons, lisible à une main, mode sombre
 - Contenu (kana, vocabulaire, phrases) dans des fichiers de données séparés (JSON ou TS),
@@ -32,7 +34,7 @@ de survie avant et pendant mon séjour. Elle doit marcher **hors ligne**.
    - Ordre d'apprentissage : hiragana de base, katakana de base, kana avec ゛ et ゜, combinaisons (yōon).
    - **Onglet Tableau** de référence : tous les kana avec écoute, kana appris mis en valeur.
    - Étapes de réalisation : D données, E tableau, F kana du jour, G révisions,
-     H PWA hors ligne, I mise en ligne.
+     H PWA hors ligne, I mise en ligne, J comptes + synchro Firebase.
 2. **Flashcards en répétition espacée** (type Anki, algorithme SM-2 simplifié) :
    les cartes ratées reviennent plus souvent. Elles servent pour les kana ET le vocabulaire.
 3. **Vocabulaire de survie par thème** : salutations et politesse, konbini et courses,
