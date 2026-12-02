@@ -31,7 +31,8 @@ export const ECRANS = [
   'flashcards',
   'progression',
   'connaissances',
-  'visa-pvt',
+  'eligibilite',
+  'preparer-dossier',
 ] as const
 export type Ecran = (typeof ECRANS)[number]
 

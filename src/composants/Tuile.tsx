@@ -1,20 +1,24 @@
 // Tuile colorée d'un module sur l'accueil.
-// Sans « vers », la tuile est affichée avec la mention « Bientôt » et ne s'ouvre pas.
+//  - Sans « vers », la tuile est affichée avec la mention « Bientôt » et ne s'ouvre pas.
+//  - Avec « verrou », elle est grisée avec un cadenas et la raison (ex. « Après l'éligibilité »).
 
+import { IconLock } from '@tabler/icons-react'
 import type { CSSProperties } from 'react'
 import type { Module } from '../modules'
 import { lienVers } from '../navigation'
 
 export default function Tuile({ module, large = false }: { module: Module; large?: boolean }) {
-  const { id, titre, description, icone: Icone, vers } = module
+  const { id, titre, description, icone: Icone, vers, couleur, verrou } = module
 
   // Les couleurs viennent de index.css : --m-apprendre, --m-apprendre-texte…
+  const c = couleur ?? id
   const couleurs = {
-    '--tuile-fond': `var(--m-${id})`,
-    '--tuile-texte': `var(--m-${id}-texte)`,
+    '--tuile-fond': `var(--m-${c})`,
+    '--tuile-texte': `var(--m-${c}-texte)`,
   } as CSSProperties
 
-  const classes = `tuile${large ? ' tuile-large' : ''}`
+  const ouvrable = vers !== undefined && !verrou
+  const classes = `tuile${large ? ' tuile-large' : ''}${verrou ? ' tuile-verrouillee' : ''}`
   const contenu = (
     <>
       <Icone className="icone" size={30} stroke={1.8} aria-hidden="true" />
@@ -23,11 +27,17 @@ export default function Tuile({ module, large = false }: { module: Module; large
         <br />
         <span className="tuile-description">{description}</span>
       </span>
-      {!vers && <span className="tuile-bientot">Bientôt</span>}
+      {verrou ? (
+        <span className="tuile-bientot tuile-verrou">
+          <IconLock size={14} stroke={2.2} aria-hidden="true" /> {verrou}
+        </span>
+      ) : (
+        !vers && <span className="tuile-bientot">Bientôt</span>
+      )}
     </>
   )
 
-  return vers ? (
+  return ouvrable ? (
     <a className={classes} style={couleurs} href={lienVers(vers)}>
       {contenu}
     </a>

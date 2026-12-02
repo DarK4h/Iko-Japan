@@ -2382,3 +2382,95 @@ a.tuile:active {
   flex-shrink: 0;
   margin-top: 2px;
 }
+
+/* ---- Tuile verrouillée (parcours « avant le visa ») : visible mais pas encore ouverte ---- */
+.tuile-verrouillee {
+  opacity: 0.55;
+}
+
+/* Le petit cadenas se place en bas de la tuile (pas en haut : il cacherait le titre) */
+.tuile-verrou {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+/* ---- Vérifier mon éligibilité ---- */
+.criteres {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.critere {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 56px;
+  padding: 14px;
+  border: 2px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.critere input {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  accent-color: var(--vert);
+}
+
+.critere-coche {
+  border-color: var(--vert-bord);
+  background: var(--vert-fond);
+}
+
+.critere-texte {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.critere-titre {
+  font-weight: 700;
+}
+
+.critere-detail {
+  color: var(--texte-doux);
+  font-size: 15px;
+}
+
+.eligible {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 20px 16px;
+  border: 2px solid var(--vert-bord);
+  border-radius: var(--rayon);
+  background: var(--vert-fond);
+  color: var(--texte);
+  text-align: center;
+}
+
+.eligible svg {
+  color: var(--vert);
+}
+
+.eligible-titre {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.eligible p {
+  margin: 0 0 8px;
+}

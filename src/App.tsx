@@ -14,7 +14,8 @@ import EcranAvantDepart from './ecrans/EcranAvantDepart'
 import EcranBienvenue from './ecrans/EcranBienvenue'
 import EcranCompte from './ecrans/EcranCompte'
 import EcranConnaissances from './ecrans/EcranConnaissances'
-import EcranVisaPvt from './ecrans/EcranVisaPvt'
+import EcranEligibilite from './ecrans/EcranEligibilite'
+import EcranPreparerDossier from './ecrans/EcranPreparerDossier'
 import EcranDocuments from './ecrans/EcranDocuments'
 import EcranKana from './ecrans/EcranKana'
 import EcranKanaDuJour from './ecrans/EcranKanaDuJour'
@@ -64,8 +65,10 @@ function choisirEcran(ecran: Ecran): ReactNode {
       return <EcranProgression />
     case 'connaissances':
       return <EcranConnaissances />
-    case 'visa-pvt':
-      return <EcranVisaPvt />
+    case 'eligibilite':
+      return <EcranEligibilite />
+    case 'preparer-dossier':
+      return <EcranPreparerDossier />
     case 'logement':
       return <EcranLogement />
     default:

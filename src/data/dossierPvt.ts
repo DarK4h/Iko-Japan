@@ -1,4 +1,5 @@
-// Module « Mon visa PVT » : pour celles et ceux qui préparent leur dossier (pas encore de visa).
+// Parcours « avant le visa » : éligibilité, pièces du dossier (et bientôt rendez-vous, dépôt).
+// Pour celles et ceux qui préparent leur dossier PVT (pas encore de visa).
 //
 // Source principale : la page officielle de l'Ambassade du Japon en France
 // (mise à jour par l'ambassade le 1er juillet 2026). Les conseils pratiques viennent du
@@ -17,7 +18,8 @@ const TUTO_PVTISTES = 'https://pvtistes.net/dossiers/les-demarches-pour-obtenir-
 export const LIEN_AMBASSADE: LienUtile = {
   nom: 'Visa vacances-travail (Ambassade du Japon)',
   url: PAGE_AMBASSADE,
-  description: 'La page officielle : conditions, liste des pièces, rendez-vous à Paris.',
+  description:
+    'La page officielle : conditions et liste des pièces, les mêmes pour tous les consulats.',
 }
 
 export const LIEN_TUTO_PVTISTES: LienUtile = {
@@ -26,105 +28,51 @@ export const LIEN_TUTO_PVTISTES: LienUtile = {
   description: 'Le guide pas à pas de la communauté des pvtistes, avec beaucoup de conseils.',
 }
 
-// ---------- Les étapes, du début à la fin ----------
+// ---------- Éligibilité : les 6 critères officiels ----------
+// (page de l'ambassade, repris à l'identique par les consulats de Lyon et Strasbourg)
 
-export type EtapeVisa = {
-  id: string // ne pas changer : sert à retenir les étapes cochées
-  titre: string
-  quand: string
-  textes: string[]
-  liens?: LienUtile[]
-  versPapiers?: boolean // affiche un bouton vers l'onglet « Mes papiers »
+export type CritereEligibilite = {
+  id: string // ne pas changer : sert à retenir les cases cochées
+  texte: string // à la première personne : la personne coche si c'est vrai pour elle
+  detail?: string
 }
 
-export const ETAPES_VISA: EtapeVisa[] = [
+export const CRITERES_ELIGIBILITE: CritereEligibilite[] = [
   {
-    id: 'eligibilite',
-    titre: 'Vérifier que tu peux faire le PVT',
-    quand: 'Avant tout',
-    textes: [
-      'Être de nationalité française (ce visa ne concerne que les passeports français).',
-      "Avoir entre 18 et 30 ans le jour du dépôt, c'est-à-dire jusqu'à la veille de tes 31 ans. Aucune exception n'est possible.",
-      "Ne jamais avoir eu de PVT Japon : on n'y a droit qu'une fois dans sa vie.",
-      "Partir sans enfant, être en bonne santé, et venir d'abord pour découvrir le Japon : le travail sert seulement à compléter ton budget.",
-      "Si l'un de tes parents est japonais, écris d'abord à l'ambassade avant de demander un rendez-vous.",
-    ],
-    liens: [LIEN_AMBASSADE],
+    id: 'francais',
+    texte: 'Je suis de nationalité française',
+    detail: 'Ce visa ne concerne que les passeports français.',
   },
   {
-    id: 'rendez-vous',
-    titre: 'Prendre rendez-vous',
-    quand: "Jusqu'à 1 an avant ton arrivée au Japon",
-    textes: [
-      "Tu peux déposer ta demande jusqu'à un an avant ton arrivée prévue au Japon. Exemple : départ en mai 2027, dépôt possible dès mai 2026.",
-      "Tu dois déposer au consulat dont dépend ton domicile : Paris, Lyon, Marseille, Strasbourg ou Nouméa. Une demande déposée ailleurs est refusée d'office.",
-      'Paris, Lyon et Marseille : sur rendez-vous, demandé par e-mail. Strasbourg : sans rendez-vous. Les places partent vite.',
-      'Paris : le calendrier 2026 est complet. Celui de 2027 doit ouvrir courant décembre 2026, sans date annoncée : regarde la page officielle régulièrement.',
-    ],
-    liens: [
-      {
-        nom: 'Quel consulat pour ma région ? (carte officielle)',
-        url: 'https://www.fr.emb-japan.go.jp/itpr_fr/info-consulats.html',
-        description: "La carte des circonscriptions de l'ambassade et des consulats.",
-      },
-      {
-        nom: 'Prise de rendez-vous et calendriers (pvtistes.net)',
-        url: 'https://pvtistes.net/dossiers/les-demarches-pour-obtenir-son-pvt-japon/3/',
-        description:
-          'Comment demander un rendez-vous dans chaque ville, et où en sont les calendriers.',
-      },
-    ],
+    id: 'age',
+    texte: "J'aurai entre 18 et 30 ans le jour du dépôt",
+    detail: "C'est-à-dire au plus tard la veille de tes 31 ans. Aucune exception n'est possible.",
   },
   {
-    id: 'dossier',
-    titre: 'Préparer ton dossier',
-    quand: 'Avant le rendez-vous',
-    textes: [
-      "8 pièces à apporter, toutes au complet : un dossier incomplet est refusé. Certaines doivent dater de moins d'un mois le jour du dépôt.",
-      "Ne pas agrafer les feuilles. L'impression recto-verso est acceptée.",
-    ],
-    versPapiers: true,
+    id: 'premier',
+    texte: "Je n'ai jamais eu de PVT Japon",
+    detail: "On n'y a droit qu'une fois dans sa vie.",
   },
   {
-    id: 'depot',
-    titre: 'Déposer ton dossier en personne',
-    quand: 'Le jour du rendez-vous',
-    textes: [
-      'Ta présence est obligatoire. À Paris, les dépôts se font sur rendez-vous, du lundi au vendredi, de 9 h 30 à 12 h 30.',
-      'Signe le formulaire de demande sur place, pas avant.',
-      "Ton passeport est gardé pendant tout le traitement. On te remet un ticket : garde bien l'original, il sert à récupérer le passeport.",
-    ],
+    id: 'enfant',
+    texte: 'Je pars sans enfant',
   },
   {
-    id: 'attente',
-    titre: 'Attendre la réponse',
-    quand: 'Environ 1 semaine',
-    textes: [
-      "À Paris, il faut compter environ 5 jours ouvrés, parfois un peu plus si l'ambassade fait des vérifications.",
-      'Dans les consulats, pvtistes.net indique en général 5 à 10 jours ouvrés.',
-    ],
+    id: 'sante',
+    texte: 'Je suis en bonne santé',
+    detail: 'Un certificat médical te sera demandé pour le dossier.',
   },
   {
-    id: 'retrait',
-    titre: 'Récupérer ton passeport avec le visa',
-    quand: 'À partir de la date du ticket',
-    textes: [
-      "À Paris : du lundi au vendredi, de 14 h 30 à 17 h, sans rendez-vous, avec l'original du ticket (photo ou copie refusée).",
-      "Quelqu'un d'autre peut y aller à ta place avec le ticket original. Pas d'envoi par la poste. C'est gratuit.",
-      "Pas pressé : l'ambassade garde ton passeport jusqu'à ce que tu viennes.",
-    ],
-  },
-  {
-    id: 'depart',
-    titre: 'Partir au Japon dans les 12 mois',
-    quand: 'Après la délivrance du visa',
-    textes: [
-      'Tu as 12 mois après la délivrance pour entrer au Japon. Une fois arrivé, tu peux rester un an.',
-      'Le visa ne peut pas être renouvelé, prolongé ou changé sur place.',
-      'Certains emplois sont interdits : bars, cabarets, boîtes de nuit, salles de jeux…',
-    ],
+    id: 'accord',
+    texte: 'Je pars avant tout pour découvrir le Japon',
+    detail:
+      "C'est le principe du PVT : des vacances, avec la possibilité de travailler pour compléter ton budget.",
   },
 ]
+
+// Cas particulier signalé par l'ambassade : à afficher sous la liste.
+export const ELIGIBILITE_REMARQUE =
+  "Si l'un de tes parents est japonais, écris d'abord à l'ambassade avant de demander un rendez-vous."
 
 // ---------- Les pièces du dossier ----------
 
@@ -254,11 +202,15 @@ export const PIECES_DOSSIER: PieceDossier[] = [
 
 export type ProgressionDossier = {
   version: 1
-  etapes: string[] // étapes faites (onglet Étapes)
-  pieces: string[] // pièces prêtes (onglet Mes papiers)
+  eligibilite: string[] // critères d'éligibilité cochés
+  pieces: string[] // pièces du dossier prêtes
 }
 
 const CLE = 'pvt.dossier'
+
+function vide(): ProgressionDossier {
+  return { version: 1, eligibilite: [], pieces: [] }
+}
 
 function listeDeTextes(x: unknown): string[] {
   return Array.isArray(x) ? x.filter((e): e is string => typeof e === 'string') : []
@@ -268,15 +220,15 @@ function listeDeTextes(x: unknown): string[] {
 export function commeDossier(x: unknown): ProgressionDossier | null {
   const p = x as Partial<ProgressionDossier> | null
   if (!p || p.version !== 1) return null
-  return { version: 1, etapes: listeDeTextes(p.etapes), pieces: listeDeTextes(p.pieces) }
+  return { version: 1, eligibilite: listeDeTextes(p.eligibilite), pieces: listeDeTextes(p.pieces) }
 }
 
 export function lireDossier(): ProgressionDossier {
   try {
     const brut = localStorage.getItem(CLE)
-    return commeDossier(brut ? JSON.parse(brut) : null) ?? { version: 1, etapes: [], pieces: [] }
+    return commeDossier(brut ? JSON.parse(brut) : null) ?? vide()
   } catch {
-    return { version: 1, etapes: [], pieces: [] }
+    return vide()
   }
 }
 
@@ -287,6 +239,15 @@ export function enregistrerDossier(p: ProgressionDossier): void {
   } catch {
     // stockage indisponible : tant pis, rien de grave
   }
+}
+
+// Éligible = les 6 critères sont cochés. Ça débloque les étapes suivantes sur l'accueil.
+export function estEligible(p: ProgressionDossier): boolean {
+  return CRITERES_ELIGIBILITE.every((c) => p.eligibilite.includes(c.id))
+}
+
+export function nbPiecesPretes(p: ProgressionDossier): number {
+  return PIECES_DOSSIER.filter((piece) => p.pieces.includes(piece.id)).length
 }
 
 // Fusion entre deux appareils : au premier lien avec le compte, on additionne ce qui est
@@ -303,7 +264,7 @@ export function fusionnerDossier(
   if (!additionner) return bPlusRecente ? b : a
   return {
     version: 1,
-    etapes: [...new Set([...a.etapes, ...b.etapes])],
+    eligibilite: [...new Set([...a.eligibilite, ...b.eligibilite])],
     pieces: [...new Set([...a.pieces, ...b.pieces])],
   }
 }

@@ -1,12 +1,17 @@
 // Écran d'accueil : bandeau du compte à rebours, puis les modules en tuiles colorées.
-// Profil « Je prépare mon dossier PVT » (pas encore de visa) : seulement deux tuiles,
-// Apprendre et Mon visa PVT. Le reste de l'appli arrive avec le visa.
+// Profil « Je prépare mon dossier PVT » (pas encore de visa) : les tuiles du parcours visa
+// (éligibilité, rendez-vous, dossier, dépôt, visa obtenu) et Apprendre. Voir modulesAvantVisa.
+// Le reste de l'appli arrive avec le visa.
 
 import EnTete from '../composants/EnTete'
 import Tuile from '../composants/Tuile'
-import { MODULES, MODULE_VISA_PVT } from '../modules'
+import { estEligible, lireDossier } from '../data/dossierPvt'
+import { MODULES, modulesAvantVisa } from '../modules'
 import { compteARebours, etapeDuProfil, lireProfil } from '../profil'
 import { useMaintenant } from '../temps'
+
+// Tuiles sur toute la largeur dans le parcours « avant le visa »
+const TUILES_LARGES = new Set(['eligibilite', 'visa-obtenu'])
 
 export default function EcranAccueil() {
   const maintenant = useMaintenant(60_000) // le compteur change tout seul à minuit
@@ -15,7 +20,6 @@ export default function EcranAccueil() {
   const avantVisa = profil !== null && etapeDuProfil(profil) === 'dossier'
 
   const urgences = MODULES.find((m) => m.id === 'urgences')!
-  const apprendre = MODULES.find((m) => m.id === 'apprendre')!
   const autres = MODULES.filter((m) => m.id !== 'urgences')
 
   return (
@@ -40,8 +44,9 @@ export default function EcranAccueil() {
 
         {avantVisa ? (
           <nav className="tuiles" aria-label="Modules">
-            <Tuile module={MODULE_VISA_PVT} large />
-            <Tuile module={apprendre} large />
+            {modulesAvantVisa(estEligible(lireDossier())).map((m) => (
+              <Tuile key={m.id} module={m} large={TUILES_LARGES.has(m.id)} />
+            ))}
           </nav>
         ) : (
           <nav className="tuiles" aria-label="Modules">

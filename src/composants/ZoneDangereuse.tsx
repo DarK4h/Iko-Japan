@@ -149,7 +149,7 @@ function ConfirmerRemise({
         <li>les flashcards du vocabulaire ;</li>
         <li>ta série de jours ;</li>
         <li>les démarches cochées « À l'arrivée » ;</li>
-        <li>les étapes et papiers cochés de « Mon visa PVT ».</li>
+        <li>l'éligibilité et les papiers cochés du dossier PVT.</li>
       </ul>
       <p>
         On garde ton profil (pseudo, date de départ…){avecCompte ? ', ton compte' : ''} et tes

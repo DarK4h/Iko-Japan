@@ -7,9 +7,13 @@ import {
   IconFileText,
   IconHome,
   IconLanguage,
-  IconLicense,
+  IconBuildingBank,
+  IconCalendarEvent,
+  IconChecklist,
+  IconConfetti,
   IconPlane,
   IconShoppingCart,
+  IconUserCheck,
   type Icon,
 } from '@tabler/icons-react'
 import type { Ecran } from './navigation'
@@ -20,6 +24,8 @@ export type Module = {
   description: string
   icone: Icon
   vers?: Ecran // absent = « Bientôt »
+  couleur?: string // couleur d'un autre module (--m-<couleur>) ; par défaut, celle de « id »
+  verrou?: string // tuile verrouillée : la raison, affichée avec un cadenas
 }
 
 export const MODULES: Module[] = [
@@ -71,12 +77,59 @@ export const MODULES: Module[] = [
   },
 ]
 
-// Profil « Je prépare mon dossier PVT » : l'accueil ne montre que Apprendre et ce module.
-// (id « depart » : il reprend les couleurs du module Avant le départ.)
-export const MODULE_VISA_PVT: Module = {
-  id: 'depart',
-  titre: 'Mon visa PVT',
-  description: 'Étapes et papiers du dossier',
-  icone: IconLicense,
-  vers: 'visa-pvt',
+// Profil « Je prépare mon dossier PVT » (pas encore de visa) : les tuiles de l'accueil.
+// Au début, seules « Vérifier mon éligibilité » et « Apprendre » s'ouvrent ; les autres sont
+// visibles mais verrouillées. Une fois éligible, la tuile Éligibilité disparaît (elle reste
+// dans les Réglages) et les étapes se débloquent, dans l'ordre du parcours.
+export function modulesAvantVisa(eligible: boolean): Module[] {
+  const verrou = eligible ? undefined : "Après l'éligibilité"
+  const apprendre = MODULES.find((m) => m.id === 'apprendre')!
+  const etapes: Module[] = [
+    {
+      id: 'rendez-vous',
+      couleur: 'logement',
+      titre: 'Prendre rendez-vous',
+      description: 'Ton consulat et ses dates',
+      icone: IconCalendarEvent,
+      verrou,
+    },
+    {
+      id: 'preparer',
+      couleur: 'depart',
+      titre: 'Préparer mon dossier',
+      description: 'Les 8 pièces et leurs pièges',
+      icone: IconChecklist,
+      vers: 'preparer-dossier',
+      verrou,
+    },
+    {
+      id: 'deposer',
+      couleur: 'travail',
+      titre: 'Déposer mon dossier',
+      description: 'Dépôt, attente, retrait',
+      icone: IconBuildingBank,
+      verrou,
+    },
+    {
+      id: 'visa-obtenu',
+      couleur: 'pratique',
+      titre: "J'ai obtenu mon visa !",
+      description: 'Lance le compte à rebours des 12 mois',
+      icone: IconConfetti,
+      verrou,
+    },
+  ]
+  const eligibilite: Module = {
+    id: 'eligibilite',
+    couleur: 'arrivee',
+    titre: 'Vérifier mon éligibilité',
+    description: 'Les 6 conditions du PVT Japon',
+    icone: IconUserCheck,
+    vers: 'eligibilite',
+  }
+  // Ordre pensé pour la grille à 2 colonnes (la tuile « visa obtenu » prend toute la largeur).
+  const [rendezVous, preparer, deposer, visaObtenu] = etapes
+  return eligible
+    ? [rendezVous, preparer, deposer, apprendre, visaObtenu]
+    : [eligibilite, apprendre, rendezVous, preparer, deposer, visaObtenu]
 }

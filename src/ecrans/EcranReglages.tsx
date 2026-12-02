@@ -1,16 +1,22 @@
 // Réglages : accès à « Mon compte », et changer ses réponses au questionnaire
 // (date de départ, niveau…).
 
-import { IconUserCircle } from '@tabler/icons-react'
+import { IconUserCheck, IconUserCircle } from '@tabler/icons-react'
 import CarteMenu from '../composants/CarteMenu'
 import EnTete from '../composants/EnTete'
 import FormulaireProfil from '../composants/FormulaireProfil'
 import ZoneDangereuse from '../composants/ZoneDangereuse'
 import { revenir } from '../navigation'
 import { appliquerNiveau } from '../niveau'
-import { enregistrerProfil, lireProfil } from '../profil'
+import { estEligible, lireDossier } from '../data/dossierPvt'
+import { enregistrerProfil, etapeDuProfil, lireProfil } from '../profil'
 
 export default function EcranReglages() {
+  const profil = lireProfil()
+  // Parcours « avant le visa » : l'éligibilité se retrouve ici une fois validée.
+  const avantVisa = profil !== null && etapeDuProfil(profil) === 'dossier'
+  const eligible = estEligible(lireDossier())
+
   return (
     <>
       <EnTete titre="Réglages" retour="accueil" />
@@ -28,6 +34,18 @@ export default function EcranReglages() {
             description="Les kana que tu connais déjà"
             vers="connaissances"
           />
+          {avantVisa && (
+            <CarteMenu
+              icone={<IconUserCheck size={30} stroke={1.8} />}
+              titre="Mon éligibilité"
+              description={
+                eligible
+                  ? 'Validée ✓ · les 6 conditions du PVT'
+                  : 'À vérifier : les 6 conditions du PVT'
+              }
+              vers="eligibilite"
+            />
+          )}
         </nav>
         <FormulaireProfil
           initial={lireProfil()}
