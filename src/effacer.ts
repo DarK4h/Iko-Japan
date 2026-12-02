@@ -29,6 +29,6 @@ export async function effacerCeTelephone(avecDocuments: boolean): Promise<void> 
     }
   }
   // Retour à l'écran de bienvenue : on recharge l'appli à l'accueil.
-  window.location.hash = lienVers('accueil')
+  history.replaceState(null, '', lienVers('accueil'))
   window.location.reload()
 }
