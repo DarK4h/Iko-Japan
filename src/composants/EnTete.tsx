@@ -4,6 +4,7 @@
 
 import { IconId, IconSettings } from '@tabler/icons-react'
 import type { MouseEvent } from 'react'
+import { useBalayageRetour } from '../balayage'
 import { MODULES } from '../modules'
 import { lienVers, peutRevenirEnArriere, type Ecran } from '../navigation'
 
@@ -22,6 +23,12 @@ export default function EnTete({ titre, retour, raccourcis = false }: Props) {
       history.back()
     }
   }
+
+  // Balayer de gauche à droite depuis le bord de l'écran = comme le bouton ←
+  useBalayageRetour(retour !== undefined, () => {
+    if (peutRevenirEnArriere()) history.back()
+    else if (retour) window.location.hash = lienVers(retour)
+  })
 
   return (
     <header className="entete-bloc">

@@ -11,6 +11,7 @@ import FormulaireProfil from '../composants/FormulaireProfil'
 import { etaitConnecte } from '../compte/compte'
 import { lienVers } from '../navigation'
 import { appliquerNiveau } from '../niveau'
+import { marquerConnus } from '../progression'
 import { enregistrerProfil } from '../profil'
 
 export default function EcranBienvenue({ onTermine }: { onTermine: () => void }) {
@@ -70,9 +71,11 @@ export default function EcranBienvenue({ onTermine }: { onTermine: () => void })
         <FormulaireProfil
           initial={null}
           texteBouton="C'est parti !"
-          onValider={(p) => {
+          avecKana
+          onValider={(p, kanaConnus) => {
             enregistrerProfil(p)
             appliquerNiveau(p.niveau, null)
+            marquerConnus(kanaConnus) // passent directement en révision
             onTermine()
           }}
         />

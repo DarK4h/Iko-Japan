@@ -1,20 +1,16 @@
-// Écran Kana : le bouton « Mes kana du jour » en premier, le tableau,
-// puis une courte explication et la progression par groupe.
+// Écran Kana : « Mes kana du jour », le tableau, et la progression par groupe.
+// (L'explication « C'est quoi, les kana ? » est en bas du Tableau ;
+// les kana déjà connus se règlent dans Réglages → Connaissances.)
 
 import CarteMenu from '../composants/CarteMenu'
 import EnTete from '../composants/EnTete'
-import { useState } from 'react'
 import { ORDRE_APPRENTISSAGE, PAQUETS } from '../kana'
-import { idsDuPaquet, lisLesKana } from '../niveau'
-import { lireProfil } from '../profil'
-import { kanaAReviser, lireProgression, marquerConnus } from '../progression'
+import { idsDuPaquet } from '../niveau'
+import { kanaAReviser, lireProgression } from '../progression'
 import { formatDuree, msAvantMinuit, useMaintenant } from '../temps'
 
 export default function EcranKana() {
   const maintenant = useMaintenant(30_000) // mis à jour toutes les 30 s
-  // Augmente après « Je les connais déjà » : l'écran relit la progression.
-  const [, setVersion] = useState(0)
-  const niveau = lireProfil()?.niveau
   const progression = lireProgression()
   const appris = new Set(progression.appris)
 
@@ -49,32 +45,10 @@ export default function EcranKana() {
           />
         </nav>
 
-        <h2 className="titre-section">C'est quoi, les kana ?</h2>
-        <p className="intro">
-          Le japonais utilise deux alphabets de sons, les <strong>kana</strong>. Chacun a 46
-          caractères de base.
-        </p>
-        <ul className="explications">
-          <li>
-            <span className="jp">ひらがな</span> <strong>hiragana</strong> : les mots japonais et la
-            grammaire.
-          </li>
-          <li>
-            <span className="jp">カタカナ</span> <strong>katakana</strong> : les mots venus d'autres
-            langues, comme <span className="jp">コンビニ</span> (konbini, la supérette).
-          </li>
-        </ul>
-
         <section className="bloc">
           <h2 className="bloc-titre">
             Ta progression : {appris.size} / {ORDRE_APPRENTISSAGE.length} kana
           </h2>
-          {lisLesKana(niveau) && (
-            <p className="astuce">
-              Tu lis déjà les kana : ceux de base et ceux avec ゛ et ゜ sont passés directement en
-              révision. Ceux que tu rates reviendront plus souvent.
-            </p>
-          )}
           <ol className="liste-paquets">
             {PAQUETS.map((p) => {
               const ids = idsDuPaquet(p)
@@ -85,27 +59,6 @@ export default function EcranKana() {
                   <span className="nombre">
                     {faits} / {ids.length}
                   </span>
-                  {faits < ids.length && (
-                    <button
-                      type="button"
-                      className="bouton-texte paquet-connu"
-                      onClick={() => {
-                        const reste = ids.length - faits
-                        if (
-                          window.confirm(
-                            `Tu connais déjà les ${p.titre.toLowerCase()} ?\n\n` +
-                              `Les ${reste} qui restent passent directement en révision, sans leçon. ` +
-                              'Ceux que tu rates reviendront plus souvent.',
-                          )
-                        ) {
-                          marquerConnus(ids)
-                          setVersion((v) => v + 1)
-                        }
-                      }}
-                    >
-                      Je les connais déjà
-                    </button>
-                  )}
                 </li>
               )
             })}

@@ -54,7 +54,10 @@ export default function EcranTableau() {
           ))}
         </div>
 
-        <p className="astuce">Touche un kana pour l'entendre. En vert : les kana que tu as appris. Un point bleu = une remarque à lire.</p>
+        <p className="astuce">
+          Touche un kana pour l'entendre. En vert : les kana que tu as appris. Un point bleu = une
+          remarque à lire.
+        </p>
 
         {PAQUETS.filter((p) => p.alphabet === alphabet).map((p) => (
           <section key={p.titre} className="section-tableau">
@@ -68,6 +71,22 @@ export default function EcranTableau() {
             />
           </section>
         ))}
+
+        <h2 className="titre-section">C'est quoi, les kana ?</h2>
+        <p className="intro">
+          Le japonais utilise deux alphabets de sons, les <strong>kana</strong>. Chacun a 46
+          caractères de base.
+        </p>
+        <ul className="explications">
+          <li>
+            <span className="jp">ひらがな</span> <strong>hiragana</strong> : les mots japonais et la
+            grammaire.
+          </li>
+          <li>
+            <span className="jp">カタカナ</span> <strong>katakana</strong> : les mots venus d'autres
+            langues, comme <span className="jp">コンビニ</span> (konbini, la supérette).
+          </li>
+        </ul>
       </main>
 
       {selection && (

@@ -13,6 +13,7 @@ import EcranAssurance from './ecrans/EcranAssurance'
 import EcranAvantDepart from './ecrans/EcranAvantDepart'
 import EcranBienvenue from './ecrans/EcranBienvenue'
 import EcranCompte from './ecrans/EcranCompte'
+import EcranConnaissances from './ecrans/EcranConnaissances'
 import EcranDocuments from './ecrans/EcranDocuments'
 import EcranKana from './ecrans/EcranKana'
 import EcranKanaDuJour from './ecrans/EcranKanaDuJour'
@@ -60,6 +61,8 @@ function choisirEcran(ecran: Ecran): ReactNode {
       return <EcranFlashcards />
     case 'progression':
       return <EcranProgression />
+    case 'connaissances':
+      return <EcranConnaissances />
     case 'logement':
       return <EcranLogement />
     default:

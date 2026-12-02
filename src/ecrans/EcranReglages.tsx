@@ -22,6 +22,12 @@ export default function EcranReglages() {
             description="Facultatif mais plus pratique : sans compte, aucune synchro entre tes appareils"
             vers="compte"
           />
+          <CarteMenu
+            icone="あ"
+            titre="Connaissances"
+            description="Les kana que tu connais déjà"
+            vers="connaissances"
+          />
         </nav>
         <FormulaireProfil
           initial={lireProfil()}

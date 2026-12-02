@@ -21,13 +21,25 @@ export type ProgressionKana = {
   lot: string[] // les nouveaux kana du lot en cours
   lotTermine: boolean // true quand le lot du jour est fini
   cartes: Record<string, Carte> // répétition espacée : quand revoir chaque kana appris
+  // Kana remis en « je ne connais pas » (Réglages → Connaissances). Sert à la synchro :
+  // sans cette liste, l'autre appareil (qui les a encore) les ferait revenir.
+  oublies: string[]
 }
 
 // Nom de stockage gardé tel quel malgré le renommage de l'appli : le changer effacerait la progression
 const CLE = 'ejap.kana.progression'
 
 function progressionVide(): ProgressionKana {
-  return { version: 1, appris: [], parJour: 3, jour: '', lot: [], lotTermine: false, cartes: {} }
+  return {
+    version: 1,
+    appris: [],
+    parJour: 3,
+    jour: '',
+    lot: [],
+    lotTermine: false,
+    cartes: {},
+    oublies: [],
+  }
 }
 
 function enregistrer(p: ProgressionKana): ProgressionKana {
@@ -64,6 +76,7 @@ export function lireProgression(): ProgressionKana {
   // On ignore les kana qui n'existeraient plus dans les données
   p.appris = p.appris.filter((id) => KANA_PAR_ID.has(id))
   p.lot = p.lot.filter((id) => KANA_PAR_ID.has(id))
+  if (!Array.isArray(p.oublies)) p.oublies = []
 
   // Kana appris avant l'arrivée des révisions : on leur crée une carte (révision demain)
   const sansCarte = p.appris.filter((id) => !p.cartes[id])
@@ -87,7 +100,18 @@ export function terminerLot(p: ProgressionKana): ProgressionKana {
   const cartes = { ...p.cartes }
   for (const id of nouveaux) cartes[id] = nouvelleCarte()
   noterActivite()
-  return enregistrer({ ...p, appris: [...p.appris, ...nouveaux], lotTermine: true, cartes })
+  return enregistrer({
+    ...p,
+    appris: [...p.appris, ...nouveaux],
+    lotTermine: true,
+    cartes,
+    oublies: sansCeux(p.oublies, nouveaux),
+  })
+}
+
+function sansCeux(liste: string[], aRetirer: string[]): string[] {
+  const retires = new Set(aRetirer)
+  return liste.filter((id) => !retires.has(id))
 }
 
 // « Je connais déjà ces kana » : ils passent directement en révision, sans leçon.
@@ -99,8 +123,31 @@ export function marquerConnus(ids: string[]): ProgressionKana {
   if (nouveaux.length === 0) return p
   const cartes = { ...p.cartes }
   for (const id of nouveaux) cartes[id] = nouvelleCarte()
-  const suite: ProgressionKana = { ...p, appris: [...p.appris, ...nouveaux], cartes }
+  const suite: ProgressionKana = {
+    ...p,
+    appris: [...p.appris, ...nouveaux],
+    cartes,
+    oublies: sansCeux(p.oublies, nouveaux),
+  }
   // Lot du jour pas encore fait : on le remplace par les kana suivants, encore inconnus.
+  if (!p.lotTermine) suite.lot = prochainsKana(suite, p.parJour)
+  return enregistrer(suite)
+}
+
+// « Je ne connais pas » : ces kana repartent en leçons (kana du jour), leurs révisions
+// sont effacées.
+export function marquerInconnus(ids: string[]): ProgressionKana {
+  const p = lireProgression()
+  const aRetirer = ids.filter((id) => p.appris.includes(id))
+  if (aRetirer.length === 0) return p
+  const cartes = { ...p.cartes }
+  for (const id of aRetirer) delete cartes[id]
+  const suite: ProgressionKana = {
+    ...p,
+    appris: sansCeux(p.appris, aRetirer),
+    cartes,
+    oublies: [...sansCeux(p.oublies, aRetirer), ...aRetirer],
+  }
   if (!p.lotTermine) suite.lot = prochainsKana(suite, p.parJour)
   return enregistrer(suite)
 }
@@ -149,6 +196,7 @@ export function commeProgression(x: unknown): ProgressionKana | null {
     ...progressionVide(),
     ...p,
     cartes: p.cartes && typeof p.cartes === 'object' ? p.cartes : {},
+    oublies: Array.isArray(p.oublies) ? p.oublies : [],
   }
 }
 
@@ -156,7 +204,9 @@ export function commeProgression(x: unknown): ProgressionKana | null {
 //  - kana appris : on additionne les deux listes ;
 //  - révisions : pour chaque kana, la carte la plus à jour ;
 //  - réglage « kana par jour » : celui de la copie modifiée le plus récemment ;
-//  - lot du jour : celui du jour le plus récent, sans les kana déjà appris ailleurs.
+//  - lot du jour : celui du jour le plus récent, sans les kana déjà appris ailleurs ;
+//  - kana remis en « je ne connais pas » : la liste de la copie la plus récente gagne,
+//    et ces kana sont retirés (sinon l'autre copie les ferait revenir).
 export function fusionnerProgressions(
   a: ProgressionKana | null,
   b: ProgressionKana | null,
@@ -165,13 +215,16 @@ export function fusionnerProgressions(
   if (!a) return b
   if (!b) return a
   const recente = bPlusRecente ? b : a
+  const oublies = recente.oublies ?? []
+  const oublie = new Set(oublies)
 
-  const appris = [...new Set([...a.appris, ...b.appris])]
+  const appris = [...new Set([...a.appris, ...b.appris])].filter((id) => !oublie.has(id))
 
   const cartes: Record<string, Carte> = { ...a.cartes }
   for (const [id, carte] of Object.entries(b.cartes)) {
     cartes[id] = cartes[id] ? meilleureCarte(cartes[id], carte) : carte
   }
+  for (const id of oublies) delete cartes[id]
 
   const base = a.jour === b.jour ? recente : a.jour > b.jour ? a : b
   const lotTermine = a.jour === b.jour ? a.lotTermine || b.lotTermine : base.lotTermine
@@ -183,6 +236,7 @@ export function fusionnerProgressions(
     lot: base.lot,
     lotTermine,
     cartes,
+    oublies,
   }
   // Lot pas fini mais certains de ses kana ont été appris sur l'autre appareil :
   // on prépare un lot neuf de la même taille avec les suivants.

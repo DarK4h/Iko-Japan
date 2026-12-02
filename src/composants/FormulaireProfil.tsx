@@ -13,15 +13,25 @@ import {
   type Niveau,
   type Profil,
 } from '../profil'
+import { PAQUETS } from '../kana'
+import { idsDuPaquet, paquetConnuParDefaut } from '../niveau'
 import { dateDuJour } from '../temps'
 
 type Props = {
   initial: Profil | null
   texteBouton: string
-  onValider: (p: Profil) => void
+  // kanaConnus : les kana des groupes cochés à « Lesquels connais-tu déjà ? »
+  // (seulement avec avecKana ; dans les réglages, c'est l'écran Connaissances).
+  onValider: (p: Profil, kanaConnus: string[]) => void
+  avecKana?: boolean
 }
 
-export default function FormulaireProfil({ initial, texteBouton, onValider }: Props) {
+export default function FormulaireProfil({
+  initial,
+  texteBouton,
+  onValider,
+  avecKana = false,
+}: Props) {
   const [pseudo, setPseudo] = useState(initial?.pseudo ?? '')
   // Pas de réponse par défaut au premier lancement : chacun choisit sa situation.
   const [etape, setEtape] = useState<Etape | null>(initial ? etapeDuProfil(initial) : null)
@@ -29,7 +39,21 @@ export default function FormulaireProfil({ initial, texteBouton, onValider }: Pr
   const [date, setDate] = useState(initial?.date ?? '')
   const [dateInconnue, setDateInconnue] = useState(initial ? initial.date === null : false)
   const [niveau, setNiveau] = useState<Niveau>(initial?.niveau ?? 'aucun')
+  // Titres des groupes de kana cochés (pré-cochés selon le niveau)
+  const [connus, setConnus] = useState<Set<string>>(new Set())
   const [erreur, setErreur] = useState('')
+
+  function choisirNiveau(n: Niveau) {
+    setNiveau(n)
+    setConnus(new Set(PAQUETS.filter((p) => paquetConnuParDefaut(p, n)).map((p) => p.titre)))
+  }
+
+  function basculer(titre: string) {
+    const suite = new Set(connus)
+    if (suite.has(titre)) suite.delete(titre)
+    else suite.add(titre)
+    setConnus(suite)
+  }
 
   const aujourdhui = dateDuJour()
 
@@ -73,14 +97,21 @@ export default function FormulaireProfil({ initial, texteBouton, onValider }: Pr
 
     // Espaces en trop retirés ; un pseudo vide n'est pas enregistré.
     const pseudoPropre = pseudo.trim().replace(/\s+/g, ' ')
-    onValider({
-      version: 1,
-      ...(pseudoPropre ? { pseudo: pseudoPropre } : {}),
-      etape,
-      auJapon,
-      date: sansDate ? null : date,
-      niveau,
-    })
+    const kanaConnus =
+      avecKana && niveau !== 'aucun'
+        ? PAQUETS.filter((p) => connus.has(p.titre)).flatMap(idsDuPaquet)
+        : []
+    onValider(
+      {
+        version: 1,
+        ...(pseudoPropre ? { pseudo: pseudoPropre } : {}),
+        etape,
+        auJapon,
+        date: sansDate ? null : date,
+        niveau,
+      },
+      kanaConnus,
+    )
   }
 
   return (
@@ -168,17 +199,36 @@ export default function FormulaireProfil({ initial, texteBouton, onValider }: Pr
               type="button"
               className={`option ${niveau === n.id ? 'option-active' : ''}`}
               aria-pressed={niveau === n.id}
-              onClick={() => setNiveau(n.id)}
+              onClick={() => choisirNiveau(n.id)}
             >
               {n.texte}
             </button>
           ))}
         </div>
         <p className="astuce">
-          L'appli est pensée pour les <strong>débutants</strong> : kana et japonais de survie. Pas
-          encore de cours plus poussés (kanji, grammaire) : ils viendront plus tard. Ta réponse
-          règle ton point de départ : si tu lis déjà les kana, tu ne les réapprends pas.
+          L'appli est pensée pour les <strong>débutants</strong> : pas encore de cours plus poussés
+          (kanji, grammaire).
         </p>
+
+        {avecKana && niveau !== 'aucun' && (
+          <div className="kana-connus">
+            <p className="kana-connus-titre">Lesquels connais-tu déjà ?</p>
+            <div className="kana-connus-grille">
+              {PAQUETS.map((p) => (
+                <button
+                  key={p.titre}
+                  type="button"
+                  className={`option option-petite ${connus.has(p.titre) ? 'option-active' : ''}`}
+                  aria-pressed={connus.has(p.titre)}
+                  onClick={() => basculer(p.titre)}
+                >
+                  {connus.has(p.titre) && <span aria-hidden="true">✓ </span>}
+                  {p.titre}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </fieldset>
 
       <button type="submit" className="bouton bouton-large">
