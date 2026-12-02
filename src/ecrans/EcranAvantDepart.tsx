@@ -1,6 +1,6 @@
-// Module « Avant le départ » : trois sous-menus.
+// Module « Avant le départ » : deux sous-menus (le logement a son propre module).
 
-import { IconBuildingCommunity, IconLicense, IconShieldCheck } from '@tabler/icons-react'
+import { IconLicense, IconShieldCheck } from '@tabler/icons-react'
 import CarteMenu from '../composants/CarteMenu'
 import EnTete from '../composants/EnTete'
 
@@ -22,12 +22,6 @@ export default function EcranAvantDepart() {
             titre="Assurance"
             description="Ce qu'il faut savoir et des propositions d'assurances PVT"
             vers="assurance"
-          />
-          <CarteMenu
-            icone={<IconBuildingCommunity className="icone" size={30} stroke={1.8} />}
-            titre="Logement"
-            description="Hôtels, auberges, share houses : liens et budgets"
-            vers="logement"
           />
         </nav>
       </main>

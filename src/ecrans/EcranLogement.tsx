@@ -7,7 +7,7 @@ import { LOGEMENT, VERIFIE_LE } from '../data/avantDepart'
 export default function EcranLogement() {
   return (
     <>
-      <EnTete titre="Logement" retour="depart" />
+      <EnTete titre="Logement" retour="accueil" />
       <main className="contenu">
         {LOGEMENT.map((groupe) => (
           <section key={groupe.titre} className="section-liens">

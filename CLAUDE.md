@@ -20,7 +20,7 @@ Elle doit marcher **hors ligne**. En ligne : https://dark4h.github.io/PVT-Japan-
 - **Questionnaire à la création du compte** : as-tu commencé le japonais (oui / non, niveau) ?
   Date de départ ? Déjà parti ? Les réponses règlent le compte à rebours et le niveau
   des modules d'apprentissage.
-- **Logement** : liens utiles (share houses, appartements, sites de référence),
+- **Logement** (module à part, pas dans « Avant le départ ») : liens utiles (share houses, appartements, sites de référence),
   **sans estimation de prix** : les prix bougent trop, chacun regarde sur les sites.
 - **Carte de résident (zairyū card)** : c'est pour l'arrivée, pas « Avant le départ ».
   Accessible par l'icône de carte à côté du titre de l'accueil.

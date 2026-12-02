@@ -32,7 +32,7 @@ export const MODULES: Module[] = [
   {
     id: 'depart',
     titre: 'Avant le départ',
-    description: 'Visa, assurance, logement',
+    description: 'Visa, assurance',
     icone: IconPlane,
     vers: 'depart',
   },
