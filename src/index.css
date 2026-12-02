@@ -1628,3 +1628,52 @@ a.tuile:active {
   background: var(--vert-fond);
   color: var(--vert);
 }
+
+/* ---- Animation de changement d'écran ----
+   En avançant, la page arrive de la droite ; en revenant, de la gauche.
+   Courte (0,22 s) pour rester vive. Pas de « fill-mode » : une fois finie,
+   la page n'a plus de « transform », ce qui évite de gêner la fiche du tableau
+   et la photo en plein écran (position: fixed). */
+.page-avant {
+  animation: glisser-depuis-droite 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.page-arriere {
+  animation: glisser-depuis-gauche 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes glisser-depuis-droite {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes glisser-depuis-gauche {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Évite une barre de défilement horizontale pendant le glissement
+   (« clip » coupe sans gêner l'en-tête qui reste collé en haut) */
+.page {
+  overflow-x: clip;
+}
+
+/* Respecte le réglage « Réduire les animations » du téléphone */
+@media (prefers-reduced-motion: reduce) {
+  .page-avant,
+  .page-arriere {
+    animation: none;
+  }
+}

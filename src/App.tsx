@@ -1,8 +1,8 @@
 // Composant principal : choisit quel écran afficher selon l'adresse.
 // À la toute première ouverture, on affiche d'abord le questionnaire de bienvenue.
 
-import { useState } from 'react'
-import { useEcran } from './navigation'
+import { useState, type ReactNode } from 'react'
+import { sensNavigation, useEcran, type Ecran } from './navigation'
 import { lireProfil } from './profil'
 import EcranAccueil from './ecrans/EcranAccueil'
 import EcranApprendre from './ecrans/EcranApprendre'
@@ -17,12 +17,7 @@ import EcranLogement from './ecrans/EcranLogement'
 import EcranReglages from './ecrans/EcranReglages'
 import EcranTableau from './ecrans/EcranTableau'
 
-export default function App() {
-  const ecran = useEcran()
-  const [questionnaireFait, setQuestionnaireFait] = useState(() => lireProfil() !== null)
-
-  if (!questionnaireFait) return <EcranBienvenue onTermine={() => setQuestionnaireFait(true)} />
-
+function choisirEcran(ecran: Ecran): ReactNode {
   switch (ecran) {
     case 'apprendre':
       return <EcranApprendre />
@@ -49,4 +44,19 @@ export default function App() {
     default:
       return <EcranAccueil />
   }
+}
+
+export default function App() {
+  const ecran = useEcran()
+  const [questionnaireFait, setQuestionnaireFait] = useState(() => lireProfil() !== null)
+
+  if (!questionnaireFait) return <EcranBienvenue onTermine={() => setQuestionnaireFait(true)} />
+
+  // Petite animation de glissement à chaque changement d'écran (voir .page dans index.css).
+  // « key » change avec l'écran : React recrée le bloc, donc l'animation se rejoue.
+  return (
+    <div key={ecran} className={`page page-${sensNavigation()}`}>
+      {choisirEcran(ecran)}
+    </div>
+  )
 }
