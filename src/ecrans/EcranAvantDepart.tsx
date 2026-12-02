@@ -15,6 +15,7 @@ export default function EcranAvantDepart() {
             icone={<IconId className="icone" size={30} stroke={1.8} />}
             titre="Visa et documents"
             description="Tes infos de visa et de carte de résident, gardées sur ce téléphone"
+            vers="documents"
           />
           <CarteMenu
             icone={<IconShieldCheck className="icone" size={30} stroke={1.8} />}
