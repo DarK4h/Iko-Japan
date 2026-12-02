@@ -103,11 +103,13 @@ export function useCompte(): EtatCompte {
   return etat
 }
 
-export async function connecterAvecGoogle(): Promise<void> {
+// Renvoie true si le compte Google vient d'être créé (première connexion à l'appli).
+export async function connecterAvecGoogle(): Promise<boolean> {
   const { auth, mod } = await chargerAuth()
   const fournisseur = new mod.GoogleAuthProvider()
   fournisseur.setCustomParameters({ prompt: 'select_account' }) // laisse choisir le compte Google
-  await mod.signInWithPopup(auth, fournisseur)
+  const resultat = await mod.signInWithPopup(auth, fournisseur)
+  return mod.getAdditionalUserInfo(resultat)?.isNewUser ?? false
 }
 
 export async function connecterAvecEmail(email: string, motDePasse: string): Promise<void> {
@@ -153,7 +155,7 @@ export function messageErreur(e: unknown): string | null {
     case 'auth/weak-password':
       return 'Mot de passe trop court : il faut au moins 6 caractères.'
     case 'auth/too-many-requests':
-      return 'Trop d\'essais. Attends quelques minutes avant de réessayer.'
+      return "Trop d'essais. Attends quelques minutes avant de réessayer."
     case 'auth/network-request-failed':
       return "Pas de connexion internet. Il faut du réseau pour se connecter (l'appli, elle, marche hors ligne)."
     case 'auth/unauthorized-domain':

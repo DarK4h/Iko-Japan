@@ -2108,3 +2108,96 @@ a.tuile:active {
   margin: 0 0 8px;
   font-size: 19px;
 }
+
+/* ---- « Compte créé ! » ----
+   Une bande jaune balaie l'écran de gauche à droite, le fond s'assombrit,
+   puis la carte apparaît au milieu. */
+.compte-cree {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: var(--marge);
+  background: rgba(10, 12, 20, 0.55);
+  overflow: hidden;
+  animation: compte-cree-fond 0.3s ease-out both;
+}
+
+.compte-cree-balayage {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--jaune) 30%, var(--jaune) 70%, transparent);
+  transform: translateX(-100%);
+  animation: compte-cree-balayer 0.7s cubic-bezier(0.6, 0, 0.3, 1) forwards;
+}
+
+.compte-cree-carte {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  padding: 28px 22px 22px;
+  border-radius: var(--rayon);
+  background: var(--surface);
+  color: var(--texte);
+  text-align: center;
+  box-shadow: 0 12px 40px var(--ombre);
+  animation: compte-cree-carte 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) 0.45s both;
+}
+
+.compte-cree-carte p {
+  margin: 0 0 18px;
+  color: var(--texte-doux);
+}
+
+.compte-cree-icone {
+  color: var(--vert);
+}
+
+.compte-cree-titre {
+  margin: 8px 0 6px;
+  font-size: 1.6rem;
+}
+
+.compte-cree-carte .compte-cree-email {
+  margin-bottom: 12px;
+  color: var(--texte);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+@keyframes compte-cree-fond {
+  from {
+    background: rgba(10, 12, 20, 0);
+  }
+}
+
+@keyframes compte-cree-balayer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes compte-cree-carte {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .compte-cree,
+  .compte-cree-carte {
+    animation: none;
+  }
+  .compte-cree-balayage {
+    display: none;
+  }
+}

@@ -1,7 +1,13 @@
 // Mon compte : se connecter (Google ou e-mail + mot de passe), voir qui est connecté, se déconnecter.
 // Le compte est facultatif. Il servira à retrouver sa progression sur tous ses appareils.
 
-import { IconBrandGoogleFilled, IconCloudCheck, IconCloudUp, IconUserCircle } from '@tabler/icons-react'
+import {
+  IconBrandGoogleFilled,
+  IconCircleCheck,
+  IconCloudCheck,
+  IconCloudUp,
+  IconUserCircle,
+} from '@tabler/icons-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import EnTete from '../composants/EnTete'
 import {
@@ -27,9 +33,9 @@ function CeQuiEstEnLigne() {
         même compte sur un autre appareil pour la retrouver.
       </p>
       <p>
-        <strong>Sans compte</strong>, l'appli marche aussi, mais ta progression reste uniquement
-        sur cet appareil : aucune synchro entre ton téléphone, ta tablette ou ton ordinateur, et
-        tout est perdu si tu changes de téléphone. Le compte reste facultatif, mais c'est bien plus
+        <strong>Sans compte</strong>, l'appli marche aussi, mais ta progression reste uniquement sur
+        cet appareil : aucune synchro entre ton téléphone, ta tablette ou ton ordinateur, et tout
+        est perdu si tu changes de téléphone. Le compte reste facultatif, mais c'est bien plus
         pratique.
       </p>
       <p>
@@ -44,17 +50,22 @@ function CeQuiEstEnLigne() {
 export default function EcranCompte({ bienvenue = false }: { bienvenue?: boolean }) {
   const etat = useCompte()
   const pseudo = lireProfil()?.pseudo
+  // true juste après la création du compte : on affiche la carte « Compte créé ! ».
+  const [compteCree, setCompteCree] = useState(false)
 
   return (
     <>
+      {compteCree && etat.statut === 'connecte' && (
+        <CompteCree email={etat.utilisateur.email} bienvenue={bienvenue} />
+      )}
       <EnTete titre="Mon compte" retour={bienvenue ? 'accueil' : 'reglages'} />
       <main className="contenu">
         {etat.statut === 'chargement' && <p className="intro">Chargement…</p>}
 
         {etat.statut === 'indisponible' && (
           <p className="erreur" role="alert">
-            Impossible de joindre le service de comptes. Vérifie ta connexion internet, puis
-            rouvre cet écran. L'appli, elle, marche toujours hors ligne.
+            Impossible de joindre le service de comptes. Vérifie ta connexion internet, puis rouvre
+            cet écran. L'appli, elle, marche toujours hors ligne.
           </p>
         )}
 
@@ -64,7 +75,7 @@ export default function EcranCompte({ bienvenue = false }: { bienvenue?: boolean
               Le compte est facultatif : sans compte, tout reste sur ce téléphone et marche hors
               ligne.
             </p>
-            <Connexion />
+            <Connexion onCompteCree={() => setCompteCree(true)} />
             <CeQuiEstEnLigne />
           </>
         )}
@@ -80,7 +91,12 @@ export default function EcranCompte({ bienvenue = false }: { bienvenue?: boolean
                   referrerPolicy="no-referrer"
                 />
               ) : (
-                <IconUserCircle className="fiche-compte-photo" size={56} stroke={1.5} aria-hidden="true" />
+                <IconUserCircle
+                  className="fiche-compte-photo"
+                  size={56}
+                  stroke={1.5}
+                  aria-hidden="true"
+                />
               )}
               <div className="fiche-compte-texte">
                 <span className="fiche-compte-titre">Connecté</span>
@@ -108,6 +124,36 @@ export default function EcranCompte({ bienvenue = false }: { bienvenue?: boolean
         )}
       </main>
     </>
+  )
+}
+
+// Juste après la création du compte : un balayage de gauche à droite, puis une carte
+// au milieu de l'écran pour bien montrer que c'est fait.
+function CompteCree({ email, bienvenue }: { email: string | null; bienvenue: boolean }) {
+  return (
+    <div
+      className="compte-cree"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="compte-cree-titre"
+    >
+      <div className="compte-cree-balayage" aria-hidden="true" />
+      <div className="compte-cree-carte">
+        <IconCircleCheck className="compte-cree-icone" size={64} stroke={1.8} aria-hidden="true" />
+        <h2 id="compte-cree-titre" className="compte-cree-titre">
+          Compte créé !
+        </h2>
+        {email && <p className="compte-cree-email">{email}</p>}
+        <p>
+          {bienvenue
+            ? 'Ta progression sera sauvegardée en ligne. Encore quatre petites questions, et c’est parti !'
+            : 'Ta progression est maintenant sauvegardée en ligne, sur tous tes appareils.'}
+        </p>
+        <a className="bouton bouton-large" href={lienVers('accueil')} autoFocus>
+          Accéder à l'application
+        </a>
+      </div>
+    </div>
   )
 }
 
@@ -170,7 +216,7 @@ function BoutonDeconnexion() {
   )
 }
 
-function Connexion() {
+function Connexion({ onCompteCree }: { onCompteCree: () => void }) {
   const [mode, setMode] = useState<'connexion' | 'creation'>('connexion')
   const [email, setEmail] = useState('')
   const [motDePasse, setMotDePasse] = useState('')
@@ -195,14 +241,20 @@ function Connexion() {
 
   function valider(e: FormEvent) {
     e.preventDefault()
-    if (mode === 'creation') lancer(() => creerCompteEmail(email, motDePasse))
+    if (mode === 'creation')
+      lancer(async () => {
+        await creerCompteEmail(email, motDePasse)
+        onCompteCree()
+      })
     else lancer(() => connecterAvecEmail(email, motDePasse))
   }
 
   function motDePasseOublie() {
     if (!email.trim()) {
       setInfo(null)
-      setErreur("Écris d'abord ton adresse e-mail, puis appuie à nouveau sur « Mot de passe oublié ».")
+      setErreur(
+        "Écris d'abord ton adresse e-mail, puis appuie à nouveau sur « Mot de passe oublié ».",
+      )
       return
     }
     lancer(
@@ -217,7 +269,11 @@ function Connexion() {
         type="button"
         className="bouton bouton-large bouton-google"
         disabled={enCours}
-        onClick={() => lancer(connecterAvecGoogle)}
+        onClick={() =>
+          lancer(async () => {
+            if (await connecterAvecGoogle()) onCompteCree() // nouveau compte Google
+          })
+        }
       >
         <IconBrandGoogleFilled size={22} aria-hidden="true" />
         Continuer avec Google
@@ -227,7 +283,11 @@ function Connexion() {
         <span>ou avec ton e-mail</span>
       </div>
 
-      <div className="choix-segment choix-segment-large" role="group" aria-label="Type de connexion">
+      <div
+        className="choix-segment choix-segment-large"
+        role="group"
+        aria-label="Type de connexion"
+      >
         <button
           type="button"
           className={`segment ${mode === 'connexion' ? 'segment-actif' : ''}`}
@@ -286,7 +346,12 @@ function Connexion() {
           {mode === 'creation' ? 'Créer mon compte' : 'Se connecter'}
         </button>
         {mode === 'connexion' && (
-          <button type="button" className="bouton-texte" disabled={enCours} onClick={motDePasseOublie}>
+          <button
+            type="button"
+            className="bouton-texte"
+            disabled={enCours}
+            onClick={motDePasseOublie}
+          >
             Mot de passe oublié ?
           </button>
         )}
