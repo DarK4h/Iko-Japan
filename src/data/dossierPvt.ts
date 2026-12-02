@@ -204,6 +204,7 @@ export type ProgressionDossier = {
   version: 1
   eligibilite: string[] // critères d'éligibilité cochés
   pieces: string[] // pièces du dossier prêtes
+  depot: string[] // étapes faites de « Déposer mon dossier » (dépôt, attente, retrait)
   // null plutôt qu'absent : Firestore refuse les valeurs « undefined »
   departement: string | null // code du département de résidence ('75', '2A', '971', 'ETR'…)
   dateRdv: string | null // date du rendez-vous (ou du dépôt prévu), ex. « 2027-01-15 »
@@ -212,7 +213,7 @@ export type ProgressionDossier = {
 const CLE = 'pvt.dossier'
 
 function vide(): ProgressionDossier {
-  return { version: 1, eligibilite: [], pieces: [], departement: null, dateRdv: null }
+  return { version: 1, eligibilite: [], pieces: [], depot: [], departement: null, dateRdv: null }
 }
 
 function listeDeTextes(x: unknown): string[] {
@@ -227,6 +228,7 @@ export function commeDossier(x: unknown): ProgressionDossier | null {
     version: 1,
     eligibilite: listeDeTextes(p.eligibilite),
     pieces: listeDeTextes(p.pieces),
+    depot: listeDeTextes(p.depot),
     departement: typeof p.departement === 'string' ? p.departement : null,
     dateRdv:
       typeof p.dateRdv === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(p.dateRdv) ? p.dateRdv : null,
@@ -276,6 +278,7 @@ export function fusionnerDossier(
     version: 1,
     eligibilite: [...new Set([...a.eligibilite, ...b.eligibilite])],
     pieces: [...new Set([...a.pieces, ...b.pieces])],
+    depot: [...new Set([...a.depot, ...b.depot])],
     departement: a.departement ?? b.departement,
     dateRdv: a.dateRdv ?? b.dateRdv,
   }

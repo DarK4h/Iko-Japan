@@ -208,3 +208,19 @@ export function chercherLieux(texte: string, max = 6): Lieu[] {
   )
   return [...commenceNum, ...parNom].slice(0, max)
 }
+
+// ---------- Le jour du dépôt (écran « Déposer mon dossier ») ----------
+
+// Quand venir déposer, selon le consulat
+export const DEPOT: Record<IdConsulat, string> = {
+  paris: 'Du lundi au vendredi, de 9 h 30 à 12 h 30, uniquement sur rendez-vous.',
+  lyon: "À l'heure de ton rendez-vous.",
+  marseille: "À l'heure de ton rendez-vous.",
+  strasbourg:
+    "Sans rendez-vous, aux heures d'ouverture : arrive au moins une heure avant la fermeture.",
+  noumea: 'Contacte le bureau par e-mail ou par téléphone avant de venir.',
+}
+
+// Consulats dont la page officielle précise : ticket de retrait, et aucun envoi ni retour
+// du passeport par la poste
+export const SANS_ENVOI_POSTAL: IdConsulat[] = ['paris', 'lyon', 'marseille']

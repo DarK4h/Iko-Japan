@@ -2655,3 +2655,20 @@ a.tuile:active {
 .planning strong::first-letter {
   text-transform: uppercase;
 }
+
+/* ---- Écran qui attend un choix ailleurs (ex. : consulat pas encore choisi) ---- */
+.bloc-vide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 16px;
+  border: 2px dashed var(--bordure);
+  border-radius: var(--rayon);
+  color: var(--texte-doux);
+  text-align: center;
+}
+
+.bloc-vide p {
+  margin: 0;
+}

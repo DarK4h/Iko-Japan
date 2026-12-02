@@ -121,6 +121,7 @@ export function modulesAvantVisa(dossier: ProgressionDossier): Module[] {
       titre: 'Déposer mon dossier',
       description: 'Dépôt, attente, retrait',
       icone: IconBuildingBank,
+      vers: 'deposer-dossier',
       verrou,
     },
     {
