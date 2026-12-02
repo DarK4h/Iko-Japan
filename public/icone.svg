@@ -1,9 +1,76 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Icône de l'appli : un « あ » blanc sur un rond rose, fond sombre.
-       Source unique : les PNG sont générés à partir de ce fichier (npm run icones). -->
-  <rect width="512" height="512" fill="#14161c"/>
-  <circle cx="256" cy="256" r="176" fill="#ff6b81"/>
-  <text x="256" y="262" text-anchor="middle" dominant-baseline="central"
-        font-family="Yu Gothic, YuGothic, Meiryo, Hiragino Sans, Noto Sans JP, sans-serif"
-        font-size="230" font-weight="700" fill="#ffffff">あ</text>
+  <!-- Icône de l'appli : un maneki-neko (chat porte-bonheur) cartoon, patte levée,
+       sur fond jaune « konbini ».
+       Source unique : les PNG sont générés à partir de ce fichier (npm run icones).
+       Tout le dessin tient dans un cercle de rayon ~190 autour du centre : il reste
+       entier même quand Android découpe l'icône en rond (zone de sécurité « maskable »). -->
+  <defs>
+    <clipPath id="tete">
+      <ellipse cx="256" cy="278" rx="150" ry="122"/>
+    </clipPath>
+  </defs>
+
+  <!-- Fond : jaune, avec un halo plus clair derrière le chat -->
+  <rect width="512" height="512" fill="#F5B800"/>
+  <circle cx="256" cy="262" r="214" fill="#FFCC2E"/>
+
+  <!-- Tout le chat, réduit de 10 % autour du centre pour garder de la marge -->
+  <g transform="translate(256 262) scale(0.9) translate(-256 -262)">
+
+  <g stroke="#2B2420" stroke-width="11" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Patte levée (derrière la tête) -->
+    <ellipse cx="104" cy="206" rx="46" ry="52" fill="#FFFFFF"/>
+
+    <!-- Oreilles -->
+    <path d="M148 214 L166 92 L252 162 Z" fill="#FFFFFF"/>
+    <path d="M364 214 L346 92 L260 162 Z" fill="#E8913A"/>
+
+    <!-- Tête -->
+    <ellipse cx="256" cy="278" rx="150" ry="122" fill="#FFFFFF"/>
+  </g>
+
+  <!-- Intérieur des oreilles -->
+  <path d="M174 190 L183 128 L226 164 Z" fill="#F7A1B0"/>
+  <path d="M338 190 L329 128 L286 164 Z" fill="#F7A1B0"/>
+
+  <!-- Coussinets de la patte -->
+  <ellipse cx="104" cy="216" rx="17" ry="14" fill="#F7A1B0"/>
+  <circle cx="84" cy="188" r="7.5" fill="#F7A1B0"/>
+  <circle cx="104" cy="180" r="7.5" fill="#F7A1B0"/>
+  <circle cx="124" cy="188" r="7.5" fill="#F7A1B0"/>
+
+  <!-- Taches de chat tricolore (coupées au bord de la tête) -->
+  <g clip-path="url(#tete)">
+    <circle cx="362" cy="182" r="82" fill="#E8913A"/>
+    <circle cx="150" cy="196" r="42" fill="#3B3330"/>
+  </g>
+  <!-- On redessine le contour de la tête par-dessus les taches -->
+  <ellipse cx="256" cy="278" rx="150" ry="122" fill="none" stroke="#2B2420" stroke-width="11"/>
+
+  <!-- Visage -->
+  <g fill="none" stroke="#2B2420" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Yeux fermés, contents -->
+    <path d="M186 274 Q208 248 230 274" stroke-width="13"/>
+    <path d="M282 274 Q304 248 326 274" stroke-width="13"/>
+    <!-- Bouche en « w » -->
+    <path d="M230 326 Q243 340 256 324 Q269 340 282 326" stroke-width="9"/>
+    <!-- Moustaches -->
+    <path d="M150 298 L98 288 M152 318 L100 326" stroke-width="7"/>
+    <path d="M362 298 L414 288 M360 318 L412 326" stroke-width="7"/>
+  </g>
+
+  <!-- Joues roses -->
+  <ellipse cx="178" cy="308" rx="22" ry="12" fill="#F7A1B0"/>
+  <ellipse cx="334" cy="308" rx="22" ry="12" fill="#F7A1B0"/>
+
+  <!-- Nez -->
+  <path d="M242 300 Q256 294 270 300 L256 314 Z" fill="#F28A9A" stroke="#2B2420" stroke-width="6" stroke-linejoin="round"/>
+
+  <!-- Collier rouge et grelot doré -->
+  <path d="M156 376 Q256 424 356 376" fill="none" stroke="#D7263D" stroke-width="28" stroke-linecap="round"/>
+  <circle cx="256" cy="414" r="28" fill="#FFD54A" stroke="#2B2420" stroke-width="9"/>
+  <path d="M238 412 L274 412" stroke="#2B2420" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="256" cy="426" r="6" fill="#2B2420"/>
+  <circle cx="246" cy="402" r="5" fill="#FFF3C2"/>
+  </g>
 </svg>
