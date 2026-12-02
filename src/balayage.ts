@@ -26,7 +26,14 @@ export function useBalayageRetour(actif: boolean, revenir: () => void): void {
     function remettreEnPlace(p: HTMLElement) {
       p.style.transition = 'transform 0.18s ease-out'
       p.style.transform = ''
-      p.addEventListener('transitionend', () => (p.style.transition = ''), { once: true })
+      p.addEventListener(
+        'transitionend',
+        () => {
+          p.style.transition = ''
+          p.classList.remove('page-balayee')
+        },
+        { once: true },
+      )
     }
 
     function debut(e: TouchEvent) {
@@ -52,6 +59,7 @@ export function useBalayageRetour(actif: boolean, revenir: () => void): void {
         }
         if (dx < 10) return
         horizontal = true
+        page?.classList.add('page-balayee')
       }
       e.preventDefault() // pas de défilement pendant le geste
       if (page) {
@@ -76,19 +84,20 @@ export function useBalayageRetour(actif: boolean, revenir: () => void): void {
         remettreEnPlace(p)
         return
       }
-      // La page finit de glisser vers la droite, puis on change d'écran.
-      p.style.transition = 'transform 0.16s ease-out'
-      p.style.transform = 'translateX(100%)'
+      // On change d'écran tout de suite : l'écran d'avant arrive en glissant depuis la gauche.
+      // (Avant, la page finissait de partir vers la droite d'abord : on voyait alors le fond
+      // sombre derrière, comme un petit flash noir.)
       // Si le nouvel écran réutilise le même bloc (même type d'écran), on le remet en place.
       window.addEventListener(
         'hashchange',
         () => {
           p.style.transition = ''
           p.style.transform = ''
+          p.classList.remove('page-balayee')
         },
         { once: true },
       )
-      setTimeout(() => revenirRef.current(), 150)
+      revenirRef.current()
     }
 
     function annuler() {

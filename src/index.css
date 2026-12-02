@@ -1631,43 +1631,49 @@ a.tuile:active {
 
 /* ---- Animation de changement d'écran ----
    En avançant, la page arrive de la droite ; en revenant, de la gauche.
-   Courte (0,22 s) pour rester vive. Pas de « fill-mode » : une fois finie,
+   Courte (0,2 s) pour rester vive. Pas de « fill-mode » : une fois finie,
    la page n'a plus de « transform », ce qui évite de gêner la fiche du tableau
-   et la photo en plein écran (position: fixed). */
+   et la photo en plein écran (position: fixed).
+   Pas de fondu (opacity) : en partant de « transparent », le fond sombre de l'appli
+   apparaissait une fraction de seconde, comme un petit flash noir sur téléphone. */
 .page-avant {
-  animation: glisser-depuis-droite 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: glisser-depuis-droite 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .page-arriere {
-  animation: glisser-depuis-gauche 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: glisser-depuis-gauche 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @keyframes glisser-depuis-droite {
   from {
-    opacity: 0;
-    transform: translateX(28px);
+    transform: translateX(24px);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }
 
 @keyframes glisser-depuis-gauche {
   from {
-    opacity: 0;
-    transform: translateX(-28px);
+    transform: translateX(-24px);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }
 
 /* Évite une barre de défilement horizontale pendant le glissement
-   (« clip » coupe sans gêner l'en-tête qui reste collé en haut) */
+   (« clip » coupe sans gêner l'en-tête qui reste collé en haut).
+   Fond opaque : la page ne laisse jamais voir ce qu'il y a derrière. */
 .page {
   overflow-x: clip;
+  background: var(--fond);
+  min-height: 100dvh;
+}
+
+/* Pendant le geste retour : une ombre sur le bord gauche de la page qui suit le doigt */
+.page-balayee {
+  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.35);
 }
 
 /* Respecte le réglage « Réduire les animations » du téléphone */
