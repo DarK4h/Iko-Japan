@@ -282,9 +282,10 @@ export function messageErreur(e: unknown): string | null {
         'An account already exists with this e-mail. Choose “I have an account”.',
       )
     case 'auth/weak-password':
+    case 'auth/password-does-not-meet-requirements':
       return t(
-        'Mot de passe trop court : il faut au moins 6 caractères.',
-        'Password too short: it needs at least 6 characters.',
+        'Mot de passe trop faible : 8 caractères minimum, avec une majuscule, une minuscule, un chiffre et un caractère spécial.',
+        'Password too weak: at least 8 characters, with an uppercase letter, a lowercase letter, a number and a special character.',
       )
     case 'auth/too-many-requests':
       return t(

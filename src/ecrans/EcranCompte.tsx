@@ -35,6 +35,8 @@ import {
 import { effacerCeTelephone } from '../effacer'
 import { EVENEMENT_MODIFICATION } from '../compte/modifications'
 import { langue, localeDates, t } from '../langue'
+import { motDePasseValide } from '../compte/motDePasse'
+import ReglesMotDePasse from '../composants/ReglesMotDePasse'
 
 function CeQuiEstEnLigne() {
   return (
@@ -507,6 +509,16 @@ function Connexion({
 
   function valider(e: FormEvent) {
     e.preventDefault()
+    if (mode === 'creation' && !motDePasseValide(motDePasse)) {
+      setInfo(null)
+      setErreur(
+        t(
+          'Ton mot de passe ne respecte pas encore toutes les règles : regarde la liste sous le champ.',
+          "Your password doesn't meet all the rules yet: see the list under the field.",
+        ),
+      )
+      return
+    }
     if (mode === 'creation')
       lancer(async () => {
         await creerCompteEmail(email, motDePasse)
@@ -599,18 +611,17 @@ function Connexion({
         </label>
         <label className="champ-doc">
           <span className="champ-doc-libelle">{t('Mot de passe', 'Password')}</span>
-          {mode === 'creation' && (
-            <span className="champ-doc-aide">
-              {t('Au moins 6 caractères.', 'At least 6 characters.')}
-            </span>
-          )}
           <input
             className="champ-texte"
             type="password"
             autoComplete={mode === 'creation' ? 'new-password' : 'current-password'}
             value={motDePasse}
             onChange={(e) => setMotDePasse(e.target.value)}
+            aria-describedby={mode === 'creation' ? 'regles-mdp-compte' : undefined}
           />
+          {mode === 'creation' && (
+            <ReglesMotDePasse motDePasse={motDePasse} id="regles-mdp-compte" />
+          )}
         </label>
 
         {erreur && (

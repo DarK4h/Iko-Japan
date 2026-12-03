@@ -15,6 +15,8 @@ import {
 } from '../compte/compte'
 import { t } from '../langue'
 import type { Ecran } from '../navigation'
+import { motDePasseValide } from '../compte/motDePasse'
+import ReglesMotDePasse from '../composants/ReglesMotDePasse'
 
 export type LienEmail = { mode: string; code: string }
 
@@ -193,11 +195,11 @@ function NouveauMotDePasse({
   async function valider(e: FormEvent) {
     e.preventDefault()
     setErreur(null)
-    if (nouveau.length < 6) {
+    if (!motDePasseValide(nouveau)) {
       setErreur(
         t(
-          'Mot de passe trop court : il faut au moins 6 caractères.',
-          'Password too short: it needs at least 6 characters.',
+          'Ton mot de passe ne respecte pas encore toutes les règles : regarde la liste sous le champ.',
+          "Your password doesn't meet all the rules yet: see the list under the field.",
         ),
       )
       return
@@ -224,16 +226,15 @@ function NouveauMotDePasse({
         <input type="email" value={email} autoComplete="username" readOnly hidden />
         <label className="champ-doc">
           <span className="champ-doc-libelle">{t('Nouveau mot de passe', 'New password')}</span>
-          <span className="champ-doc-aide">
-            {t('Au moins 6 caractères.', 'At least 6 characters.')}
-          </span>
           <input
             className="champ-texte"
             type="password"
             autoComplete="new-password"
             value={nouveau}
             onChange={(e) => setNouveau(e.target.value)}
+            aria-describedby="regles-mdp-nouveau"
           />
+          <ReglesMotDePasse motDePasse={nouveau} id="regles-mdp-nouveau" />
         </label>
         {erreur && (
           <p className="erreur" role="alert">

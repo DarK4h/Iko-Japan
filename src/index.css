@@ -1841,6 +1841,32 @@ a.tuile:active {
   font-weight: 600;
 }
 
+/* Règles du mot de passe, cochées en direct sous le champ */
+.regles-mdp {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  color: var(--texte-doux);
+}
+
+.regles-mdp li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.regles-mdp svg {
+  flex: none;
+}
+
+.regles-mdp .regle-ok {
+  color: var(--vert);
+}
+
 /* Compte e-mail pas encore vérifié */
 .verification-email {
   display: flex;
