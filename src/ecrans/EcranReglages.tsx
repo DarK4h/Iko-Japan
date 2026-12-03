@@ -61,7 +61,7 @@ export default function EcranReglages() {
             />
           )}
         </nav>
-        <fieldset className="question">
+        <fieldset className="question reglages-affichage">
           <legend className="question-titre">Affichage</legend>
           <div className="options">
             {THEMES.map((t) => (

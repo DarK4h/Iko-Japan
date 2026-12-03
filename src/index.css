@@ -1819,6 +1819,11 @@ a.tuile:active {
   margin-bottom: 24px;
 }
 
+/* Bloc « Affichage » (clair / sombre) : séparé du questionnaire en dessous */
+.reglages-affichage {
+  margin-bottom: 24px;
+}
+
 .fiche-compte-lien {
   color: var(--accent);
   font-weight: 600;
