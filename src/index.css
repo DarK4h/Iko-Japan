@@ -870,6 +870,8 @@ a {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  /* Espace avec le bloc suivant (se fond avec sa marge s'il en a déjà une) */
+  margin-bottom: 24px;
 }
 
 .carte {
