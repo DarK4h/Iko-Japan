@@ -2,24 +2,58 @@
 // enregistré sur le téléphone (localStorage). Envoyé en ligne seulement si on a un compte.
 
 import { signalerModification } from './compte/modifications'
+import { definirLangue, t, type Langue } from './langue'
 import { dateDuJour } from './temps'
 
 export type Niveau = 'aucun' | 'quelques-kana' | 'lit-kana' | 'bases'
 
-export const NIVEAUX: { id: Niveau; texte: string }[] = [
-  { id: 'aucun', texte: 'Pas du tout' },
-  { id: 'quelques-kana', texte: 'Je connais quelques kana' },
-  { id: 'lit-kana', texte: 'Je lis les hiragana et katakana' },
-  { id: 'bases', texte: 'Je sais déjà dire quelques phrases' },
+// texteEn : le même texte en anglais (voir langue.ts)
+export const NIVEAUX: { id: Niveau; texte: string; texteEn: string }[] = [
+  { id: 'aucun', texte: 'Pas du tout', texteEn: 'Not at all' },
+  { id: 'quelques-kana', texte: 'Je connais quelques kana', texteEn: 'I know a few kana' },
+  {
+    id: 'lit-kana',
+    texte: 'Je lis les hiragana et katakana',
+    texteEn: 'I can read hiragana and katakana',
+  },
+  {
+    id: 'bases',
+    texte: 'Je sais déjà dire quelques phrases',
+    texteEn: 'I can already say a few sentences',
+  },
 ]
 
 // Où en est la personne dans son PVT (question « Où en es-tu ? »)
 export type Etape = 'dossier' | 'visa' | 'japon'
 
-export const ETAPES: { id: Etape; texte: string; detail: string }[] = [
-  { id: 'dossier', texte: 'Je prépare mon dossier PVT', detail: "Je n'ai pas encore mon visa" },
-  { id: 'visa', texte: "J'ai mon visa", detail: 'Je prépare mon départ' },
-  { id: 'japon', texte: 'Je suis déjà au Japon', detail: 'Je suis sur place' },
+export const ETAPES: {
+  id: Etape
+  texte: string
+  detail: string
+  texteEn: string
+  detailEn: string
+}[] = [
+  {
+    id: 'dossier',
+    texte: 'Je prépare mon dossier PVT',
+    detail: "Je n'ai pas encore mon visa",
+    texteEn: "I'm preparing my visa application",
+    detailEn: "I don't have my visa yet",
+  },
+  {
+    id: 'visa',
+    texte: "J'ai mon visa",
+    detail: 'Je prépare mon départ',
+    texteEn: 'I have my visa',
+    detailEn: "I'm getting ready to leave",
+  },
+  {
+    id: 'japon',
+    texte: 'Je suis déjà au Japon',
+    detail: 'Je suis sur place',
+    texteEn: "I'm already in Japan",
+    detailEn: "I'm there now",
+  },
 ]
 
 export type Profil = {
@@ -37,6 +71,7 @@ export type Profil = {
   // Fin du séjour écrite sur la carte de résident (saisie dans « Carte de résident »).
   // Absente = on l'estime à 1 an après l'arrivée. Même règle : jamais « undefined ».
   dateFinSejour?: string
+  langue?: Langue // langue de l'appli (absente = français, voir langue.ts)
 }
 
 export function etapeDuProfil(p: Profil): Etape {
@@ -100,18 +135,24 @@ export function compteARebours(
   if (profil && !profil.date && etapeDuProfil(profil) === 'dossier') {
     return {
       moment: 'dossier',
-      etiquette: 'Ton projet PVT',
-      titre: 'Prépare ton dossier',
-      texte: 'Un petit pas chaque jour, et bientôt le visa en poche !',
+      etiquette: t('Ton projet PVT', 'Your PVT plan'),
+      titre: t('Prépare ton dossier', 'Prepare your application'),
+      texte: t(
+        'Un petit pas chaque jour, et bientôt le visa en poche !',
+        "One small step a day, and you'll soon have your visa!",
+      ),
     }
   }
 
   if (!profil?.date) {
     return {
       moment: 'inconnu',
-      etiquette: 'Ton PVT au Japon',
-      titre: 'Un petit pas chaque jour',
-      texte: 'Indique ta date de départ dans les réglages pour voir ton compte à rebours.',
+      etiquette: t('Ton PVT au Japon', 'Your PVT in Japan'),
+      titre: t('Un petit pas chaque jour', 'One small step a day'),
+      texte: t(
+        'Indique ta date de départ dans les réglages pour voir ton compte à rebours.',
+        'Add your departure date in the settings to see your countdown.',
+      ),
     }
   }
 
@@ -121,30 +162,36 @@ export function compteARebours(
   if (etapeDuProfil(profil) === 'dossier' && jours > 0) {
     return {
       moment: 'dossier',
-      etiquette: 'Ton projet PVT',
-      titre: 'Prépare ton dossier',
-      texte: `Départ envisagé dans ${jours} jour${jours > 1 ? 's' : ''}. Chaque étape te rapproche du Japon !`,
+      etiquette: t('Ton projet PVT', 'Your PVT plan'),
+      titre: t('Prépare ton dossier', 'Prepare your application'),
+      texte: t(
+        `Départ envisagé dans ${jours} jour${jours > 1 ? 's' : ''}. Chaque étape te rapproche du Japon !`,
+        `Planned departure in ${jours} day${jours > 1 ? 's' : ''}. Every step brings you closer to Japan!`,
+      ),
     }
   }
 
   if (jours > 0) {
     return {
       moment: 'avant',
-      etiquette: 'Avant le départ',
-      titre: `J-${jours}`,
+      etiquette: t('Avant le départ', 'Before departure'),
+      titre: t(`J-${jours}`, jours === 1 ? '1 day' : `${jours} days`),
       texte:
         jours === 1
-          ? 'Demain, le grand départ ! Vérifie ton passeport et ton visa.'
-          : `Encore ${jours} jours pour te préparer.`,
+          ? t(
+              'Demain, le grand départ ! Vérifie ton passeport et ton visa.',
+              'Tomorrow is the big day! Check your passport and visa.',
+            )
+          : t(`Encore ${jours} jours pour te préparer.`, `${jours} more days to get ready.`),
     }
   }
 
   if (jours === 0 && !profil.auJapon) {
     return {
       moment: 'jour-j',
-      etiquette: "C'est le grand jour",
-      titre: 'Jour J',
-      texte: 'Bon voyage !',
+      etiquette: t("C'est le grand jour", "It's the big day"),
+      titre: t('Jour J', 'D-Day'),
+      texte: t('Bon voyage !', 'Have a good trip!'),
       jp: 'いってらっしゃい (itterasshai)',
     }
   }
@@ -153,9 +200,12 @@ export function compteARebours(
   const jourAuJapon = -jours + 1
   return {
     moment: 'sur-place',
-    etiquette: 'Au Japon',
-    titre: `Jour ${jourAuJapon}`,
-    texte: jourAuJapon === 1 ? 'Bienvenue au Japon !' : 'Courage pour cette nouvelle journée !',
+    etiquette: t('Au Japon', 'In Japan'),
+    titre: t(`Jour ${jourAuJapon}`, `Day ${jourAuJapon}`),
+    texte:
+      jourAuJapon === 1
+        ? t('Bienvenue au Japon !', 'Welcome to Japan!')
+        : t('Courage pour cette nouvelle journée !', 'Good luck with your day!'),
     jp: jourAuJapon === 1 ? 'ようこそ (yōkoso)' : 'がんばって (ganbatte)',
   }
 }
@@ -199,4 +249,24 @@ export function avecFinSejour(p: Profil, date: string | null): Profil {
   const { dateFinSejour: _ancienne, ...reste } = p
   void _ancienne
   return date ? { ...reste, dateFinSejour: date } : reste
+}
+
+// ---- Langue ----
+
+// Change la langue de l'appli et la garde dans le profil (s'il existe déjà)
+export function choisirLangue(l: Langue): void {
+  const p = lireProfil()
+  if (p && p.langue !== l) enregistrerProfil({ ...p, langue: l })
+  definirLangue(l)
+}
+
+// Le questionnaire ne connaît ni la date du visa, ni la fin du séjour, ni la langue :
+// quand on l'enregistre dans les réglages, on reprend celles du profil d'avant.
+export function avecReglagesGardes(nouveau: Profil, ancien: Profil | null): Profil {
+  return {
+    ...nouveau,
+    ...(ancien?.dateVisa ? { dateVisa: ancien.dateVisa } : {}),
+    ...(ancien?.dateFinSejour ? { dateFinSejour: ancien.dateFinSejour } : {}),
+    ...(ancien?.langue ? { langue: ancien.langue } : {}),
+  }
 }

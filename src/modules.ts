@@ -18,12 +18,16 @@ import {
 } from '@tabler/icons-react'
 import { CONSULATS, consulatDe } from './data/consulats'
 import { estEligible, type ProgressionDossier } from './data/dossierPvt'
+import { localeDates, t } from './langue'
 import type { Ecran } from './navigation'
 
 // « 2027-01-15 » → « 15 janv. »
 function dateCourte(date: string): string {
   const [a, mo, j] = date.split('-').map(Number)
-  return new Date(a, mo - 1, j).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
+  return new Date(a, mo - 1, j).toLocaleDateString(localeDates(), {
+    day: 'numeric',
+    month: 'short',
+  })
 }
 
 export type Module = {
@@ -88,14 +92,33 @@ export const MODULES: Module[] = [
   },
 ]
 
+// Titres et descriptions en anglais (voir langue.ts)
+const EN: Record<string, { titre: string; description: string }> = {
+  apprendre: { titre: 'Learn', description: 'Kana, vocabulary, phrases' },
+  depart: { titre: 'Before you go', description: 'Visa, insurance' },
+  arrivee: { titre: 'On arrival', description: 'City hall, card, bank' },
+  logement: { titre: 'Housing', description: 'Share houses, apartments' },
+  travail: { titre: 'Work', description: 'Find a part-time job' },
+  pratique: { titre: 'Daily life', description: 'Konbini, transport, recycling' },
+  urgences: { titre: 'Emergencies', description: 'Useful numbers, health, earthquakes' },
+}
+
+// Le module dans la langue choisie
+function traduit(m: Module): Module {
+  const en = EN[m.id]
+  return en
+    ? { ...m, titre: t(m.titre, en.titre), description: t(m.description, en.description) }
+    : m
+}
+
 // Avec le visa : tous les modules, sauf « Urgences » (utile seulement sur place).
 // Au Japon : « Avant le départ » disparaît, « À l'arrivée » devient « Administratif »,
 // et « Urgences » apparaît.
 export function modulesDuMoment(auJapon: boolean): Module[] {
-  if (!auJapon) return MODULES.filter((m) => m.id !== 'urgences')
-  return MODULES.filter((m) => m.id !== 'depart').map((m) =>
-    m.id === 'arrivee' ? { ...m, titre: 'Administratif' } : m,
-  )
+  if (!auJapon) return MODULES.filter((m) => m.id !== 'urgences').map(traduit)
+  return MODULES.filter((m) => m.id !== 'depart')
+    .map(traduit)
+    .map((m) => (m.id === 'arrivee' ? { ...m, titre: t('Administratif', 'Paperwork') } : m))
 }
 
 // Profil « Je prépare mon dossier PVT » (pas encore de visa) : les tuiles de l'accueil.
@@ -105,16 +128,16 @@ export function modulesDuMoment(auJapon: boolean): Module[] {
 export function modulesAvantVisa(dossier: ProgressionDossier): Module[] {
   const eligible = estEligible(dossier)
   const idConsulat = dossier.departement ? consulatDe(dossier.departement) : null
-  const verrou = eligible ? undefined : "Après l'éligibilité"
-  const apprendre = MODULES.find((m) => m.id === 'apprendre')!
+  const verrou = eligible ? undefined : t("Après l'éligibilité", 'After eligibility')
+  const apprendre = traduit(MODULES.find((m) => m.id === 'apprendre')!)
   const etapes: Module[] = [
     {
       id: 'rendez-vous',
       couleur: 'logement',
-      titre: 'Prendre rendez-vous',
+      titre: t('Prendre rendez-vous', 'Book an appointment'),
       description: idConsulat
-        ? `Consulat : ${CONSULATS[idConsulat].ville}${dossier.dateRdv ? ' · ' + dateCourte(dossier.dateRdv) : ''}`
-        : 'Ton consulat et ses dates',
+        ? `${t('Consulat', 'Consulate')} : ${CONSULATS[idConsulat].ville}${dossier.dateRdv ? ' · ' + dateCourte(dossier.dateRdv) : ''}`
+        : t('Ton consulat et ses dates', 'Your consulate and its dates'),
       icone: IconCalendarEvent,
       vers: 'rendez-vous',
       verrou,
@@ -122,8 +145,8 @@ export function modulesAvantVisa(dossier: ProgressionDossier): Module[] {
     {
       id: 'preparer',
       couleur: 'depart',
-      titre: 'Préparer mon dossier',
-      description: 'Les 8 pièces et leurs pièges',
+      titre: t('Préparer mon dossier', 'Prepare my application'),
+      description: t('Les 8 pièces et leurs pièges', 'The 8 documents and their pitfalls'),
       icone: IconChecklist,
       vers: 'preparer-dossier',
       verrou,
@@ -131,8 +154,8 @@ export function modulesAvantVisa(dossier: ProgressionDossier): Module[] {
     {
       id: 'deposer',
       couleur: 'travail',
-      titre: 'Déposer mon dossier',
-      description: 'Dépôt, attente, retrait',
+      titre: t('Déposer mon dossier', 'Submit my application'),
+      description: t('Dépôt, attente, retrait', 'Submission, waiting, pick-up'),
       icone: IconBuildingBank,
       vers: 'deposer-dossier',
       verrou,
@@ -140,8 +163,8 @@ export function modulesAvantVisa(dossier: ProgressionDossier): Module[] {
     {
       id: 'visa-obtenu',
       couleur: 'pratique',
-      titre: "J'ai obtenu mon visa !",
-      description: 'Lance le compte à rebours des 12 mois',
+      titre: t("J'ai obtenu mon visa !", 'I got my visa!'),
+      description: t('Lance le compte à rebours des 12 mois', 'Start the 12-month countdown'),
       icone: IconConfetti,
       vers: 'visa-obtenu',
       verrou,
@@ -150,8 +173,8 @@ export function modulesAvantVisa(dossier: ProgressionDossier): Module[] {
   const eligibilite: Module = {
     id: 'eligibilite',
     couleur: 'arrivee',
-    titre: 'Vérifier mon éligibilité',
-    description: 'Les 6 conditions du PVT Japon',
+    titre: t('Vérifier mon éligibilité', 'Check my eligibility'),
+    description: t('Les 6 conditions du PVT Japon', 'The 6 conditions of the PVT'),
     icone: IconUserCheck,
     vers: 'eligibilite',
   }

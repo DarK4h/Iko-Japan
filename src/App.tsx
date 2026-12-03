@@ -4,6 +4,7 @@
 
 import { Fragment, useEffect, useState, type ReactNode } from 'react'
 import { EVENEMENT_DONNEES_RECUES } from './compte/synchro'
+import { EVENEMENT_LANGUE, relireLangue } from './langue'
 import { useEcran, type Ecran } from './navigation'
 import { lireProfil } from './profil'
 import MenuPC, { useEcranLarge } from './composants/MenuPC'
@@ -107,11 +108,18 @@ export default function App() {
 
   useEffect(() => {
     const quandDonneesRecues = () => {
+      relireLangue() // la langue a pu changer sur un autre appareil
       setVersion((v) => v + 1)
       if (lireProfil() !== null) setQuestionnaireFait(true) // profil récupéré du compte
     }
+    // Nouvelle langue choisie : tout l'écran se réaffiche dans cette langue
+    const quandLangueChange = () => setVersion((v) => v + 1)
     window.addEventListener(EVENEMENT_DONNEES_RECUES, quandDonneesRecues)
-    return () => window.removeEventListener(EVENEMENT_DONNEES_RECUES, quandDonneesRecues)
+    window.addEventListener(EVENEMENT_LANGUE, quandLangueChange)
+    return () => {
+      window.removeEventListener(EVENEMENT_DONNEES_RECUES, quandDonneesRecues)
+      window.removeEventListener(EVENEMENT_LANGUE, quandLangueChange)
+    }
   }, [])
 
   if (!questionnaireFait) {

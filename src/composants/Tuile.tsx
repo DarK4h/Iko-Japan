@@ -6,6 +6,7 @@ import { IconLock } from '@tabler/icons-react'
 import type { CSSProperties } from 'react'
 import type { Module } from '../modules'
 import { lienVers } from '../navigation'
+import { t } from '../langue'
 
 export default function Tuile({ module, large = false }: { module: Module; large?: boolean }) {
   const { id, titre, description, icone: Icone, vers, couleur, verrou } = module
@@ -32,7 +33,7 @@ export default function Tuile({ module, large = false }: { module: Module; large
           <IconLock size={14} stroke={2.2} aria-hidden="true" /> {verrou}
         </span>
       ) : (
-        !vers && <span className="tuile-bientot">Bientôt</span>
+        !vers && <span className="tuile-bientot">{t('Bientôt', 'Soon')}</span>
       )}
     </>
   )
