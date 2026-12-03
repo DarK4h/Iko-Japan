@@ -5,6 +5,7 @@ import { IconChevronDown, IconCircleCheck, IconCircleX } from '@tabler/icons-rea
 import { useState } from 'react'
 import { useVoixJaponaise } from '../audio'
 import AlerteVoix from '../composants/AlerteVoix'
+import MotsDeroulants from '../composants/MotsDeroulants'
 import EnTete from '../composants/EnTete'
 import ListeLiens from '../composants/ListeLiens'
 import {
@@ -25,7 +26,6 @@ import {
 import { langue, selonLangue, t, traduire } from '../langue'
 import { enregistrerEtapesFaites, lireEtapesFaites } from '../data/arrivee'
 import { lienVers } from '../navigation'
-import { CarteMot } from './EcranTheme'
 
 // Les étapes cochées sont rangées avec celles de « À l'arrivée » (synchronisées avec le compte),
 // avec des identifiants qui commencent par « travail- ».
@@ -152,19 +152,15 @@ export default function EcranTravail() {
           })}
         </ol>
 
-        <h2 className="titre-section">{t('Repère les annonces', 'Spot the job ads')}</h2>
-        <p className="astuce">
-          {t(
-            "Ces mots sont affichés sur les vitrines qui recrutent. Touche un mot pour l'écouter.",
-            'These words are shown in shop windows that are hiring. Tap a word to hear it.',
-          )}
-        </p>
-        <AlerteVoix etat={etatVoix} />
-        <ul className="liste-mots">
-          {MOTS_ANNONCES.map((m) => (
-            <CarteMot key={m.id} mot={m} affichage="kana" />
-          ))}
-        </ul>
+        <MotsDeroulants titre={t('Repère les annonces', 'Spot the job ads')} mots={MOTS_ANNONCES}>
+          <p className="astuce">
+            {t(
+              "Ces mots sont affichés sur les vitrines qui recrutent. Touche un mot pour l'écouter.",
+              'These words are shown in shop windows that are hiring. Tap a word to hear it.',
+            )}
+          </p>
+          <AlerteVoix etat={etatVoix} />
+        </MotsDeroulants>
         <p className="astuce">
           {t(
             "D'autres mots pour l'entretien et le travail sont dans",

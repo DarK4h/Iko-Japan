@@ -3,6 +3,7 @@
 
 import { useVoixJaponaise } from '../audio'
 import AlerteVoix from '../composants/AlerteVoix'
+import MotsDeroulants from '../composants/MotsDeroulants'
 import EnTete from '../composants/EnTete'
 import ListeLiens from '../composants/ListeLiens'
 import {
@@ -13,7 +14,6 @@ import {
   TRAVAIL_VERIFIE_LE_EN,
 } from '../data/travail'
 import { langue, selonLangue, t } from '../langue'
-import { CarteMot } from './EcranTheme'
 
 export default function EcranRirekisho() {
   const etatVoix = useVoixJaponaise()
@@ -46,19 +46,18 @@ export default function EcranRirekisho() {
           </ul>
         </section>
 
-        <h2 className="titre-section">{t('Les rubriques à remplir', 'The sections to fill in')}</h2>
-        <p className="astuce">
-          {t(
-            "Dans l'ordre où elles apparaissent. Touche un mot pour l'écouter.",
-            'In the order they appear. Tap a word to hear it.',
-          )}
-        </p>
-        <AlerteVoix etat={etatVoix} />
-        <ul className="liste-mots">
-          {RUBRIQUES_RIREKISHO.map((m) => (
-            <CarteMot key={m.id} mot={m} affichage="kana" />
-          ))}
-        </ul>
+        <MotsDeroulants
+          titre={t('Les rubriques à remplir', 'The sections to fill in')}
+          mots={RUBRIQUES_RIREKISHO}
+        >
+          <p className="astuce">
+            {t(
+              "Dans l'ordre où elles apparaissent. Touche un mot pour l'écouter.",
+              'In the order they appear. Tap a word to hear it.',
+            )}
+          </p>
+          <AlerteVoix etat={etatVoix} />
+        </MotsDeroulants>
 
         <ListeLiens
           liens={[

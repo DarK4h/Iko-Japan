@@ -3423,3 +3423,67 @@ a.tuile:active {
     transition: none;
   }
 }
+
+/* ---- Mots repliés dans les modules (Au quotidien, Urgences, Travail, CV) ---- */
+.mots-deroulants {
+  margin: 16px 0 20px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--surface);
+}
+
+.mots-deroulants-ligne {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  padding: 10px 14px 10px 16px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.mots-deroulants-ligne::-webkit-details-marker {
+  display: none;
+}
+
+.mots-deroulants-textes {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mots-deroulants-titre {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.mots-deroulants-nombre {
+  color: var(--texte-doux);
+  font-size: 14px;
+}
+
+.mots-deroulants-fleche {
+  flex-shrink: 0;
+  color: var(--texte-doux);
+  transition: transform 0.15s;
+}
+
+.mots-deroulants[open] .mots-deroulants-fleche {
+  transform: rotate(180deg);
+}
+
+.mots-deroulants-contenu {
+  padding: 4px 12px 12px;
+  border-top: 1px solid var(--bordure);
+}
+
+.mots-deroulants-contenu .liste-mots {
+  margin: 12px 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mots-deroulants-fleche {
+    transition: none;
+  }
+}

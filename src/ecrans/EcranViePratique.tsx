@@ -1,5 +1,5 @@
 // Module Au quotidien (anciennement « Vie pratique ») : le konbini, les transports et le tri des déchets.
-// Chaque partie : les points à savoir, les mots à reconnaître (avec audio),
+// Chaque partie : les points à savoir, les mots à reconnaître (repliés, avec audio),
 // un raccourci vers le vocabulaire ou les phrases, et des liens utiles.
 // Tout le texte marche hors ligne (seuls les liens ont besoin d'internet).
 
@@ -7,6 +7,7 @@ import { useVoixJaponaise } from '../audio'
 import AlerteVoix from '../composants/AlerteVoix'
 import EnTete from '../composants/EnTete'
 import ListeLiens from '../composants/ListeLiens'
+import MotsDeroulants from '../composants/MotsDeroulants'
 import {
   PARTIES,
   PARTIES_EN,
@@ -18,7 +19,6 @@ import {
 } from '../data/viePratique'
 import { langue, selonLangue, t, traduire } from '../langue'
 import { lienVers } from '../navigation'
-import { CarteMot } from './EcranTheme'
 
 // La partie dans la langue de l'appli (en anglais : textes de PARTIES_EN, mêmes liens)
 function traduite(p: Partie): Partie {
@@ -76,12 +76,7 @@ export default function EcranViePratique() {
               </div>
             )}
 
-            <h3 className="titre-section">{p.motsTitre}</h3>
-            <ul className="liste-mots">
-              {p.mots.map((m) => (
-                <CarteMot key={m.id} mot={m} affichage="kana" />
-              ))}
-            </ul>
+            <MotsDeroulants titre={p.motsTitre} mots={p.mots} />
 
             {p.raccourci && (
               <a

@@ -5,6 +5,7 @@
 import { IconPhone } from '@tabler/icons-react'
 import { useVoixJaponaise } from '../audio'
 import AlerteVoix from '../composants/AlerteVoix'
+import MotsDeroulants from '../composants/MotsDeroulants'
 import EnTete from '../composants/EnTete'
 import ListeLiens from '../composants/ListeLiens'
 import {
@@ -24,7 +25,6 @@ import {
 } from '../data/urgences'
 import { selonLangue, t, traduire } from '../langue'
 import { lienVers } from '../navigation'
-import { CarteMot } from './EcranTheme'
 
 // « #7119 » : le # doit être encodé dans un lien tel:
 const lienAppel = (appel: string) => `tel:${appel.replace('#', '%23')}`
@@ -93,19 +93,18 @@ export default function EcranUrgences() {
           ))}
         </div>
 
-        <h2 className="titre-section">{t('Les mots à reconnaître', 'Words to recognise')}</h2>
-        <p className="astuce">
-          {t(
-            "Sur les panneaux, les alertes et à la radio. Touche un mot pour l'écouter.",
-            'On signs, alerts and the radio. Tap a word to hear it.',
-          )}
-        </p>
-        <AlerteVoix etat={etatVoix} />
-        <ul className="liste-mots">
-          {MOTS_URGENCES.map((m) => (
-            <CarteMot key={m.id} mot={m} affichage="kana" />
-          ))}
-        </ul>
+        <MotsDeroulants
+          titre={t('Les mots à reconnaître', 'Words to recognise')}
+          mots={MOTS_URGENCES}
+        >
+          <p className="astuce">
+            {t(
+              "Sur les panneaux, les alertes et à la radio. Touche un mot pour l'écouter.",
+              'On signs, alerts and the radio. Tap a word to hear it.',
+            )}
+          </p>
+          <AlerteVoix etat={etatVoix} />
+        </MotsDeroulants>
 
         <div className="blocs-consignes">
           <section className="bloc">
