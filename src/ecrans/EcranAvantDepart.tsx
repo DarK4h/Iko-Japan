@@ -8,6 +8,7 @@ import CompteVisa from '../composants/CompteVisa'
 import EnTete from '../composants/EnTete'
 import { avecDateVisa, enregistrerProfil, lireProfil } from '../profil'
 import { dateDuJour } from '../temps'
+import { t } from '../langue'
 
 export default function EcranAvantDepart() {
   const [dateVisa, setDateVisa] = useState<string | null>(() => lireProfil()?.dateVisa ?? null)
@@ -22,22 +23,31 @@ export default function EcranAvantDepart() {
 
   return (
     <>
-      <EnTete titre="Avant le départ" retour="accueil" />
+      <EnTete titre={t('Avant le départ', 'Before you leave')} retour="accueil" />
       <main className="contenu">
-        <p className="intro">Tout ce qu'il faut préparer avant de prendre l'avion.</p>
+        <p className="intro">
+          {t(
+            "Tout ce qu'il faut préparer avant de prendre l'avion.",
+            'Everything to prepare before you fly.',
+          )}
+        </p>
 
         {dateVisa ? (
           <CompteVisa dateVisa={dateVisa} modifiable onChanger={changer} />
         ) : (
           <section className="compte-visa">
             <div className="compte-visa-texte">
-              <p className="compte-visa-titre">Tu as ton visa ?</p>
+              <p className="compte-visa-titre">{t('Tu as ton visa ?', 'Got your visa?')}</p>
               <p className="compte-visa-detail">
-                Note sa date de délivrance : tu as 12 mois pour entrer au Japon, l'appli fait le
-                compte à rebours.
+                {t(
+                  "Note sa date de délivrance : tu as 12 mois pour entrer au Japon, l'appli fait le compte à rebours.",
+                  'Enter its date of issue: you have 12 months to enter Japan, the app counts down for you.',
+                )}
               </p>
               <label className="champ-doc">
-                <span className="champ-doc-libelle">Date de délivrance du visa</span>
+                <span className="champ-doc-libelle">
+                  {t('Date de délivrance du visa', 'Visa date of issue')}
+                </span>
                 <input
                   className="champ-date"
                   type="date"
@@ -52,14 +62,20 @@ export default function EcranAvantDepart() {
         <nav className="liste-cartes">
           <CarteMenu
             icone={<IconLicense className="icone" size={30} stroke={1.8} />}
-            titre="Visa et documents"
-            description="Tes infos de visa, gardées sur ce téléphone"
+            titre={t('Visa et documents', 'Visa and documents')}
+            description={t(
+              'Tes infos de visa, gardées sur ce téléphone',
+              'Your visa details, kept on this phone',
+            )}
             vers="documents"
           />
           <CarteMenu
             icone={<IconShieldCheck className="icone" size={30} stroke={1.8} />}
-            titre="Assurance"
-            description="Ce qu'il faut savoir et des propositions d'assurances PVT"
+            titre={t('Assurance', 'Insurance')}
+            description={t(
+              "Ce qu'il faut savoir et des propositions d'assurances PVT",
+              'What to know and some Working Holiday insurance options',
+            )}
             vers="assurance"
           />
         </nav>

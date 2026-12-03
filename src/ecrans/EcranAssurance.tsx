@@ -2,32 +2,44 @@
 
 import EnTete from '../composants/EnTete'
 import ListeLiens from '../composants/ListeLiens'
-import { ASSURANCES, ASSURANCE_POINTS_CLES, VERIFIE_LE } from '../data/avantDepart'
+import {
+  ASSURANCES,
+  ASSURANCES_EN,
+  ASSURANCE_POINTS_CLES,
+  ASSURANCE_POINTS_CLES_EN,
+  VERIFIE_LE,
+  VERIFIE_LE_EN,
+} from '../data/avantDepart'
+import { selonLangue, t, traduire } from '../langue'
 
 export default function EcranAssurance() {
   return (
     <>
-      <EnTete titre="Assurance" retour="depart" />
+      <EnTete titre={t('Assurance', 'Insurance')} retour="depart" />
       <main className="contenu">
         <section className="bloc">
-          <h2 className="bloc-titre">À savoir</h2>
+          <h2 className="bloc-titre">{t('À savoir', 'Good to know')}</h2>
           <ul className="explications explications-serrees">
-            {ASSURANCE_POINTS_CLES.map((p) => (
+            {selonLangue(ASSURANCE_POINTS_CLES, ASSURANCE_POINTS_CLES_EN).map((p) => (
               <li key={p}>{p}</li>
             ))}
           </ul>
         </section>
 
-        <h2 className="titre-section">Liens utiles</h2>
+        <h2 className="titre-section">{t('Liens utiles', 'Useful links')}</h2>
         <p className="astuce">
-          Des propositions pour comparer, pas des obligations. Lis toujours les garanties avant de
-          choisir.
+          {t(
+            'Des propositions pour comparer, pas des obligations. Lis toujours les garanties avant de choisir.',
+            'Suggestions to compare, not obligations. Always read the cover before choosing.',
+          )}
         </p>
-        <ListeLiens liens={ASSURANCES} />
+        <ListeLiens liens={traduire(ASSURANCES, ASSURANCES_EN)} />
 
         <p className="verification">
-          Infos vérifiées le {VERIFIE_LE}. Les prix et conditions peuvent changer : la page de
-          l'assureur fait foi. Les liens ont besoin d'internet.
+          {t(
+            `Infos vérifiées le ${VERIFIE_LE}. Les prix et conditions peuvent changer : la page de l'assureur fait foi. Les liens ont besoin d'internet.`,
+            `Information checked on ${VERIFIE_LE_EN}. Prices and conditions can change: the insurer's page is what counts. Links need the internet.`,
+          )}
         </p>
       </main>
     </>
