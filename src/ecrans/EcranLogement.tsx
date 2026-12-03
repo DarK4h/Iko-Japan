@@ -1,7 +1,8 @@
-// Sous-menu Logement : liens utiles, sans estimation de prix (à regarder sur chaque site).
+// Sous-menu Logement : liens utiles, repliés par groupe, sans estimation de prix
+// (à regarder sur chaque site).
 
 import EnTete from '../composants/EnTete'
-import ListeLiens from '../composants/ListeLiens'
+import LiensDeroulants from '../composants/LiensDeroulants'
 import {
   LOGEMENT as LOGEMENT_FR,
   LOGEMENT_EN,
@@ -22,11 +23,9 @@ export default function EcranLogement() {
       <EnTete titre={t('Logement', 'Housing')} retour="accueil" />
       <main className="contenu">
         {LOGEMENT.map((groupe) => (
-          <section key={groupe.titre} className="section-liens">
-            <h2 className="titre-section">{groupe.titre}</h2>
+          <LiensDeroulants key={groupe.titre} titre={groupe.titre} liens={groupe.liens}>
             <p className="astuce">{groupe.explication}</p>
-            <ListeLiens liens={groupe.liens} />
-          </section>
+          </LiensDeroulants>
         ))}
 
         <p className="verification">

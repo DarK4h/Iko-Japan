@@ -7,7 +7,7 @@ import { useVoixJaponaise } from '../audio'
 import AlerteVoix from '../composants/AlerteVoix'
 import MotsDeroulants from '../composants/MotsDeroulants'
 import EnTete from '../composants/EnTete'
-import ListeLiens from '../composants/ListeLiens'
+import LiensDeroulants from '../composants/LiensDeroulants'
 import {
   BON_A_SAVOIR_TRAVAIL,
   BON_A_SAVOIR_TRAVAIL_EN,
@@ -191,11 +191,9 @@ export default function EcranTravail() {
         </section>
 
         {LIENS_TRAVAIL.map((groupe) => (
-          <section key={groupe.titre} className="section-liens">
-            <h2 className="titre-section">{groupe.titre}</h2>
+          <LiensDeroulants key={groupe.titre} titre={groupe.titre} liens={groupe.liens}>
             <p className="astuce">{groupe.explication}</p>
-            <ListeLiens liens={groupe.liens} />
-          </section>
+          </LiensDeroulants>
         ))}
 
         <p className="verification">

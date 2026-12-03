@@ -7,7 +7,7 @@ import { useVoixJaponaise } from '../audio'
 import AlerteVoix from '../composants/AlerteVoix'
 import MotsDeroulants from '../composants/MotsDeroulants'
 import EnTete from '../composants/EnTete'
-import ListeLiens from '../composants/ListeLiens'
+import LiensDeroulants from '../composants/LiensDeroulants'
 import {
   LIENS_URGENCES,
   LIENS_URGENCES_EN,
@@ -129,8 +129,10 @@ export default function EcranUrgences() {
           </section>
         </div>
 
-        <h2 className="titre-section">{t('Liens utiles', 'Useful links')}</h2>
-        <ListeLiens liens={traduire(LIENS_URGENCES, LIENS_URGENCES_EN)} />
+        <LiensDeroulants
+          titre={t('Liens utiles', 'Useful links')}
+          liens={traduire(LIENS_URGENCES, LIENS_URGENCES_EN)}
+        />
 
         <p className="verification">
           {t(

@@ -6,6 +6,7 @@
 import { useVoixJaponaise } from '../audio'
 import AlerteVoix from '../composants/AlerteVoix'
 import EnTete from '../composants/EnTete'
+import LiensDeroulants from '../composants/LiensDeroulants'
 import ListeLiens from '../composants/ListeLiens'
 import MotsDeroulants from '../composants/MotsDeroulants'
 import {
@@ -87,8 +88,15 @@ export default function EcranViePratique() {
               </a>
             )}
 
-            <h3 className="titre-section">{t('Liens utiles', 'Useful links')}</h3>
-            <ListeLiens liens={p.liens} />
+            {/* Un seul lien : affiché directement (le replier ajouterait un toucher pour rien) */}
+            {p.liens.length > 1 ? (
+              <LiensDeroulants titre={t('Liens utiles', 'Useful links')} liens={p.liens} />
+            ) : (
+              <>
+                <h3 className="titre-section">{t('Liens utiles', 'Useful links')}</h3>
+                <ListeLiens liens={p.liens} />
+              </>
+            )}
           </section>
         ))}
 

@@ -1322,10 +1322,6 @@ a.tuile:active {
   color: var(--texte);
 }
 
-.section-liens .titre-section:first-child {
-  margin-top: 0;
-}
-
 /* Date de dernière vérification, en bas des pages d'infos */
 .verification {
   margin: 8px 0 0;
@@ -3424,15 +3420,15 @@ a.tuile:active {
   }
 }
 
-/* ---- Mots repliés dans les modules (Au quotidien, Urgences, Travail, CV) ---- */
-.mots-deroulants {
+/* ---- Blocs repliés dans les modules : listes de mots et de liens (voir Deroulant.tsx) ---- */
+.deroulant {
   margin: 16px 0 20px;
   border: 1px solid var(--bordure);
   border-radius: var(--rayon);
   background: var(--surface);
 }
 
-.mots-deroulants-ligne {
+.deroulant-ligne {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -3442,48 +3438,53 @@ a.tuile:active {
   cursor: pointer;
 }
 
-.mots-deroulants-ligne::-webkit-details-marker {
+.deroulant-ligne::-webkit-details-marker {
   display: none;
 }
 
-.mots-deroulants-textes {
+.deroulant-textes {
   flex: 1;
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
-.mots-deroulants-titre {
+.deroulant-titre {
   font-size: 17px;
   font-weight: 700;
 }
 
-.mots-deroulants-nombre {
+.deroulant-resume {
   color: var(--texte-doux);
   font-size: 14px;
 }
 
-.mots-deroulants-fleche {
+.deroulant-fleche {
   flex-shrink: 0;
   color: var(--texte-doux);
   transition: transform 0.15s;
 }
 
-.mots-deroulants[open] .mots-deroulants-fleche {
+.deroulant[open] .deroulant-fleche {
   transform: rotate(180deg);
 }
 
-.mots-deroulants-contenu {
+.deroulant-contenu {
   padding: 4px 12px 12px;
   border-top: 1px solid var(--bordure);
 }
 
-.mots-deroulants-contenu .liste-mots {
+.deroulant-contenu .liste-mots,
+.deroulant-contenu .liens {
   margin: 12px 0 0;
 }
 
+.deroulant-contenu > .astuce:first-child {
+  margin-top: 12px;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .mots-deroulants-fleche {
+  .deroulant-fleche {
     transition: none;
   }
 }
