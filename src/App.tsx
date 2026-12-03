@@ -26,6 +26,7 @@ import EcranKanaDuJour from './ecrans/EcranKanaDuJour'
 import EcranLogement from './ecrans/EcranLogement'
 import EcranTravail from './ecrans/EcranTravail'
 import EcranRirekisho from './ecrans/EcranRirekisho'
+import EcranUrgences from './ecrans/EcranUrgences'
 import EcranReglages from './ecrans/EcranReglages'
 import EcranTableau from './ecrans/EcranTableau'
 import EcranTheme from './ecrans/EcranTheme'
@@ -81,6 +82,8 @@ function choisirEcran(ecran: Ecran): ReactNode {
       return <EcranDeposerDossier />
     case 'visa-obtenu':
       return <EcranVisaObtenu />
+    case 'urgences':
+      return <EcranUrgences />
     case 'rirekisho':
       return <EcranRirekisho />
     case 'travail':

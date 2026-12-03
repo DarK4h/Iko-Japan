@@ -2993,3 +2993,109 @@ a.tuile:active {
     animation-duration: 2s;
   }
 }
+
+/* ---- Urgences : les numéros ---- */
+.numeros-urgents {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 0 0 12px;
+}
+
+.numero-urgent {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px;
+  border: 2px solid var(--rouge);
+  border-radius: var(--rayon);
+  background: var(--rouge-fond);
+  color: var(--rouge);
+  text-decoration: none;
+}
+
+.numero-urgent:active {
+  transform: scale(0.98);
+}
+
+.numero-urgent-chiffres {
+  font-size: 40px;
+  font-weight: 900;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.numero-urgent-titre {
+  font-weight: 800;
+}
+
+.numero-urgent-texte {
+  font-size: 13px;
+  color: var(--texte);
+}
+
+.numeros {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.numero {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--surface);
+  color: var(--texte);
+  text-decoration: none;
+}
+
+.numero-icone {
+  flex-shrink: 0;
+  color: var(--vert);
+}
+
+.numero-textes {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.numero-titre {
+  font-weight: 800;
+}
+
+.numero-chiffres {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.numero-texte {
+  font-size: 14px;
+  color: var(--texte-doux);
+}
+
+.blocs-consignes {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Sur ordinateur : numéros et consignes en grille */
+@media (min-width: 1024px) {
+  .pc .numeros {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  }
+
+  .pc .blocs-consignes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 16px;
+  }
+}

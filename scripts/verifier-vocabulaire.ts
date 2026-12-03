@@ -7,6 +7,7 @@ import * as K from '../src/data/kana.ts'
 import { SITUATIONS } from '../src/data/phrases.ts'
 import { THEMES } from '../src/data/vocabulaire.ts'
 import { MOTS_ANNONCES, RUBRIQUES_RIREKISHO } from '../src/data/travail.ts'
+import { MOTS_URGENCES } from '../src/data/urgences.ts'
 
 let erreurs = 0
 const err = (m: string) => {
@@ -115,6 +116,7 @@ let nbMots = 0
 const AUTRES = [
   { id: 'annonces', mots: MOTS_ANNONCES },
   { id: 'rirekisho', mots: RUBRIQUES_RIREKISHO },
+  { id: 'urgences-mots', mots: MOTS_URGENCES },
 ]
 for (const t of [...THEMES, ...SITUATIONS, ...AUTRES]) {
   // (un même identifiant de thème peut exister côté vocabulaire et côté phrases)

@@ -83,6 +83,7 @@ export const MODULES: Module[] = [
     titre: 'Urgences',
     description: 'Numéros utiles, santé, séisme',
     icone: IconAlertTriangle,
+    vers: 'urgences',
   },
 ]
 

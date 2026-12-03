@@ -38,6 +38,7 @@ export const ECRANS = [
   'visa-obtenu',
   'travail',
   'rirekisho',
+  'urgences',
 ] as const
 export type Ecran = (typeof ECRANS)[number]
 
