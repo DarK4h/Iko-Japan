@@ -1841,6 +1841,56 @@ a.tuile:active {
   font-weight: 600;
 }
 
+/* Compte e-mail pas encore vérifié */
+.verification-email {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 20px;
+  padding: 20px 16px;
+  border: 2px solid var(--accent);
+  border-radius: var(--rayon);
+  background: var(--surface);
+  text-align: center;
+}
+
+.verification-email svg {
+  color: var(--accent);
+}
+
+.verification-email-titre {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.verification-email p {
+  margin: 0;
+}
+
+/* Écran ouvert par un lien reçu par e-mail */
+.lien-email {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.lien-email-titre {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.lien-email p {
+  margin: 0;
+}
+
+.lien-email .formulaire-compte {
+  width: 100%;
+  text-align: left;
+}
+
 .etat-synchro {
   display: flex;
   align-items: center;

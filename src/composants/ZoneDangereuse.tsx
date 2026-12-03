@@ -5,6 +5,7 @@ import { IconAlertTriangle, IconRefresh, IconTrash } from '@tabler/icons-react'
 import { useState, type ReactNode } from 'react'
 import {
   compteAvecMotDePasse,
+  estVerifie,
   etaitConnecte,
   messageErreur,
   supprimerCompte,
@@ -78,7 +79,7 @@ export default function ZoneDangereuse() {
 
       {fenetre === 'remise' && (
         <ConfirmerRemise
-          avecCompte={connecte}
+          avecCompte={connecte && estVerifie(etat.utilisateur)}
           onFermer={() => setFenetre(null)}
           onFait={() => {
             setFenetre(null)

@@ -6,12 +6,17 @@ import {
   IconCircleCheck,
   IconCloudCheck,
   IconCloudUp,
+  IconMailCheck,
   IconUserCircle,
 } from '@tabler/icons-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import EnTete from '../composants/EnTete'
 import {
   connecterAvecEmail,
+  envoyerVerification,
+  estVerifie,
+  relireVerification,
+  secondesAvantRenvoi,
   connecterAvecGoogle,
   creerCompteEmail,
   deconnecter,
@@ -97,7 +102,11 @@ export default function EcranCompte({ bienvenue = false }: { bienvenue?: boolean
     <>
       {chargement && <Chargement texte={chargement} />}
       {compteCree && etat.statut === 'connecte' && (
-        <CompteCree email={etat.utilisateur.email} bienvenue={bienvenue} />
+        <CompteCree
+          email={etat.utilisateur.email}
+          bienvenue={bienvenue}
+          verifie={estVerifie(etat.utilisateur)}
+        />
       )}
       <EnTete titre={t('Mon compte', 'My account')} retour={bienvenue ? 'accueil' : 'reglages'} />
       <main className="contenu">
@@ -156,15 +165,19 @@ export default function EcranCompte({ bienvenue = false }: { bienvenue?: boolean
                 <span className="fiche-compte-email">{etat.utilisateur.email}</span>
               </div>
             </div>
+            {!estVerifie(etat.utilisateur) && <VerificationEmail email={etat.utilisateur.email} />}
             {bienvenue ? (
               <a className="bouton bouton-large" href={lienVers('accueil')}>
                 {t('Continuer', 'Continue')}
               </a>
             ) : (
-              <EtatSynchro />
+              estVerifie(etat.utilisateur) && <EtatSynchro />
             )}
             <CeQuiEstEnLigne />
-            <BoutonDeconnexion onChargement={setChargement} />
+            <BoutonDeconnexion
+              onChargement={setChargement}
+              verifie={estVerifie(etat.utilisateur)}
+            />
           </>
         )}
       </main>
@@ -174,7 +187,15 @@ export default function EcranCompte({ bienvenue = false }: { bienvenue?: boolean
 
 // Juste après la création du compte : un balayage de gauche à droite, puis une carte
 // au milieu de l'écran pour bien montrer que c'est fait.
-function CompteCree({ email, bienvenue }: { email: string | null; bienvenue: boolean }) {
+function CompteCree({
+  email,
+  bienvenue,
+  verifie,
+}: {
+  email: string | null
+  bienvenue: boolean
+  verifie: boolean
+}) {
   return (
     <div
       className="compte-cree"
@@ -190,21 +211,135 @@ function CompteCree({ email, bienvenue }: { email: string | null; bienvenue: boo
         </h2>
         {email && <p className="compte-cree-email">{email}</p>}
         <p>
-          {bienvenue
+          {!verifie
             ? t(
-                'Ta progression sera sauvegardée en ligne. Encore quatre petites questions, et c’est parti !',
-                'Your progress will be saved online. Just four quick questions, and off you go!',
+                'Dernière étape : clique sur le lien de l’e-mail qu’on vient de t’envoyer. La sauvegarde en ligne démarrera juste après.',
+                'Last step: click the link in the e-mail we just sent you. Online saving will start right after.',
               )
-            : t(
-                'Ta progression est maintenant sauvegardée en ligne, sur tous tes appareils.',
-                'Your progress is now saved online, on all your devices.',
-              )}
+            : bienvenue
+              ? t(
+                  'Ta progression sera sauvegardée en ligne. Encore quatre petites questions, et c’est parti !',
+                  'Your progress will be saved online. Just four quick questions, and off you go!',
+                )
+              : t(
+                  'Ta progression est maintenant sauvegardée en ligne, sur tous tes appareils.',
+                  'Your progress is now saved online, on all your devices.',
+                )}
         </p>
         <a className="bouton bouton-large" href={lienVers('accueil')} autoFocus>
           {t("Accéder à l'application", 'Go to the app')}
         </a>
       </div>
     </div>
+  )
+}
+
+// Compte e-mail pas encore vérifié : on attend le clic sur le lien de l'e-mail.
+// L'écran regarde tout seul toutes les 5 s (le lien a pu être ouvert sur un autre appareil).
+function VerificationEmail({ email }: { email: string | null }) {
+  const [attente, setAttente] = useState(secondesAvantRenvoi)
+  const [enCours, setEnCours] = useState(false)
+  const [info, setInfo] = useState<string | null>(null)
+  const [erreur, setErreur] = useState<string | null>(null)
+
+  useEffect(() => {
+    const debut = Date.now()
+    const regarder = () => {
+      // pas plus de 15 min de suite, et seulement quand l'appli est à l'écran
+      if (document.visibilityState === 'visible' && Date.now() - debut < 15 * 60_000)
+        relireVerification().catch(() => {})
+    }
+    const minuteur = setInterval(regarder, 5000)
+    const tic = setInterval(() => setAttente(secondesAvantRenvoi()), 1000)
+    document.addEventListener('visibilitychange', regarder)
+    return () => {
+      clearInterval(minuteur)
+      clearInterval(tic)
+      document.removeEventListener('visibilitychange', regarder)
+    }
+  }, [])
+
+  async function verifier() {
+    setErreur(null)
+    setInfo(null)
+    setEnCours(true)
+    try {
+      if (!(await relireVerification()))
+        setErreur(
+          t(
+            "Ton adresse n'est pas encore vérifiée. Clique sur le lien de l'e-mail, puis réessaie.",
+            "Your address isn't verified yet. Click the link in the e-mail, then try again.",
+          ),
+        )
+    } catch (e) {
+      setErreur(messageErreur(e))
+    } finally {
+      setEnCours(false)
+    }
+  }
+
+  async function renvoyer() {
+    setErreur(null)
+    setInfo(null)
+    setEnCours(true)
+    try {
+      await envoyerVerification()
+      setAttente(secondesAvantRenvoi())
+      setInfo(
+        t(
+          `E-mail renvoyé à ${email ?? 'ton adresse'}. Regarde aussi dans les spams.`,
+          `E-mail sent again to ${email ?? 'your address'}. Check your spam too.`,
+        ),
+      )
+    } catch (e) {
+      setErreur(messageErreur(e))
+    } finally {
+      setEnCours(false)
+    }
+  }
+
+  return (
+    <section className="verification-email" aria-labelledby="verification-email-titre">
+      <IconMailCheck size={36} stroke={1.6} aria-hidden="true" />
+      <h2 id="verification-email-titre" className="verification-email-titre">
+        {t('Vérifie ta boîte mail', 'Check your inbox')}
+      </h2>
+      <p>
+        {t(
+          `On a envoyé un lien à ${email ?? 'ton adresse'}. Clique dessus pour confirmer ton adresse : la sauvegarde en ligne démarrera juste après.`,
+          `We sent a link to ${email ?? 'your address'}. Click it to confirm your address: online saving will start right after.`,
+        )}
+      </p>
+      <p className="astuce">
+        {t(
+          "En attendant, l'appli marche normalement sur cet appareil. Pas d'e-mail ? Regarde dans les spams.",
+          'Meanwhile, the app works normally on this device. No e-mail? Check your spam.',
+        )}
+      </p>
+      {erreur && (
+        <p className="erreur" role="alert">
+          {erreur}
+        </p>
+      )}
+      {info && (
+        <p className="info-ok" role="status">
+          {info}
+        </p>
+      )}
+      <button type="button" className="bouton bouton-large" disabled={enCours} onClick={verifier}>
+        {t("J'ai cliqué sur le lien", 'I clicked the link')}
+      </button>
+      <button
+        type="button"
+        className="bouton bouton-secondaire bouton-large"
+        disabled={enCours || attente > 0}
+        onClick={renvoyer}
+      >
+        {attente > 0
+          ? t(`Renvoyer l'e-mail (dans ${attente} s)`, `Send the e-mail again (in ${attente} s)`)
+          : t("Renvoyer l'e-mail", 'Send the e-mail again')}
+      </button>
+    </section>
   )
 }
 
@@ -271,7 +406,13 @@ async function rechargerApres(debut: number) {
 // Se déconnecter : on envoie d'abord ce qui reste, puis on efface la progression de cet
 // appareil (elle est en ligne) et l'appli repart comme au premier jour.
 // Les documents (visa, carte de résident, photos), jamais envoyés en ligne, restent ici.
-function BoutonDeconnexion({ onChargement }: { onChargement: (t: string | null) => void }) {
+function BoutonDeconnexion({
+  onChargement,
+  verifie,
+}: {
+  onChargement: (t: string | null) => void
+  verifie: boolean
+}) {
   const [enCours, setEnCours] = useState(false)
   const [erreur, setErreur] = useState<string | null>(null)
 
@@ -281,7 +422,8 @@ function BoutonDeconnexion({ onChargement }: { onChargement: (t: string | null) 
     setEnCours(true)
     onChargement(t('Déconnexion…', 'Signing out…'))
     try {
-      if (!(await envoyerAvantDeconnexion())) {
+      // Adresse pas encore vérifiée : rien n'est parti en ligne, rien à envoyer
+      if (verifie && !(await envoyerAvantDeconnexion())) {
         onChargement(null)
         setErreur(
           t(
@@ -372,8 +514,8 @@ function Connexion({
       })
     else
       lancer(async () => {
-        await connecterAvecEmail(email, motDePasse)
-        await apresConnexion()
+        // Adresse pas encore vérifiée : pas de synchro, l'écran affiche « Vérifie ta boîte mail »
+        if (await connecterAvecEmail(email, motDePasse)) await apresConnexion()
       })
   }
 

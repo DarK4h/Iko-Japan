@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react'
 import type { Auth, User } from 'firebase/auth'
 import { FIREBASE_CONFIG } from './firebaseConfig'
 import { surConnexion, surDeconnexion } from './synchro'
-import { t } from '../langue'
+import { langue, t } from '../langue'
 
 type Outils = {
   auth: Auth
@@ -48,7 +48,7 @@ export function chargerAuth(): Promise<Outils> {
         EMULATEURS ? { ...FIREBASE_CONFIG, projectId: PROJET_EMULATEURS } : FIREBASE_CONFIG,
       )
       const auth = mod.getAuth(app)
-      auth.languageCode = 'fr' // e-mails de Firebase (mot de passe oublié) en français
+      auth.languageCode = langue() // e-mails de Firebase dans la langue de l'appli
       if (EMULATEURS) {
         mod.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
       }
@@ -61,7 +61,9 @@ export function chargerAuth(): Promise<Outils> {
         } catch {
           // stockage indisponible
         }
-        if (u) surConnexion(u.uid)
+        // La synchro ne démarre qu'une fois l'adresse e-mail vérifiée
+        // (les règles Firestore refusent de toute façon les comptes non vérifiés).
+        if (u && estVerifie(u)) surConnexion(u.uid)
         else surDeconnexion()
       })
       return { auth, mod }
@@ -90,9 +92,19 @@ export function useCompte(): EtatCompte {
     chargerAuth()
       .then(({ auth, mod }) => {
         if (fini) return
-        arreter = mod.onAuthStateChanged(auth, (u) =>
+        // Adresse vérifiée entre-temps : même utilisateur, mais l'écran doit se mettre à jour
+        const quandVerifie = () => {
+          const u = auth.currentUser
+          if (u) setEtat({ statut: 'connecte', utilisateur: u })
+        }
+        window.addEventListener(EVENEMENT_COMPTE_VERIFIE, quandVerifie)
+        const arreterAuth = mod.onAuthStateChanged(auth, (u) =>
           setEtat(u ? { statut: 'connecte', utilisateur: u } : { statut: 'deconnecte' }),
         )
+        arreter = () => {
+          arreterAuth()
+          window.removeEventListener(EVENEMENT_COMPTE_VERIFIE, quandVerifie)
+        }
       })
       .catch(() => !fini && setEtat({ statut: 'indisponible' }))
     return () => {
@@ -113,14 +125,87 @@ export async function connecterAvecGoogle(): Promise<boolean> {
   return mod.getAdditionalUserInfo(resultat)?.isNewUser ?? false
 }
 
-export async function connecterAvecEmail(email: string, motDePasse: string): Promise<void> {
+// Renvoie true si l'adresse e-mail du compte est déjà vérifiée.
+export async function connecterAvecEmail(email: string, motDePasse: string): Promise<boolean> {
   const { auth, mod } = await chargerAuth()
-  await mod.signInWithEmailAndPassword(auth, email.trim(), motDePasse)
+  const resultat = await mod.signInWithEmailAndPassword(auth, email.trim(), motDePasse)
+  return estVerifie(resultat.user)
 }
 
+// Crée le compte, puis envoie l'e-mail de vérification (un échec d'envoi n'empêche pas
+// la création : on pourra le renvoyer depuis l'écran « Mon compte »).
 export async function creerCompteEmail(email: string, motDePasse: string): Promise<void> {
   const { auth, mod } = await chargerAuth()
   await mod.createUserWithEmailAndPassword(auth, email.trim(), motDePasse)
+  await envoyerVerification().catch(() => {})
+}
+
+// ---------- Vérification de l'adresse e-mail ----------
+// Firebase envoie un e-mail avec un lien. Le lien ouvre l'appli (réglage « URL d'action »
+// de la console Firebase), qui confirme l'adresse : voir EcranLienEmail.
+// Les comptes Google sont déjà vérifiés par Google.
+
+export const EVENEMENT_COMPTE_VERIFIE = 'pvt:compte-verifie'
+const CLE_DERNIER_ENVOI = 'pvt.compte.dernierEnvoi'
+const ATTENTE_RENVOI_MS = 60_000 // au plus un e-mail par minute
+
+export function estVerifie(u: User): boolean {
+  return u.emailVerified || !compteAvecMotDePasse(u)
+}
+
+export function secondesAvantRenvoi(): number {
+  const dernier = Number(localStorage.getItem(CLE_DERNIER_ENVOI) ?? 0)
+  return Math.max(0, Math.ceil((dernier + ATTENTE_RENVOI_MS - Date.now()) / 1000))
+}
+
+export async function envoyerVerification(): Promise<void> {
+  if (secondesAvantRenvoi() > 0)
+    throw Object.assign(new Error('trop tôt'), { code: 'auth/too-many-requests' })
+  const { auth, mod } = await chargerAuth()
+  const u = auth.currentUser
+  if (!u) throw Object.assign(new Error('Pas connecté'), { code: 'auth/no-current-user' })
+  auth.languageCode = langue()
+  await mod.sendEmailVerification(u)
+  try {
+    localStorage.setItem(CLE_DERNIER_ENVOI, String(Date.now()))
+  } catch {
+    // stockage indisponible
+  }
+}
+
+// Redemande à Firebase si l'adresse est vérifiée (après un clic sur le lien, ici ou sur un
+// autre appareil). Si oui : nouveau « jeton » (pour les règles Firestore) et la synchro démarre.
+export async function relireVerification(): Promise<boolean> {
+  const { auth } = await chargerAuth()
+  await auth.authStateReady()
+  const u = auth.currentUser
+  if (!u) return false
+  if (!estVerifie(u)) await u.reload()
+  if (!estVerifie(u)) return false
+  await u.getIdToken(true)
+  surConnexion(u.uid)
+  window.dispatchEvent(new Event(EVENEMENT_COMPTE_VERIFIE))
+  return true
+}
+
+// ---------- Liens reçus par e-mail (ils ouvrent l'appli) ----------
+
+// « Vérifier mon adresse » : confirme l'adresse auprès de Firebase.
+export async function appliquerLienVerification(code: string): Promise<void> {
+  const { auth, mod } = await chargerAuth()
+  await mod.applyActionCode(auth, code)
+  await relireVerification().catch(() => false) // si le compte est connecté sur cet appareil
+}
+
+// « Mot de passe oublié » : renvoie l'adresse e-mail du compte concerné
+export async function lireLienMotDePasse(code: string): Promise<string> {
+  const { auth, mod } = await chargerAuth()
+  return mod.verifyPasswordResetCode(auth, code)
+}
+
+export async function changerMotDePasse(code: string, nouveau: string): Promise<void> {
+  const { auth, mod } = await chargerAuth()
+  await mod.confirmPasswordReset(auth, code, nouveau)
 }
 
 // true si le compte se connecte avec e-mail + mot de passe (sinon : Google).
@@ -158,6 +243,7 @@ export async function supprimerCompte(
 
 export async function envoyerMotDePasseOublie(email: string): Promise<void> {
   const { auth, mod } = await chargerAuth()
+  auth.languageCode = langue()
   await mod.sendPasswordResetEmail(auth, email.trim())
 }
 
@@ -209,6 +295,12 @@ export function messageErreur(e: unknown): string | null {
       return t(
         "Ce n'est pas le compte connecté : choisis le même compte Google.",
         "That's not the signed-in account: choose the same Google account.",
+      )
+    case 'auth/invalid-action-code':
+    case 'auth/expired-action-code':
+      return t(
+        "Ce lien n'est plus valable : il a déjà servi, ou il est trop ancien. Demande un nouvel e-mail.",
+        'This link is no longer valid: it has already been used, or it is too old. Ask for a new e-mail.',
       )
     case 'auth/requires-recent-login':
       return t(

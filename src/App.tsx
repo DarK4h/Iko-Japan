@@ -5,7 +5,7 @@
 import { Fragment, useEffect, useState, type ReactNode } from 'react'
 import { EVENEMENT_DONNEES_RECUES } from './compte/synchro'
 import { EVENEMENT_LANGUE, relireLangue, t } from './langue'
-import { useEcran, type Ecran } from './navigation'
+import { EVENEMENT_NAVIGATION, lienVers, useEcran, type Ecran } from './navigation'
 import { lireProfil } from './profil'
 import MenuPC, { useEcranLarge } from './composants/MenuPC'
 import EcranAccueil from './ecrans/EcranAccueil'
@@ -15,6 +15,7 @@ import EcranAssurance from './ecrans/EcranAssurance'
 import EcranAvantDepart from './ecrans/EcranAvantDepart'
 import EcranBienvenue from './ecrans/EcranBienvenue'
 import EcranCompte from './ecrans/EcranCompte'
+import EcranLienEmail, { lireLienEmail } from './ecrans/EcranLienEmail'
 import EcranConnaissances from './ecrans/EcranConnaissances'
 import EcranEligibilite from './ecrans/EcranEligibilite'
 import EcranPreparerDossier from './ecrans/EcranPreparerDossier'
@@ -117,6 +118,8 @@ export default function App() {
   const [questionnaireFait, setQuestionnaireFait] = useState(() => lireProfil() !== null)
   // Augmente quand la synchro apporte des données d'un autre appareil : l'écran se réaffiche.
   const [version, setVersion] = useState(0)
+  // Appli ouverte par un lien reçu par e-mail (vérification de l'adresse, mot de passe oublié)
+  const [lienEmail, setLienEmail] = useState(lireLienEmail)
 
   useEffect(() => {
     const quandDonneesRecues = () => {
@@ -133,6 +136,20 @@ export default function App() {
       window.removeEventListener(EVENEMENT_LANGUE, quandLangueChange)
     }
   }, [])
+
+  if (lienEmail) {
+    return (
+      <EcranLienEmail
+        lien={lienEmail}
+        onFini={(vers) => {
+          // On enlève le code de l'adresse (il ne sert qu'une fois), puis on ouvre l'écran voulu
+          history.replaceState(null, '', window.location.pathname + lienVers(vers))
+          window.dispatchEvent(new Event(EVENEMENT_NAVIGATION))
+          setLienEmail(null)
+        }}
+      />
+    )
+  }
 
   if (!questionnaireFait) {
     // Avant le questionnaire, on peut quand même se connecter à un compte existant.
