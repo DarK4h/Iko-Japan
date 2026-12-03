@@ -25,7 +25,7 @@ export function CarteMot({ mot, affichage }: { mot: Mot; affichage: Affichage })
         type="button"
         className="mot-ecouter"
         onClick={() => parler(mot.kana)}
-        aria-label={`${t('Écouter', 'Listen')} : ${mot.romaji}, ${traduction}`}
+        aria-label={`${t('Écouter :', 'Listen:')} ${mot.romaji}, ${traduction}`}
       >
         <span className="mot-textes">
           <span className="mot-principal" lang={affichage === 'kana' ? 'ja' : undefined}>

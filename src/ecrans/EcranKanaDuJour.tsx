@@ -19,6 +19,7 @@ import {
 } from '../progression'
 import { creerQuiz, creerQuizRevision, reposer, type Question } from '../quiz'
 import { dateDuJour, formatDuree, msAvantMinuit, useMaintenant } from '../temps'
+import { t } from '../langue'
 
 type Phase = 'accueil' | 'revision' | 'decouverte' | 'quiz' | 'fin'
 type Bilan = { total: number; reussis: number } // résultat des révisions
@@ -74,7 +75,7 @@ export default function EcranKanaDuJour() {
   } else if (phase === 'revision') {
     contenu = (
       <>
-        <p className="bandeau-phase">🔁 Révisions</p>
+        <p className="bandeau-phase">🔁 {t('Révisions', 'Reviews')}</p>
         <PhaseQuiz
           key="revision"
           creer={() => creerQuizRevision(aReviser)}
@@ -92,7 +93,7 @@ export default function EcranKanaDuJour() {
   } else if (phase === 'quiz') {
     contenu = (
       <>
-        <p className="bandeau-phase">✏️ Quiz des nouveaux kana</p>
+        <p className="bandeau-phase">✏️ {t('Quiz des nouveaux kana', 'New kana quiz')}</p>
         <PhaseQuiz
           key="quiz"
           creer={() => creerQuiz(lot)}
@@ -125,7 +126,7 @@ export default function EcranKanaDuJour() {
 
   return (
     <>
-      <EnTete titre="Mes kana du jour" retour="kana" />
+      <EnTete titre={t('Mes kana du jour', 'My kana of the day')} retour="kana" />
       <main className="contenu">{contenu}</main>
     </>
   )
@@ -137,7 +138,7 @@ function BarreProgression({ appris }: { appris: number }) {
   return (
     <div className="progression">
       <div className="progression-texte">
-        <span>Kana appris</span>
+        <span>{t('Kana appris', 'Kana learned')}</span>
         <strong>
           {appris} / {NOMBRE_TOTAL_KANA}
         </strong>
@@ -163,10 +164,20 @@ function PhaseAccueil(props: {
     return (
       <div className="carte-centre">
         <p className="grand-emoji">🎉</p>
-        <h2>Tu as appris les {NOMBRE_TOTAL_KANA} kana !</h2>
-        <p className="intro">Bravo. Continue avec le tableau pour réviser.</p>
+        <h2>
+          {t(
+            `Tu as appris les ${NOMBRE_TOTAL_KANA} kana !`,
+            `You have learned all ${NOMBRE_TOTAL_KANA} kana!`,
+          )}
+        </h2>
+        <p className="intro">
+          {t(
+            'Bravo. Continue avec le tableau pour réviser.',
+            'Well done. Keep going with the chart to review.',
+          )}
+        </p>
         <a className="bouton bouton-large" href={lienVers('tableau')}>
-          Voir le tableau
+          {t('Voir le tableau', 'See the chart')}
         </a>
       </div>
     )
@@ -180,7 +191,11 @@ function PhaseAccueil(props: {
         {aReviser.length > 0 && (
           <>
             <p className="intro">
-              🔁 D'abord, {aReviser.length} kana à réviser :
+              🔁{' '}
+              {t(
+                `D'abord, ${aReviser.length} kana à réviser :`,
+                `First, ${aReviser.length} kana to review:`,
+              )}
             </p>
             <p className="apercu-revision" lang="ja">
               {aReviser.map((k) => (
@@ -192,8 +207,15 @@ function PhaseAccueil(props: {
         {lot.length > 0 ? (
           <>
             <p className="intro">
-              {aReviser.length > 0 ? 'Puis ' : "Aujourd'hui, "}
-              {lot.length} nouveau{lot.length > 1 ? 'x' : ''} kana :
+              {aReviser.length > 0
+                ? t(
+                    `Puis ${lot.length} nouveau${lot.length > 1 ? 'x' : ''} kana :`,
+                    `Then ${lot.length} new kana:`,
+                  )
+                : t(
+                    `Aujourd'hui, ${lot.length} nouveau${lot.length > 1 ? 'x' : ''} kana :`,
+                    `Today, ${lot.length} new kana:`,
+                  )}
             </p>
             <p className="apercu-lot" lang="ja">
               {lot.map((k) => (
@@ -202,15 +224,23 @@ function PhaseAccueil(props: {
             </p>
           </>
         ) : (
-          <p className="intro">Tes nouveaux kana du jour sont déjà faits ✓</p>
+          <p className="intro">
+            {t(
+              'Tes nouveaux kana du jour sont déjà faits',
+              'Your new kana for today are already done',
+            )}{' '}
+            ✓
+          </p>
         )}
         <button type="button" className="bouton bouton-large" onClick={props.onCommencer}>
-          {aReviser.length > 0 ? 'Commencer les révisions' : "C'est parti !"}
+          {aReviser.length > 0
+            ? t('Commencer les révisions', 'Start the reviews')
+            : t("C'est parti !", "Let's go!")}
         </button>
       </div>
 
       <div className="reglage">
-        <span>Nouveaux kana par jour</span>
+        <span>{t('Nouveaux kana par jour', 'New kana per day')}</span>
         <div className="choix-segment">
           {CHOIX_PAR_JOUR.map((n) => (
             <button
@@ -247,7 +277,7 @@ function PhaseDecouverte({ lot, onFini }: { lot: Kana[]; onFini: () => void }) {
   return (
     <div className="carte-centre">
       <p className="etape">
-        Nouveau kana {index + 1} / {lot.length} ·{' '}
+        {t('Nouveau kana', 'New kana')} {index + 1} / {lot.length} ·{' '}
         {kana.alphabet === 'hiragana' ? 'hiragana' : 'katakana'}
       </p>
       <button
@@ -255,27 +285,33 @@ function PhaseDecouverte({ lot, onFini }: { lot: Kana[]; onFini: () => void }) {
         className="kana-geant"
         lang="ja"
         onClick={() => parler(kana.kana)}
-        aria-label={`${kana.kana}, écouter`}
+        aria-label={`${kana.kana}, ${t('écouter', 'listen')}`}
       >
         {kana.kana}
       </button>
       <p className="romaji-geant">{kana.romaji}</p>
-      {kana.remarque && <p className="remarque">💡 {kana.remarque}</p>}
+      {kana.remarque && (
+        <p className="remarque">💡 {t(kana.remarque, kana.remarqueEn ?? kana.remarque)}</p>
+      )}
 
       <div className="rangee-boutons">
-        <button type="button" className="bouton bouton-secondaire" onClick={() => parler(kana.kana)}>
-          🔊 Écouter
+        <button
+          type="button"
+          className="bouton bouton-secondaire"
+          onClick={() => parler(kana.kana)}
+        >
+          🔊 {t('Écouter', 'Listen')}
         </button>
         <button
           type="button"
           className="bouton bouton-secondaire"
           onClick={() => parler(kana.kana, { lent: true })}
         >
-          🐢 Lentement
+          🐢 {t('Lentement', 'Slowly')}
         </button>
       </div>
       <button type="button" className="bouton bouton-large" onClick={suivant}>
-        {dernier ? 'Au quiz !' : 'Suivant'}
+        {dernier ? t('Au quiz !', 'To the quiz!') : t('Suivant', 'Next')}
       </button>
     </div>
   )
@@ -330,9 +366,14 @@ function PhaseQuiz({
         <div className="progression-remplie" style={{ width: `${(reussies / total) * 100}%` }} />
       </div>
       <p className="etape">
-        {question.sens === 'kana-romaji' ? 'Comment se lit ce kana ?' : 'Quel kana fait ce son ?'}
+        {question.sens === 'kana-romaji'
+          ? t('Comment se lit ce kana ?', 'How do you read this kana?')
+          : t('Quel kana fait ce son ?', 'Which kana makes this sound?')}
       </p>
-      <p className={question.sens === 'kana-romaji' ? 'kana-geant' : 'romaji-enonce'} lang={question.sens === 'kana-romaji' ? 'ja' : undefined}>
+      <p
+        className={question.sens === 'kana-romaji' ? 'kana-geant' : 'romaji-enonce'}
+        lang={question.sens === 'kana-romaji' ? 'ja' : undefined}
+      >
         {question.enonce}
       </p>
 
@@ -361,12 +402,14 @@ function PhaseQuiz({
       {reponse !== null && (
         <div className={`retour ${juste ? 'retour-bon' : 'retour-faux'}`}>
           <p>
-            {juste ? 'Bravo ! ' : 'Pas tout à fait. '}
-            <span lang="ja">{question.kana.kana}</span> se lit <strong>{question.kana.romaji}</strong>.
-            {!juste && ' Cette question reviendra à la fin.'}
+            {juste ? t('Bravo ! ', 'Well done! ') : t('Pas tout à fait. ', 'Not quite. ')}
+            <span lang="ja">{question.kana.kana}</span> {t('se lit', 'is read')}{' '}
+            <strong>{question.kana.romaji}</strong>.
+            {!juste &&
+              t(' Cette question reviendra à la fin.', ' This question will come back at the end.')}
           </p>
           <button type="button" className="bouton bouton-large" onClick={continuer}>
-            Continuer
+            {t('Continuer', 'Continue')}
           </button>
         </div>
       )}
@@ -391,18 +434,33 @@ function PhaseFin(props: {
     <>
       <div className="carte-centre">
         <p className="grand-emoji">{sansFaute ? '🌸' : '✅'}</p>
-        <h2>{erreurs === null && bilan === null ? 'Kana du jour terminés !' : 'Bravo, journée terminée !'}</h2>
+        <h2>
+          {erreurs === null && bilan === null
+            ? t('Kana du jour terminés !', 'Kana of the day done!')
+            : t('Bravo, journée terminée !', 'Well done, day complete!')}
+        </h2>
         {bilan !== null && (
           <p className="intro">
-            🔁 Révisions : {bilan.reussis} / {bilan.total} du premier coup
-            {bilan.reussis < bilan.total && ' (les ratés reviendront demain)'}
+            🔁{' '}
+            {t(
+              `Révisions : ${bilan.reussis} / ${bilan.total} du premier coup`,
+              `Reviews: ${bilan.reussis} / ${bilan.total} right first time`,
+            )}
+            {bilan.reussis < bilan.total &&
+              t(' (les ratés reviendront demain)', ' (the missed ones will come back tomorrow)')}
           </p>
         )}
         {erreurs !== null && (
           <p className="intro">
             {erreurs === 0
-              ? '✏️ Nouveaux kana : sans aucune erreur, impressionnant !'
-              : `✏️ Nouveaux kana : ${erreurs} erreur${erreurs > 1 ? 's' : ''} corrigée${erreurs > 1 ? 's' : ''}, c'est comme ça qu'on apprend.`}
+              ? t(
+                  '✏️ Nouveaux kana : sans aucune erreur, impressionnant !',
+                  '✏️ New kana: not a single mistake, impressive!',
+                )
+              : t(
+                  `✏️ Nouveaux kana : ${erreurs} erreur${erreurs > 1 ? 's' : ''} corrigée${erreurs > 1 ? 's' : ''}, c'est comme ça qu'on apprend.`,
+                  `✏️ New kana: ${erreurs} mistake${erreurs > 1 ? 's' : ''} corrected, that’s how you learn.`,
+                )}
           </p>
         )}
         <p className="apercu-lot apercu-lot-petit" lang="ja">
@@ -416,7 +474,7 @@ function PhaseFin(props: {
 
       {!toutAppris && (
         <div className="compte-a-rebours">
-          <span>Prochains kana dans</span>
+          <span>{t('Prochains kana dans', 'Next kana in')}</span>
           <strong>{formatDuree(props.msRestantes)}</strong>
         </div>
       )}
@@ -424,11 +482,11 @@ function PhaseFin(props: {
       <div className="pile-boutons">
         {!toutAppris && (
           <button type="button" className="bouton bouton-large" onClick={props.onBonus}>
-            J'en veux plus ! (+{progression.parJour})
+            {t("J'en veux plus !", 'I want more!')} (+{progression.parJour})
           </button>
         )}
         <a className="bouton bouton-large bouton-secondaire" href={lienVers('tableau')}>
-          Voir le tableau
+          {t('Voir le tableau', 'See the chart')}
         </a>
       </div>
     </>

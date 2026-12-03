@@ -136,7 +136,7 @@ export function modulesAvantVisa(dossier: ProgressionDossier): Module[] {
       couleur: 'logement',
       titre: t('Prendre rendez-vous', 'Book an appointment'),
       description: idConsulat
-        ? `${t('Consulat', 'Consulate')} : ${CONSULATS[idConsulat].ville}${dossier.dateRdv ? ' · ' + dateCourte(dossier.dateRdv) : ''}`
+        ? `${t('Consulat :', 'Consulate:')} ${CONSULATS[idConsulat].ville}${dossier.dateRdv ? ' · ' + dateCourte(dossier.dateRdv) : ''}`
         : t('Ton consulat et ses dates', 'Your consulate and its dates'),
       icone: IconCalendarEvent,
       vers: 'rendez-vous',

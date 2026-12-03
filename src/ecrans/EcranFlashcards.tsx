@@ -13,9 +13,14 @@ import { lienVers } from '../navigation'
 import { kanaAReviser, lireProgression } from '../progression'
 import { melanger } from '../quiz'
 import { lireAffichage } from '../vocabulaire'
+import { localeDates, t } from '../langue'
 
 function formatDate(jour: string): string {
-  return new Date(`${jour}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
+  return new Date(`${jour}T12:00:00`).toLocaleDateString(localeDates(), {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  })
 }
 
 // Indice : le romaji avec seulement les « lettres » premières lettres visibles,
@@ -49,7 +54,8 @@ function LienKana() {
   if (nb === 0) return null
   return (
     <p className="astuce">
-      Tu as aussi {nb} kana à réviser : <a href={lienVers('jour')}>Mes kana du jour</a>.
+      {t(`Tu as aussi ${nb} kana à réviser :`, `You also have ${nb} kana to review:`)}{' '}
+      <a href={lienVers('jour')}>{t('Mes kana du jour', 'My kana of the day')}</a>.
     </p>
   )
 }
@@ -73,12 +79,19 @@ export default function EcranFlashcards() {
         <EnTete titre="Flashcards" retour="apprendre" />
         <main className="contenu">
           <p className="intro">
-            Les flashcards t'aident à retenir le vocabulaire : un peu chaque jour, et les mots ratés
-            reviennent plus souvent.
+            {t(
+              "Les flashcards t'aident à retenir le vocabulaire : un peu chaque jour, et les mots ratés reviennent plus souvent.",
+              'Flashcards help you remember vocabulary: a little every day, and the words you miss come back more often.',
+            )}
           </p>
-          <p className="intro">Commence par ajouter un thème (par exemple « Konbini et courses »).</p>
+          <p className="intro">
+            {t(
+              'Commence par ajouter un thème (par exemple « Konbini et courses »).',
+              'Start by adding a topic (for example “Konbini and shopping”).',
+            )}
+          </p>
           <a className="bouton bouton-large" href={lienVers('vocabulaire')}>
-            Choisir un thème
+            {t('Choisir un thème', 'Choose a topic')}
           </a>
           <LienKana />
         </main>
@@ -99,17 +112,24 @@ export default function EcranFlashcards() {
             </span>
             {total > 0 ? (
               <p>
-                Séance terminée ! <strong>{reussisDuPremierCoup}</strong> mot
-                {reussisDuPremierCoup > 1 ? 's' : ''} sur {total} su{reussisDuPremierCoup > 1 ? 's' : ''} du
-                premier coup.
+                {t('Séance terminée !', 'Session complete!')}{' '}
+                <strong>{reussisDuPremierCoup}</strong>{' '}
+                {t(
+                  `mot${reussisDuPremierCoup > 1 ? 's' : ''} sur ${total} su${reussisDuPremierCoup > 1 ? 's' : ''} du premier coup.`,
+                  `word${reussisDuPremierCoup > 1 ? 's' : ''} out of ${total} known first time.`,
+                )}
               </p>
             ) : (
-              <p>Rien à réviser pour l'instant.</p>
+              <p>{t("Rien à réviser pour l'instant.", 'Nothing to review for now.')}</p>
             )}
-            {prochaine && <p className="astuce">Prochaines cartes : {formatDate(prochaine)}.</p>}
+            {prochaine && (
+              <p className="astuce">
+                {t('Prochaines cartes :', 'Next cards:')} {formatDate(prochaine)}.
+              </p>
+            )}
           </div>
           <a className="bouton bouton-secondaire bouton-large" href={lienVers('vocabulaire')}>
-            Ajouter un autre thème
+            {t('Ajouter un autre thème', 'Add another topic')}
           </a>
           <LienKana />
         </main>
@@ -149,7 +169,7 @@ export default function EcranFlashcards() {
       <main className="contenu">
         <div className="progression">
           <div className="progression-texte">
-            <span>Cartes vues</span>
+            <span>{t('Cartes vues', 'Cards seen')}</span>
             <strong>
               {faits} / {total}
             </strong>
@@ -160,8 +180,8 @@ export default function EcranFlashcards() {
         </div>
 
         <div className="flash-carte">
-          <p className="flash-consigne">Comment dit-on…</p>
-          <p className="flash-fr">{mot.fr}</p>
+          <p className="flash-consigne">{t('Comment dit-on…', 'How do you say…')}</p>
+          <p className="flash-fr">{t(mot.fr, mot.en ?? mot.fr)}</p>
           {!revele && indice > 0 && (
             <p className="flash-indice" aria-live="polite">
               {texteIndice(mot.romaji, indice)}
@@ -185,7 +205,9 @@ export default function EcranFlashcards() {
                   </span>
                 )}
               </span>
-              {mot.note && <p className="mot-note flash-note">{mot.note}</p>}
+              {mot.note && (
+                <p className="mot-note flash-note">{t(mot.note, mot.noteEn ?? mot.note)}</p>
+              )}
             </div>
           )}
         </div>
@@ -193,10 +215,12 @@ export default function EcranFlashcards() {
         {revele ? (
           <div className="flash-boutons">
             <button type="button" className="bouton bouton-secondaire" onClick={() => noter(false)}>
-              Pas encore
+              {t('Pas encore', 'Not yet')}
             </button>
             <button type="button" className="bouton" onClick={() => noter(true)}>
-              {indice > 0 ? 'Trouvé avec l’indice' : 'Je savais'}
+              {indice > 0
+                ? t('Trouvé avec l’indice', 'Found with the hint')
+                : t('Je savais', 'I knew it')}
             </button>
           </div>
         ) : (
@@ -208,16 +232,22 @@ export default function EcranFlashcards() {
               disabled={indice >= lettresMax}
             >
               <IconBulb size={20} aria-hidden="true" />
-              {indice === 0 ? 'Un indice ?' : indice >= lettresMax ? 'Plus d’indice' : 'Encore une lettre'}
+              {indice === 0
+                ? t('Un indice ?', 'A hint?')
+                : indice >= lettresMax
+                  ? t('Plus d’indice', 'No more hints')
+                  : t('Encore une lettre', 'One more letter')}
             </button>
             <button type="button" className="bouton bouton-large" onClick={retourner}>
-              Voir la réponse
+              {t('Voir la réponse', 'Show the answer')}
             </button>
           </>
         )}
         <p className="astuce">
-          Dis le mot à voix haute avant de retourner la carte, puis réponds honnêtement. Un mot trouvé
-          avec l'indice revient dès demain.
+          {t(
+            "Dis le mot à voix haute avant de retourner la carte, puis réponds honnêtement. Un mot trouvé avec l'indice revient dès demain.",
+            'Say the word out loud before flipping the card, then answer honestly. A word found with the hint comes back tomorrow.',
+          )}
         </p>
       </main>
     </>

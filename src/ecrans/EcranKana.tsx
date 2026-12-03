@@ -26,7 +26,7 @@ export default function EcranKana() {
       ? `${revisions}${t('nouveaux kana déjà faits', 'new kana already done')} ✓`
       : `${t('Fait', 'Done')} ✓ · ${t('prochains dans', 'next in')} ${formatDuree(msAvantMinuit(maintenant), false)}`
   else
-    descriptionDuJour = `${revisions}${progression.lot.length} ${t('nouveaux kana', 'new kana')} : ${progression.lot.join(' ')}`
+    descriptionDuJour = `${revisions}${progression.lot.length} ${t('nouveaux kana :', 'new kana:')} ${progression.lot.join(' ')}`
 
   return (
     <>
@@ -49,7 +49,7 @@ export default function EcranKana() {
 
         <section className="bloc">
           <h2 className="bloc-titre">
-            {t('Ta progression', 'Your progress')} : {appris.size} / {ORDRE_APPRENTISSAGE.length}{' '}
+            {t('Ta progression :', 'Your progress:')} {appris.size} / {ORDRE_APPRENTISSAGE.length}{' '}
             kana
           </h2>
           <ol className="liste-paquets">
