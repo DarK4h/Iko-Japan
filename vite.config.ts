@@ -4,10 +4,11 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 // https://vite.dev/config/
 export default defineConfig(({ command, isPreview }) => ({
-  // En ligne, l'appli vit à https://dark4h.github.io/PVT-Japan-Helper/ :
-  // la version construite (et npm run apercu) cherche donc ses fichiers sous /PVT-Japan-Helper/.
+  // En ligne, l'appli vit à https://dark4h.github.io/Iko-Japan/ :
+  // la version construite (et npm run apercu) cherche donc ses fichiers sous /Iko-Japan/.
+  // (Ce nom doit être celui du dépôt GitHub.)
   // En développement (npm run dev), on garde l'adresse simple http://localhost:5173/
-  base: command === 'build' || isPreview ? '/PVT-Japan-Helper/' : '/',
+  base: command === 'build' || isPreview ? '/Iko-Japan/' : '/',
 
   plugins: [
     react(),
@@ -19,9 +20,10 @@ export default defineConfig(({ command, isPreview }) => ({
       registerType: 'autoUpdate', // une nouvelle version s'installe toute seule
       includeAssets: ['favicon.ico', 'icone.svg', 'apple-touch-icon-180x180.png'],
       manifest: {
-        name: 'PVT Japan Helper',
-        short_name: 'PVT Japan',
-        description: 'Ton compagnon pour un PVT au Japon : apprendre le japonais, préparer le départ, s’installer.',
+        name: 'Ikō Japan',
+        short_name: 'Ikō Japan',
+        description:
+          'Ton compagnon pour aller au Japon : apprendre le japonais, préparer le départ, s’installer.',
         lang: 'fr',
         start_url: '.',
         scope: '.',

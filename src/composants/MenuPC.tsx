@@ -94,7 +94,7 @@ export default function MenuPC({ ecran }: { ecran: Ecran }) {
   return (
     <aside className="menu-pc" aria-label={t('Menu', 'Menu')}>
       <a className="menu-pc-nom" href={lienVers('accueil')}>
-        PVT Japan Helper
+        Ikō Japan
       </a>
       <div className="menu-pc-compte">
         <span className="menu-pc-compte-etiquette">{compte.etiquette}</span>

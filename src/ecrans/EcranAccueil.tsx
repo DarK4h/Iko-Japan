@@ -27,7 +27,7 @@ export default function EcranAccueil() {
 
   return (
     <>
-      <EnTete titre="PVT Japan Helper" raccourcis carte={!avantVisa} />
+      <EnTete titre="Ikō Japan" raccourcis carte={!avantVisa} />
       <main className="contenu">
         <section className={`bandeau bandeau-${compte.moment}`}>
           <p className="bandeau-etiquette">{compte.etiquette}</p>

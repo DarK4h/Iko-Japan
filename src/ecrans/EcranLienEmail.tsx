@@ -1,6 +1,6 @@
 // Écran ouvert par un lien reçu par e-mail (envoyé par Firebase) :
-//   ...PVT-Japan-Helper/?mode=verifyEmail&oobCode=XXXX    -> confirmer son adresse e-mail
-//   ...PVT-Japan-Helper/?mode=resetPassword&oobCode=XXXX  -> choisir un nouveau mot de passe
+//   ...Iko-Japan/?mode=verifyEmail&oobCode=XXXX    -> confirmer son adresse e-mail
+//   ...Iko-Japan/?mode=resetPassword&oobCode=XXXX  -> choisir un nouveau mot de passe
 // « oobCode » est un code secret à usage unique, créé par Firebase.
 // Pour que les e-mails pointent ici, la console Firebase doit avoir comme « URL d'action »
 // l'adresse de l'appli (Authentication → Modèles → modifier un modèle → « Personnaliser l'URL d'action »).

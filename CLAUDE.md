@@ -1,4 +1,4 @@
-# Projet : PVT Japan Helper
+# Projet : Ikō Japan (anciennement PVT Japan Helper)
 
 ## Contexte
 - Je pars au Japon en PVT (Permis Vacances-Travail) dans 1 à 3 mois.
@@ -7,10 +7,11 @@
   et dis-moi toujours comment tester chaque changement.
 
 ## Objectif
-**PVT Japan Helper** : une **PWA** (application web installable sur téléphone) pour
-**toutes les personnes qui font un PVT au Japon**, pas seulement moi. Elle aide à apprendre
+**Ikō Japan** (行こう, « allons-y ! ») : une **PWA** (application web installable sur téléphone)
+pour **toutes les personnes qui vont au Japon** : voyage, PVT, autres visas, ou qui y vivent déjà.
+Chacun a une interface selon sa situation (choix fait le 3 décembre 2026, avant : seulement le PVT). Elle aide à apprendre
 le japonais de survie, à préparer le départ et à s'installer sur place.
-Elle doit marcher **hors ligne**. En ligne : https://dark4h.github.io/PVT-Japan-Helper/
+Elle doit marcher **hors ligne**. En ligne : https://dark4h.github.io/Iko-Japan/
 
 ## Vision (idées à affiner ensemble, découper en V1 / V2…)
 - **Accueil multi-modules** : Apprendre, Avant le départ, À l'arrivée (démarches),

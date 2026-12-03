@@ -29,21 +29,22 @@ export default function EcranBienvenue({ onTermine }: { onTermine: () => void })
           <p className="intro">
             <span className="jp">ようこそ</span> (yōkoso) !{' '}
             {t(
-              "PVT Japan Helper t'accompagne pour ton PVT au Japon : monter ton dossier, préparer ton départ, t'installer sur place et apprendre le japonais de survie.",
-              'PVT Japan Helper helps you with your working holiday in Japan: putting your application together, getting ready to leave, settling in and learning survival Japanese.',
+              "Ikō Japan t'accompagne pour aller au Japon : préparer ton départ, t'installer sur place et apprendre le japonais de survie. Ikō (行こう) veut dire « allons-y ! ».",
+              'Ikō Japan helps you go to Japan: getting ready to leave, settling in and learning survival Japanese. Ikō (行こう) means “let’s go!”.',
             )}
           </p>
           <p className="bienvenue-pays">
             {langue() === 'fr' ? (
               <>
-                🇫🇷 Pour l'instant, l'appli est faite pour les <strong>Français</strong> (PVT
-                France–Japon). Les profils belges et des autres pays arrivent plus tard.
+                🇫🇷 Pour l'instant, l'appli est surtout faite pour le <strong>PVT</strong> des
+                Français (PVT France–Japon). Le voyage, les autres visas et les autres pays arrivent
+                bientôt.
               </>
             ) : (
               <>
-                🇫🇷 For now, the app is made for <strong>French citizens</strong> (France–Japan
-                working holiday), and the modules are still in French. Other countries and the
-                English modules are coming later.
+                🇫🇷 For now, the app is mainly made for French citizens on a{' '}
+                <strong>working holiday</strong> (France–Japan). Trips, other visas and other
+                countries are coming soon.
               </>
             )}
           </p>
