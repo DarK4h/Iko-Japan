@@ -6,7 +6,8 @@ import { IconLock } from '@tabler/icons-react'
 import CompteSejour from '../composants/CompteSejour'
 import EnTete from '../composants/EnTete'
 import FicheDocument from '../composants/FicheDocument'
-import { TYPES_DOCUMENTS, lireDocuments, type TypeDocument } from '../documents'
+import { TYPES_DOCUMENTS, TYPES_DOCUMENTS_EN, lireDocuments, type TypeDocument } from '../documents'
+import { langue, t } from '../langue'
 import type { Ecran } from '../navigation'
 import { estAuJapon, lireProfil } from '../profil'
 
@@ -18,7 +19,17 @@ type Props = {
 
 export default function EcranDocuments({ titre, retour, ids }: Props) {
   const documents = lireDocuments()
-  const types = TYPES_DOCUMENTS.filter((t) => ids.includes(t.id))
+  const types = TYPES_DOCUMENTS.filter((d) => ids.includes(d.id)).map((d) => {
+    // En anglais : mêmes champs (mêmes clés), textes traduits
+    const en = TYPES_DOCUMENTS_EN[d.id]
+    if (langue() !== 'en') return d
+    return {
+      ...d,
+      titre: en.titre,
+      sousTitre: en.sousTitre,
+      champs: d.champs.map((c) => ({ ...c, ...en.champs[c.cle] })),
+    }
+  })
 
   return (
     <>
@@ -31,13 +42,23 @@ export default function EcranDocuments({ titre, retour, ids }: Props) {
           <IconLock size={24} stroke={2} aria-hidden="true" />
           <div>
             <p>
-              <strong>Gardé uniquement sur ce téléphone.</strong> Rien n'est envoyé sur internet,
-              même plus tard avec les comptes.
+              <strong>{t('Gardé uniquement sur ce téléphone.', 'Kept only on this phone.')}</strong>{' '}
+              {t(
+                "Rien n'est envoyé sur internet, même plus tard avec les comptes.",
+                'Nothing is sent over the internet, not even with accounts.',
+              )}
             </p>
-            <p>Ça ne remplace pas les originaux : garde toujours tes vrais documents sur toi.</p>
             <p>
-              Sur iPhone, ajoute l'appli à l'écran d'accueil : sinon Safari peut effacer ces infos
-              si tu n'ouvres pas le site pendant 7 jours.
+              {t(
+                'Ça ne remplace pas les originaux : garde toujours tes vrais documents sur toi.',
+                "This doesn't replace the originals: always carry your real documents.",
+              )}
+            </p>
+            <p>
+              {t(
+                "Sur iPhone, ajoute l'appli à l'écran d'accueil : sinon Safari peut effacer ces infos si tu n'ouvres pas le site pendant 7 jours.",
+                "On iPhone, add the app to your home screen: otherwise Safari may erase this information if you don't open the site for 7 days.",
+              )}
             </p>
           </div>
         </div>
@@ -47,7 +68,10 @@ export default function EcranDocuments({ titre, retour, ids }: Props) {
         ))}
 
         <p className="verification">
-          La lecture automatique des infos depuis la photo arrivera plus tard.
+          {t(
+            'La lecture automatique des infos depuis la photo arrivera plus tard.',
+            'Reading the details automatically from the photo will come later.',
+          )}
         </p>
       </main>
     </>

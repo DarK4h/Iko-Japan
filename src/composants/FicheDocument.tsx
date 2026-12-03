@@ -13,6 +13,7 @@ import {
   type TypeDocument,
 } from '../documents'
 import { joursJusqua } from '../profil'
+import { t } from '../langue'
 
 // « 2027-01-16 » -> « 16/01/2027 »
 function dateFr(iso: string): string {
@@ -31,13 +32,22 @@ function pastilleDate(type: TypeDocument, infos: InfosDocument) {
   if (type.id === 'visa') {
     texte =
       jours < 0
-        ? `Date limite d'entrée passée (${dateFr(date)})`
-        : `Entrée au Japon avant le ${dateFr(date)} : encore ${jours} jour${jours > 1 ? 's' : ''}`
+        ? t(
+            `Date limite d'entrée passée (${dateFr(date)})`,
+            `Entry deadline passed (${dateFr(date)})`,
+          )
+        : t(
+            `Entrée au Japon avant le ${dateFr(date)} : encore ${jours} jour${jours > 1 ? 's' : ''}`,
+            `Enter Japan before ${dateFr(date)}: ${jours} day${jours > 1 ? 's' : ''} left`,
+          )
   } else {
     texte =
       jours < 0
-        ? `Carte expirée depuis le ${dateFr(date)}`
-        : `Expire le ${dateFr(date)} : dans ${jours} jour${jours > 1 ? 's' : ''}`
+        ? t(`Carte expirée depuis le ${dateFr(date)}`, `Card expired on ${dateFr(date)}`)
+        : t(
+            `Expire le ${dateFr(date)} : dans ${jours} jour${jours > 1 ? 's' : ''}`,
+            `Expires on ${dateFr(date)}: in ${jours} day${jours > 1 ? 's' : ''}`,
+          )
   }
   return <p className={`pastille-date ${urgent ? 'pastille-urgente' : ''}`}>{texte}</p>
 }
@@ -103,18 +113,32 @@ export default function FicheDocument({
       await enregistrerPhoto(type.id, await reduirePhoto(fichier))
       await chargerPhoto()
     } catch {
-      setErreurPhoto("La photo n'a pas pu être enregistrée sur ce téléphone.")
+      setErreurPhoto(
+        t(
+          "La photo n'a pas pu être enregistrée sur ce téléphone.",
+          "The photo couldn't be saved on this phone.",
+        ),
+      )
     }
   }
 
   async function effacerPhoto() {
-    if (!confirm('Supprimer la photo de ce document ?')) return
+    if (!confirm(t('Supprimer la photo de ce document ?', 'Delete the photo of this document?')))
+      return
     await supprimerPhoto(type.id)
     await chargerPhoto()
   }
 
   async function toutEffacer() {
-    if (!confirm(`Effacer toutes les infos et la photo « ${type.titre} » de ce téléphone ?`)) return
+    if (
+      !confirm(
+        t(
+          `Effacer toutes les infos et la photo « ${type.titre} » de ce téléphone ?`,
+          `Erase all the details and the photo of “${type.titre}” from this phone?`,
+        ),
+      )
+    )
+      return
     enregistrerDocument(type.id, null)
     await supprimerPhoto(type.id)
     await chargerPhoto()
@@ -157,7 +181,7 @@ export default function FicheDocument({
                         onClick={() => copier(infos![c.cle])}
                       >
                         <IconCopy size={18} stroke={1.8} aria-hidden="true" />
-                        {copie === infos![c.cle] ? 'Copié !' : 'Copier'}
+                        {copie === infos![c.cle] ? t('Copié !', 'Copied!') : t('Copier', 'Copy')}
                       </button>
                     )}
                   </dd>
@@ -165,19 +189,19 @@ export default function FicheDocument({
               ))}
             </dl>
           ) : (
-            <p className="astuce">Rien d'enregistré pour l'instant.</p>
+            <p className="astuce">{t("Rien d'enregistré pour l'instant.", 'Nothing saved yet.')}</p>
           )}
 
           {photoUrl && (
             <button type="button" className="miniature" onClick={() => setPhotoEnGrand(true)}>
-              <img src={photoUrl} alt={`Photo : ${type.titre}`} />
-              <span>Voir la photo en grand</span>
+              <img src={photoUrl} alt={t(`Photo : ${type.titre}`, `Photo: ${type.titre}`)} />
+              <span>{t('Voir la photo en grand', 'See the photo full size')}</span>
             </button>
           )}
 
           <button type="button" className="bouton bouton-large" onClick={commencerModification}>
             <IconPencil size={20} stroke={2} aria-hidden="true" />
-            {infos ? 'Modifier' : 'Remplir'}
+            {infos ? t('Modifier', 'Edit') : t('Remplir', 'Fill in')}
           </button>
         </>
       )}
@@ -210,7 +234,9 @@ export default function FicheDocument({
           <div className="photo-doc">
             <label className="bouton bouton-secondaire bouton-large">
               <IconCamera size={22} stroke={1.8} aria-hidden="true" />
-              {photoUrl ? 'Changer la photo' : 'Ajouter une photo'}
+              {photoUrl
+                ? t('Changer la photo', 'Change the photo')
+                : t('Ajouter une photo', 'Add a photo')}
               <input
                 type="file"
                 accept="image/*"
@@ -223,9 +249,9 @@ export default function FicheDocument({
             </label>
             {photoUrl && (
               <div className="photo-doc-apercu">
-                <img src={photoUrl} alt={`Photo : ${type.titre}`} />
+                <img src={photoUrl} alt={t(`Photo : ${type.titre}`, `Photo: ${type.titre}`)} />
                 <button type="button" className="bouton-texte" onClick={effacerPhoto}>
-                  Supprimer la photo
+                  {t('Supprimer la photo', 'Delete the photo')}
                 </button>
               </div>
             )}
@@ -238,17 +264,17 @@ export default function FicheDocument({
               className="bouton bouton-secondaire"
               onClick={() => setEnModification(false)}
             >
-              Annuler
+              {t('Annuler', 'Cancel')}
             </button>
             <button type="submit" className="bouton">
-              Enregistrer
+              {t('Enregistrer', 'Save')}
             </button>
           </div>
 
           {(infos || photoUrl) && (
             <button type="button" className="bouton-texte bouton-danger" onClick={toutEffacer}>
               <IconTrash size={18} stroke={1.8} aria-hidden="true" />
-              Tout effacer pour ce document
+              {t('Tout effacer pour ce document', 'Erase everything for this document')}
             </button>
           )}
         </form>
@@ -256,16 +282,20 @@ export default function FicheDocument({
 
       {/* ---- Photo en plein écran ---- */}
       {photoEnGrand && photoUrl && (
-        <div className="plein-ecran" role="dialog" aria-label={`Photo : ${type.titre}`}>
+        <div
+          className="plein-ecran"
+          role="dialog"
+          aria-label={t(`Photo : ${type.titre}`, `Photo: ${type.titre}`)}
+        >
           <button
             type="button"
             className="plein-ecran-fermer"
             onClick={() => setPhotoEnGrand(false)}
-            aria-label="Fermer"
+            aria-label={t('Fermer', 'Close')}
           >
             <IconX size={28} stroke={2} />
           </button>
-          <img src={photoUrl} alt={`Photo : ${type.titre}`} />
+          <img src={photoUrl} alt={t(`Photo : ${type.titre}`, `Photo: ${type.titre}`)} />
         </div>
       )}
     </section>

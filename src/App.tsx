@@ -4,7 +4,7 @@
 
 import { Fragment, useEffect, useState, type ReactNode } from 'react'
 import { EVENEMENT_DONNEES_RECUES } from './compte/synchro'
-import { EVENEMENT_LANGUE, relireLangue } from './langue'
+import { EVENEMENT_LANGUE, relireLangue, t } from './langue'
 import { useEcran, type Ecran } from './navigation'
 import { lireProfil } from './profil'
 import MenuPC, { useEcranLarge } from './composants/MenuPC'
@@ -51,9 +51,21 @@ function choisirEcran(ecran: Ecran): ReactNode {
     case 'depart':
       return <EcranAvantDepart />
     case 'documents':
-      return <EcranDocuments titre="Visa et documents" retour="depart" ids={['visa']} />
+      return (
+        <EcranDocuments
+          titre={t('Visa et documents', 'Visa and documents')}
+          retour="depart"
+          ids={['visa']}
+        />
+      )
     case 'carte':
-      return <EcranDocuments titre="Carte de résident" retour="accueil" ids={['zairyu']} />
+      return (
+        <EcranDocuments
+          titre={t('Carte de résident', 'Residence card')}
+          retour="accueil"
+          ids={['zairyu']}
+        />
+      )
     case 'assurance':
       return <EcranAssurance />
     case 'arrivee':

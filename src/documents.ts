@@ -71,6 +71,46 @@ export const TYPES_DOCUMENTS: TypeDocument[] = [
   },
 ]
 
+// Version anglaise des fiches (appli en anglais) : mêmes champs, textes traduits.
+export const TYPES_DOCUMENTS_EN: Record<
+  TypeDocument['id'],
+  {
+    titre: string
+    sousTitre: string
+    champs: Record<string, Partial<Pick<ChampDocument, 'libelle' | 'exemple' | 'aide'>>>
+  }
+> = {
+  visa: {
+    titre: 'Working Holiday visa',
+    sousTitre: 'The sticker in your passport',
+    champs: {
+      numero: { libelle: 'Visa number' },
+      type: { libelle: 'Type of visa' },
+      dateDelivrance: { libelle: 'Date of issue' },
+      dateLimiteEntree: {
+        libelle: 'Deadline to enter Japan',
+        aide: 'You must arrive in Japan before this date. It is written on the visa.',
+      },
+      dureeSejour: { libelle: 'Length of stay', exemple: '1 year' },
+      notes: { libelle: 'Notes' },
+    },
+  },
+  zairyu: {
+    titre: 'Residence card',
+    sousTitre: '在留カード (zairyū kādo), given to you when you arrive in Japan',
+    champs: {
+      numero: {
+        libelle: 'Card number',
+        aide: '12 characters: 2 letters, 8 digits, 2 letters.',
+      },
+      statut: { libelle: 'Status of residence' },
+      dateExpiration: { libelle: 'Expiry date' },
+      adresse: { libelle: 'Registered address' },
+      notes: { libelle: 'Notes' },
+    },
+  },
+}
+
 export type InfosDocument = Record<string, string>
 export type TousLesDocuments = Partial<Record<TypeDocument['id'], InfosDocument>>
 
