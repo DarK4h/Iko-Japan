@@ -1,10 +1,11 @@
 // Barre du haut de chaque écran : un bouton retour (facultatif), un titre,
-// un raccourci vers la carte de résident et un bouton Réglages (facultatifs),
+// un raccourci vers la carte de résident, le bouton clair / sombre et Réglages (facultatifs),
 // et dessous une fine rayure aux couleurs des 7 modules.
 
 import { IconId, IconSettings } from '@tabler/icons-react'
 import type { MouseEvent } from 'react'
 import { MODULES } from '../modules'
+import BoutonTheme from './BoutonTheme'
 import { lienVers, revenir, type Ecran } from '../navigation'
 
 type Props = {
@@ -48,6 +49,7 @@ export default function EnTete({ titre, retour, raccourcis = false, carte = true
                 <IconId size={24} stroke={1.8} aria-hidden="true" />
               </a>
             )}
+            <BoutonTheme className="entete-theme" />
             <a className="entete-action" href={lienVers('reglages')} aria-label="Réglages">
               <IconSettings size={26} stroke={1.8} aria-hidden="true" />
             </a>

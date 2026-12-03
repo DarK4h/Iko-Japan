@@ -57,9 +57,11 @@
   -webkit-text-size-adjust: 100%;
 }
 
-/* ---- Mode sombre : mêmes noms, autres valeurs ---- */
+/* ---- Mode sombre : mêmes noms, autres valeurs ----
+   Suit l'appareil (« auto »), sauf si le bouton clair / sombre a forcé un mode :
+   voir theme.ts (attribut data-theme sur <html>). */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='clair']) {
     --fond: #121418;
     --surface: #1d2027;
     --surface-active: #2a2e37;
@@ -95,6 +97,51 @@
     --m-urgences: #451a1c;
     --m-urgences-texte: #ffb0b0;
   }
+}
+
+:root[data-theme='sombre'] {
+  --fond: #121418;
+  --surface: #1d2027;
+  --surface-active: #2a2e37;
+  --bordure: #30343e;
+  --texte: #eceef3;
+  --texte-doux: #a4a9b6;
+  --accent: #6ea8ff;
+  --sur-accent: #0b1a33;
+  --bandeau: #2a2e37;
+  --bandeau-texte: #ffffff;
+  --vert: #6fd49a;
+  --vert-fond: #17301f;
+  --vert-bord: #2f6b45;
+  --rouge: #f08a8a;
+  --rouge-fond: #3a1d22;
+  --ambre-texte: #f5d9a8;
+  --ambre-fond: #3a2a12;
+  --ambre-bord: #6b4f1f;
+  --ombre: rgba(0, 0, 0, 0.5);
+
+  --m-apprendre: #16284a;
+  --m-apprendre-texte: #a9c8ff;
+  --m-depart: #3a2e0e;
+  --m-depart-texte: #ffd97a;
+  --m-arrivee: #143424;
+  --m-arrivee-texte: #94e0b4;
+  --m-logement: #3d2414;
+  --m-logement-texte: #ffb98a;
+  --m-travail: #2a2150;
+  --m-travail-texte: #c9bbff;
+  --m-pratique: #0f3434;
+  --m-pratique-texte: #8fe0e0;
+  --m-urgences: #451a1c;
+  --m-urgences-texte: #ffb0b0;
+}
+
+:root[data-theme='clair'] {
+  color-scheme: light;
+}
+
+:root[data-theme='sombre'] {
+  color-scheme: dark;
 }
 
 *,
@@ -1016,6 +1063,38 @@ a.tuile:active {
   margin: 0 -8px 0 auto;
   border-radius: 50%;
   color: var(--texte-doux);
+}
+
+.entete-theme {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px; /* un peu plus étroit : le titre de l'accueil tient sur une ligne */
+  height: 48px;
+  margin-left: auto;
+  margin-right: -6px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--texte-doux);
+  cursor: pointer;
+}
+
+.entete-theme:active {
+  background: var(--surface-active);
+}
+
+/* Petits téléphones (360 px…) : titre de l'accueil un peu plus petit pour rester sur une ligne */
+@media (max-width: 374px) {
+  .entete:has(.entete-theme) .entete-titre {
+    font-size: 19px;
+  }
+}
+
+/* Le bouton clair / sombre pousse déjà ⚙ vers la droite */
+.entete-theme + .entete-action {
+  margin-left: 0;
 }
 
 .entete-action:active {
@@ -2811,7 +2890,19 @@ a.tuile:active {
     text-decoration: none;
   }
 
-  a.menu-pc-lien:hover {
+  /* Bouton mode clair / sombre : même allure que les liens du menu */
+  button.menu-pc-lien {
+    width: 100%;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  a.menu-pc-lien:hover,
+  button.menu-pc-lien:hover {
     background: var(--surface-active);
   }
 

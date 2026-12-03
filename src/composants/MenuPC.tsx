@@ -8,6 +8,7 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { lireDossier } from '../data/dossierPvt'
 import { modulesAvantVisa, modulesDuMoment, type Module } from '../modules'
 import { lienVers, type Ecran } from '../navigation'
+import BoutonTheme from './BoutonTheme'
 import { compteARebours, estAuJapon, etapeDuProfil, lireProfil } from '../profil'
 
 // Largeur à partir de laquelle on passe en version ordinateur (même valeur que dans index.css)
@@ -109,6 +110,9 @@ export default function MenuPC({ ecran }: { ecran: Ecran }) {
       </nav>
 
       <ul className="menu-pc-bas">
+        <li>
+          <BoutonTheme className="menu-pc-lien" avecTexte />
+        </li>
         {!avantVisa && (
           <li>
             {lien(

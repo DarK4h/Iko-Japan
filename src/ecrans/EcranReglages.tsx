@@ -9,13 +9,27 @@ import ZoneDangereuse from '../composants/ZoneDangereuse'
 import { revenir } from '../navigation'
 import { appliquerNiveau } from '../niveau'
 import { estEligible, lireDossier } from '../data/dossierPvt'
-import { avecDateVisa, enregistrerProfil, etapeDuProfil, lireProfil } from '../profil'
+import {
+  avecDateVisa,
+  avecFinSejour,
+  enregistrerProfil,
+  etapeDuProfil,
+  lireProfil,
+} from '../profil'
+import { choisirTheme, useTheme, type Theme } from '../theme'
+
+const THEMES: { id: Theme; texte: string }[] = [
+  { id: 'auto', texte: "Auto (comme l'appareil)" },
+  { id: 'clair', texte: 'Clair' },
+  { id: 'sombre', texte: 'Sombre' },
+]
 
 export default function EcranReglages() {
   const profil = lireProfil()
   // Parcours « avant le visa » : l'éligibilité se retrouve ici une fois validée.
   const avantVisa = profil !== null && etapeDuProfil(profil) === 'dossier'
   const eligible = estEligible(lireDossier())
+  const theme = useTheme()
 
   return (
     <>
@@ -47,13 +61,36 @@ export default function EcranReglages() {
             />
           )}
         </nav>
+        <fieldset className="question">
+          <legend className="question-titre">Affichage</legend>
+          <div className="options">
+            {THEMES.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                className={`option ${theme === t.id ? 'option-active' : ''}`}
+                aria-pressed={theme === t.id}
+                onClick={() => choisirTheme(t.id)}
+              >
+                {t.texte}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
         <FormulaireProfil
           initial={lireProfil()}
           texteBouton="Enregistrer"
           onValider={(p) => {
             const ancienNiveau = lireProfil()?.niveau ?? null
-            // Le questionnaire ne connaît pas la date du visa : on la garde
-            enregistrerProfil(avecDateVisa(p, lireProfil()?.dateVisa ?? null))
+            // Le questionnaire ne connaît ni la date du visa ni la fin du séjour : on les garde
+            const ancien = lireProfil()
+            enregistrerProfil(
+              avecFinSejour(
+                avecDateVisa(p, ancien?.dateVisa ?? null),
+                ancien?.dateFinSejour ?? null,
+              ),
+            )
             appliquerNiveau(p.niveau, ancienNiveau)
             revenir('accueil') // retour à l'écran d'avant (l'accueil, en général)
           }}

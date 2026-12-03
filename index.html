@@ -8,6 +8,19 @@
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1d2027" media="(prefers-color-scheme: dark)" />
     <meta name="color-scheme" content="light dark" />
+    <!-- Mode clair / sombre choisi dans l'appli : appliqué avant l'affichage (voir src/theme.ts) -->
+    <script>
+      try {
+        var t = localStorage.getItem('pvt.theme')
+        if (t === 'clair' || t === 'sombre') {
+          document.documentElement.setAttribute('data-theme', t)
+          var c = t === 'sombre' ? '#1d2027' : '#ffffff'
+          document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
+            m.content = c
+          })
+        }
+      } catch (e) {}
+    </script>
 
     <!-- Icônes -->
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
