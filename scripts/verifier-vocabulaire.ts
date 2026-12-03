@@ -120,6 +120,17 @@ const AUTRES = [
   { id: 'urgences-mots', mots: MOTS_URGENCES },
   ...PARTIES.map((p) => ({ id: 'vie-' + p.id, mots: p.mots })),
 ]
+// Module Apprendre : chaque mot, chaque note et chaque thème existent aussi en anglais.
+for (const t of [...THEMES, ...SITUATIONS]) {
+  if (!t.titreEn?.trim() || !t.descriptionEn?.trim())
+    err(`thème ${t.id} : titre ou description en anglais manquant`)
+  for (const m of t.mots) {
+    if (!m.en?.trim()) err(`${m.id} : traduction anglaise (en) manquante`)
+    if (m.note && !m.noteEn?.trim()) err(`${m.id} : note anglaise (noteEn) manquante`)
+    if (!m.note && m.noteEn) err(`${m.id} : noteEn sans note en français`)
+  }
+}
+
 for (const t of [...THEMES, ...SITUATIONS, ...AUTRES]) {
   // (un même identifiant de thème peut exister côté vocabulaire et côté phrases)
   idsThemes.add(t.id)
