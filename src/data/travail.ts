@@ -52,48 +52,48 @@ export const PAPIERS_TRAVAIL: string[] = [
 
 // Mots à repérer sur les affiches de recrutement (vitrines des restaurants, cafés, konbini)
 export const MOTS_ANNONCES: Mot[] = [
-  { id: 'kyujin', kana: 'きゅうじん', kanji: '求人', romaji: 'kyūjin', fr: 'Offre d’emploi' },
+  { id: 'kyujin', kana: 'きゅうじん', kanji: '求人', romaji: 'kyūjin', fr: 'Offre d’emploi', en: 'Job offer' },
   {
     id: 'arubaito-boshu',
     kana: 'アルバイトぼしゅう',
     kanji: 'アルバイト募集',
     romaji: 'arubaito boshū',
-    fr: 'On recrute (petit boulot)',
+    fr: 'On recrute (petit boulot)', en: 'Now hiring (part-time job)',
   },
   {
     id: 'sutaffu-boshuchu',
     kana: 'スタッフぼしゅうちゅう',
     kanji: 'スタッフ募集中',
     romaji: 'sutaffu boshūchū',
-    fr: 'On recrute du personnel en ce moment',
+    fr: 'On recrute du personnel en ce moment', en: 'Now hiring staff',
   },
   {
     id: 'mikeiken',
     kana: 'みけいけんオーケー',
     kanji: '未経験OK',
     romaji: 'mikeiken ōkē',
-    fr: 'Débutants acceptés',
+    fr: 'Débutants acceptés', en: 'No experience needed',
   },
   {
     id: 'gaikokujin-kangei',
     kana: 'がいこくじんかんげい',
     kanji: '外国人歓迎',
     romaji: 'gaikokujin kangei',
-    fr: 'Étrangers bienvenus',
+    fr: 'Étrangers bienvenus', en: 'Foreigners welcome',
   },
   {
     id: 'jikyu-annonce',
     kana: 'じきゅう',
     kanji: '時給',
     romaji: 'jikyū',
-    fr: 'Salaire à l’heure',
+    fr: 'Salaire à l’heure', en: 'Hourly wage',
   },
   {
     id: 'kotsuhi-shikyu',
     kana: 'こうつうひしきゅう',
     kanji: '交通費支給',
     romaji: 'kōtsūhi shikyū',
-    fr: 'Frais de transport remboursés',
+    fr: 'Frais de transport remboursés', en: 'Travel expenses paid',
   },
 ]
 
@@ -308,83 +308,83 @@ export const RUBRIQUES_RIREKISHO: Mot[] = [
     kana: 'しめい',
     kanji: '氏名',
     romaji: 'shimei',
-    fr: 'Nom et prénom',
-    note: 'Au-dessus, la ligne « furigana » : ton nom en katakana.',
+    fr: 'Nom et prénom', en: 'Full name',
+    note: 'Au-dessus, la ligne « furigana » : ton nom en katakana.', noteEn: 'Above it, the “furigana” line: your name in katakana.',
   },
   {
     id: 'r-seinengappi',
     kana: 'せいねんがっぴ',
     kanji: '生年月日',
     romaji: 'seinengappi',
-    fr: 'Date de naissance',
+    fr: 'Date de naissance', en: 'Date of birth',
   },
   {
     id: 'r-genjusho',
     kana: 'げんじゅうしょ',
     kanji: '現住所',
     romaji: 'genjūsho',
-    fr: 'Adresse actuelle',
+    fr: 'Adresse actuelle', en: 'Current address',
   },
   {
     id: 'r-renrakusaki',
     kana: 'れんらくさき',
     kanji: '連絡先',
     romaji: 'renrakusaki',
-    fr: 'Contact (téléphone, e-mail)',
+    fr: 'Contact (téléphone, e-mail)', en: 'Contact (phone, email)',
   },
   {
     id: 'r-shashin',
     kana: 'しゃしん',
     kanji: '写真',
     romaji: 'shashin',
-    fr: 'Photo',
-    note: 'Obligatoire : photo d’identité de photomaton japonais, tenue soignée. La taille est indiquée sur le modèle.',
+    fr: 'Photo', en: 'Photo',
+    note: 'Obligatoire : photo d’identité de photomaton japonais, tenue soignée. La taille est indiquée sur le modèle.', noteEn: 'Required: an ID photo from a Japanese photo booth, neatly dressed. The size is shown on the template.',
   },
   {
     id: 'r-gakureki',
     kana: 'がくれき',
     kanji: '学歴',
     romaji: 'gakureki',
-    fr: 'Études',
-    note: 'Souvent à partir du collège ou du lycée, une ligne par école.',
+    fr: 'Études', en: 'Education',
+    note: 'Souvent à partir du collège ou du lycée, une ligne par école.', noteEn: 'Often from junior high or high school, one line per school.',
   },
   {
     id: 'r-shokureki',
     kana: 'しょくれき',
     kanji: '職歴',
     romaji: 'shokureki',
-    fr: 'Expériences professionnelles',
-    note: 'Les expériences importantes, dans l’ordre.',
+    fr: 'Expériences professionnelles', en: 'Work experience',
+    note: 'Les expériences importantes, dans l’ordre.', noteEn: 'Your main jobs, in order.',
   },
   {
     id: 'r-ijo',
     kana: 'いじょう',
     kanji: '以上',
     romaji: 'ijō',
-    fr: 'Fin (de la liste)',
-    note: 'S’écrit à la fin de la liste des études et expériences.',
+    fr: 'Fin (de la liste)', en: 'End (of the list)',
+    note: 'S’écrit à la fin de la liste des études et expériences.', noteEn: 'Written at the end of the education and work list.',
   },
   {
     id: 'r-menkyo-shikaku',
     kana: 'めんきょしかく',
     kanji: '免許・資格',
     romaji: 'menkyo shikaku',
-    fr: 'Permis et diplômes',
-    note: 'Permis de conduire, diplômes de langue (comme le JLPT pour le japonais)…',
+    fr: 'Permis et diplômes', en: 'Licences and qualifications',
+    note: 'Permis de conduire, diplômes de langue (comme le JLPT pour le japonais)…', noteEn: 'Driving licence, language certificates (like the JLPT for Japanese)…',
   },
   {
     id: 'r-shibo-doki',
     kana: 'しぼうどうき',
     kanji: '志望動機',
     romaji: 'shibō dōki',
-    fr: 'Motivation (pourquoi ce poste)',
+    fr: 'Motivation (pourquoi ce poste)', en: 'Motivation (why this job)',
   },
   {
     id: 'r-honnin-kibo',
     kana: 'ほんにんきぼうきにゅうらん',
     kanji: '本人希望記入欄',
     romaji: 'honnin kibō kinyūran',
-    fr: 'Tes souhaits (horaires, jours, trajet)',
+    fr: 'Tes souhaits (horaires, jours, trajet)', en: 'Your preferences (hours, days, commute)',
   },
 ]
 
@@ -393,4 +393,181 @@ export const CONSEILS_RIREKISHO: string[] = [
   'Il s’écrit en japonais : aide-toi d’un dictionnaire (comme jisho.org) et installe le clavier japonais.',
   'Les années s’écrivent souvent avec l’ère japonaise : 2026 = Reiwa 8 (令和8年), 2027 = Reiwa 9.',
   'Un employeur peut aussi demander un « shokumu keirekisho » (détail des postes occupés) : c’est rare pour un petit boulot.',
+]
+
+// ============================================================
+//  VERSION ANGLAISE (appli en anglais, voir src/langue.ts)
+// ============================================================
+// Même ordre que les listes françaises : chaque élément remplace le texte de l'élément
+// français au même rang. Les liens et les écrans des raccourcis restent ceux du français.
+
+export const TRAVAIL_VERIFIE_LE_EN = '3 December 2026'
+
+export const REGLES_TRAVAIL_EN: Partial<Regle>[] = [
+  {
+    titre: 'You can work to fund your trip',
+    texte:
+      'The working holiday is first of all for discovering Japan. Working is allowed to top up your travel budget.',
+  },
+  {
+    titre: 'No limit on hours',
+    texte:
+      'Once there, you can work part-time or full-time. But in your visa application, don’t present work as the purpose of your stay.',
+  },
+  {
+    titre: 'Forbidden: bars, cabarets, nightclubs, gaming halls',
+    texte:
+      'All places “affecting public morals” are forbidden, gambling included (like pachinko). If you work there, you will be deported from Japan. If you’re offered this kind of job, say no.',
+  },
+]
+
+export const PAPIERS_TRAVAIL_EN: string[] = [
+  'Your residence card (zairyū card), given on arrival at the main airports.',
+  'Your address registered at city hall, within 14 days of finding a place to live.',
+  'A Japanese phone number.',
+  'A Japanese bank account, to receive your pay.',
+  'Your My Number, needed for payroll and taxes.',
+]
+
+export const BON_A_SAVOIR_TRAVAIL_EN: string[] = [
+  'Legal working time: 40 hours a week, 8 hours a day.',
+  'Required breaks: at least 45 minutes beyond 6 hours of work, 1 hour beyond 8 hours.',
+  'The minimum wage depends on the prefecture (Tokyo’s is the highest): see the official list below.',
+  'Contracts: arubaito (part-time job), keiyaku shain (fixed-term), seishain (permanent), haken shain (temp agency).',
+]
+
+export const CONSEILS_TRAVAIL_EN: string[] = [
+  'Networking works very well: other working holidaymakers, Meetup events, Facebook groups for your city (watch out for spam).',
+  'Look at restaurant and café windows: job ads are often posted there.',
+  'Asking door to door can work in small neighbourhood shops. Big chains will send you to their website.',
+  'Check the level of Japanese required before applying: many Japanese ads assume a good level.',
+]
+
+export const LIENS_TRAVAIL_EN: {
+  titre: string
+  explication: string
+  liens: Partial<LienUtile>[]
+}[] = [
+  {
+    titre: 'English-language sites, for foreigners',
+    explication: 'The easiest way to start, especially if you don’t speak Japanese yet.',
+    liens: [
+      { description: 'Part-time jobs open to foreigners, often with little Japanese.' },
+      { description: 'Jobs for foreigners: English teaching, hospitality, office…' },
+      { description: 'English-language jobs all over Japan, filterable by city.' },
+      { description: 'Mostly skilled positions for bilingual profiles.' },
+    ],
+  },
+  {
+    titre: 'Big Japanese sites',
+    explication: 'Many more offers, but often in Japanese.',
+    liens: [
+      { nom: 'Indeed Japan', description: 'The big job search engine, in Japan too.' },
+      { description: 'Widely used by Japanese start-ups to recruit.' },
+    ],
+  },
+  {
+    titre: 'Teaching languages',
+    explication: 'If French (or English) is your native language: students look for private lessons.',
+    liens: [
+      { description: 'Offer private language lessons.' },
+      { description: 'Find students for language lessons.' },
+    ],
+  },
+  {
+    titre: 'Official help, free',
+    explication:
+      'Hello Work is Japan’s public employment agency. Most useful if you speak some Japanese.',
+    liens: [
+      { description: 'Offers from the public employment agency (in Japanese).' },
+      {
+        nom: 'Employment centres for foreigners',
+        description:
+          'Ministry of Labour: help in English in Tokyo, Nagoya, Osaka and Fukuoka (page in Japanese).',
+      },
+      {
+        nom: 'Minimum wage by prefecture',
+        description: 'The official list, updated every year (in Japanese).',
+      },
+    ],
+  },
+  {
+    titre: 'The working holiday community',
+    explication: 'Offers and stories from people on a working holiday in Japan (in French).',
+    liens: [
+      {
+        nom: 'pvtistes.net: finding work in Japan',
+        description: 'The complete guide: jobs that hire, CV, interview… (in French).',
+      },
+      { nom: 'pvtistes.net: job offers', description: 'Offers posted for working holidaymakers.' },
+    ],
+  },
+]
+
+export const ETAPES_TRAVAIL_EN: {
+  titre: string
+  quand: string
+  textes: string[]
+  raccourciLibelle?: string
+}[] = [
+  {
+    titre: 'Get your papers in order',
+    quand: 'As soon as you arrive',
+    textes: ['Employers almost always ask for:', ...PAPIERS_TRAVAIL_EN],
+    raccourciLibelle: 'See the steps on arrival',
+  },
+  {
+    titre: 'Choose what job to look for',
+    quand: 'Before you search',
+    textes: [
+      'The most common part-time jobs (baito) on a working holiday: French or English lessons, waiting tables (cafés, Western restaurants), kitchen help or dishwashing, cleaning in a hotel or guesthouse, seasonal work at a ski resort or by the sea, konbini, events.',
+      'Baito are flexible (you give your availability) and hire fast. Pay is often close to the minimum, and the work can be physical.',
+      'Be wary of ads “for foreigners” promising a lot of money fast, especially at night: they often hide jobs forbidden on a working holiday.',
+    ],
+  },
+  {
+    titre: 'Prepare your CV',
+    quand: 'Before applying',
+    textes: [
+      'For most jobs open to foreigners, an English CV in the international format is enough. Include your visa (Working Holiday Visa) and when you’re available, without a photo.',
+      'GaijinPot Jobs lets you build this CV online and apply directly.',
+      'The Japanese CV (rirekisho) is only useful if the employer asks for it, usually for a job where you need good Japanese.',
+    ],
+    raccourciLibelle: 'Understand the rirekisho',
+  },
+  {
+    titre: 'Search and apply',
+    quand: 'Once there',
+    textes: [
+      'Combine job sites (below), ads in shop windows and word of mouth.',
+      'For a posted ad, you can call or walk in and ask: prepare the phrase for the ad in advance.',
+    ],
+    raccourciLibelle: 'Phrases for calling and for the interview',
+  },
+  {
+    titre: 'The interview',
+    quand: 'On the day',
+    textes: [
+      'Outfit for a baito: white shirt, black trousers, smart shoes, no visible piercings or tattoos, natural hair colour, clean-shaven.',
+      'Arrive 10 minutes early and bring your CV.',
+      'Baito interviews are often short (10 to 15 minutes): they present the job, then you introduce yourself (name, country, studies, experience). Prepare this introduction, in Japanese or English.',
+    ],
+    raccourciLibelle: 'Practise with the interview phrases',
+  },
+  {
+    titre: 'Your first day',
+    quand: 'Once hired',
+    textes: [
+      'Be on time: being late is badly seen. If you’re going to be late, let them know beforehand.',
+      'Greet your colleagues with “otsukaresama desu”, and leave with “osaki ni shitsurei shimasu”.',
+    ],
+    raccourciLibelle: 'Part-time job vocabulary',
+  },
+]
+
+export const CONSEILS_RIREKISHO_EN: string[] = [
+  'The rirekisho has a standard format: blank templates can be downloaded online, and most look alike.',
+  'It’s written in Japanese: use a dictionary (like jisho.org) and install the Japanese keyboard.',
+  'Years are often written with the Japanese era: 2026 = Reiwa 8 (令和8年), 2027 = Reiwa 9.',
+  'An employer may also ask for a “shokumu keirekisho” (details of past jobs): rare for a part-time job.',
 ]

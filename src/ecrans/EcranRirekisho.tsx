@@ -5,32 +5,54 @@ import { useVoixJaponaise } from '../audio'
 import AlerteVoix from '../composants/AlerteVoix'
 import EnTete from '../composants/EnTete'
 import ListeLiens from '../composants/ListeLiens'
-import { CONSEILS_RIREKISHO, RUBRIQUES_RIREKISHO, TRAVAIL_VERIFIE_LE } from '../data/travail'
+import {
+  CONSEILS_RIREKISHO,
+  CONSEILS_RIREKISHO_EN,
+  RUBRIQUES_RIREKISHO,
+  TRAVAIL_VERIFIE_LE,
+  TRAVAIL_VERIFIE_LE_EN,
+} from '../data/travail'
+import { langue, selonLangue, t } from '../langue'
 import { CarteMot } from './EcranTheme'
 
 export default function EcranRirekisho() {
   const etatVoix = useVoixJaponaise()
   return (
     <>
-      <EnTete titre="Le rirekisho" retour="travail" />
+      <EnTete titre={t('Le rirekisho', 'The rirekisho')} retour="travail" />
       <main className="contenu">
         <p className="intro">
-          Le <span lang="ja">履歴書</span> (rirekisho) est le CV japonais. Pour la plupart des
-          petits boulots ouverts aux étrangers, un CV en anglais suffit : prépare un rirekisho
-          seulement si l'employeur le demande.
+          {langue() === 'en' ? (
+            <>
+              The <span lang="ja">履歴書</span> (rirekisho) is the Japanese CV. For most part-time
+              jobs open to foreigners, an English CV is enough: only prepare a rirekisho if the
+              employer asks for it.
+            </>
+          ) : (
+            <>
+              Le <span lang="ja">履歴書</span> (rirekisho) est le CV japonais. Pour la plupart des
+              petits boulots ouverts aux étrangers, un CV en anglais suffit : prépare un rirekisho
+              seulement si l'employeur le demande.
+            </>
+          )}
         </p>
 
         <section className="bloc">
-          <h2 className="bloc-titre">Bon à savoir</h2>
+          <h2 className="bloc-titre">{t('Bon à savoir', 'Good to know')}</h2>
           <ul className="explications explications-serrees">
-            {CONSEILS_RIREKISHO.map((c) => (
+            {selonLangue(CONSEILS_RIREKISHO, CONSEILS_RIREKISHO_EN).map((c) => (
               <li key={c}>{c}</li>
             ))}
           </ul>
         </section>
 
-        <h2 className="titre-section">Les rubriques à remplir</h2>
-        <p className="astuce">Dans l'ordre où elles apparaissent. Touche un mot pour l'écouter.</p>
+        <h2 className="titre-section">{t('Les rubriques à remplir', 'The sections to fill in')}</h2>
+        <p className="astuce">
+          {t(
+            "Dans l'ordre où elles apparaissent. Touche un mot pour l'écouter.",
+            'In the order they appear. Tap a word to hear it.',
+          )}
+        </p>
         <AlerteVoix etat={etatVoix} />
         <ul className="liste-mots">
           {RUBRIQUES_RIREKISHO.map((m) => (
@@ -41,15 +63,24 @@ export default function EcranRirekisho() {
         <ListeLiens
           liens={[
             {
-              nom: 'pvtistes.net : CV, lettre de motivation et entretien',
+              nom: t(
+                'pvtistes.net : CV, lettre de motivation et entretien',
+                'pvtistes.net: CV, cover letter and interview',
+              ),
               url: 'https://pvtistes.net/dossiers/trouver-du-travail-au-japon/4/',
-              description: 'Un modèle de rirekisho commenté, et les conseils pour la photo.',
+              description: t(
+                'Un modèle de rirekisho commenté, et les conseils pour la photo.',
+                'An annotated rirekisho template, and tips for the photo (in French).',
+              ),
             },
           ]}
         />
 
         <p className="verification">
-          Infos vérifiées le {TRAVAIL_VERIFIE_LE} sur pvtistes.net. Les liens ont besoin d'internet.
+          {t(
+            `Infos vérifiées le ${TRAVAIL_VERIFIE_LE} sur pvtistes.net. Les liens ont besoin d'internet.`,
+            `Information checked on ${TRAVAIL_VERIFIE_LE_EN} on pvtistes.net. Links need the internet.`,
+          )}
         </p>
       </main>
     </>

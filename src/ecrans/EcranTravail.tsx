@@ -9,13 +9,20 @@ import EnTete from '../composants/EnTete'
 import ListeLiens from '../composants/ListeLiens'
 import {
   BON_A_SAVOIR_TRAVAIL,
+  BON_A_SAVOIR_TRAVAIL_EN,
   CONSEILS_TRAVAIL,
-  LIENS_TRAVAIL,
-  ETAPES_TRAVAIL,
+  CONSEILS_TRAVAIL_EN,
+  ETAPES_TRAVAIL as ETAPES_TRAVAIL_FR,
+  ETAPES_TRAVAIL_EN,
+  LIENS_TRAVAIL as LIENS_TRAVAIL_FR,
+  LIENS_TRAVAIL_EN,
   MOTS_ANNONCES,
   REGLES_TRAVAIL,
+  REGLES_TRAVAIL_EN,
   TRAVAIL_VERIFIE_LE,
+  TRAVAIL_VERIFIE_LE_EN,
 } from '../data/travail'
+import { langue, selonLangue, t, traduire } from '../langue'
 import { enregistrerEtapesFaites, lireEtapesFaites } from '../data/arrivee'
 import { lienVers } from '../navigation'
 import { CarteMot } from './EcranTheme'
@@ -28,6 +35,27 @@ function etapesTravailFaites(): string[] {
 
 export default function EcranTravail() {
   const etatVoix = useVoixJaponaise()
+  // Les données dans la langue de l'appli (en anglais : mêmes liens et mêmes raccourcis)
+  const en = langue() === 'en'
+  const ETAPES_TRAVAIL = ETAPES_TRAVAIL_FR.map((e, i) => {
+    const tr = ETAPES_TRAVAIL_EN[i]
+    if (!en || !tr) return e
+    return {
+      ...e,
+      titre: tr.titre,
+      quand: tr.quand,
+      textes: tr.textes,
+      raccourci: e.raccourci && {
+        ...e.raccourci,
+        libelle: tr.raccourciLibelle ?? e.raccourci.libelle,
+      },
+    }
+  })
+  const LIENS_TRAVAIL = LIENS_TRAVAIL_FR.map((g, i) => {
+    const tr = LIENS_TRAVAIL_EN[i]
+    if (!en || !tr) return g
+    return { titre: tr.titre, explication: tr.explication, liens: traduire(g.liens, tr.liens) }
+  })
   const [faites, setFaites] = useState<string[]>(etapesTravailFaites)
 
   function basculer(id: string) {
@@ -41,20 +69,23 @@ export default function EcranTravail() {
   const premiere = ETAPES_TRAVAIL.findIndex((e) => !faites.includes(e.id))
   return (
     <>
-      <EnTete titre="Travail" retour="accueil" />
+      <EnTete titre={t('Travail', 'Work')} retour="accueil" />
       <main className="contenu">
         <p className="intro">
-          Ce que ton PVT te permet, les étapes pour trouver un petit boulot, et où chercher.
+          {t(
+            'Ce que ton PVT te permet, les étapes pour trouver un petit boulot, et où chercher.',
+            'What your working holiday allows, the steps to find a part-time job, and where to look.',
+          )}
         </p>
 
-        <h2 className="titre-section">Ce que ton PVT permet</h2>
+        <h2 className="titre-section">{t('Ce que ton PVT permet', 'What your visa allows')}</h2>
         <ul className="regles">
-          {REGLES_TRAVAIL.map((r) => (
+          {traduire(REGLES_TRAVAIL, REGLES_TRAVAIL_EN).map((r) => (
             <li key={r.titre} className={`regle regle-${r.type}`}>
               {r.type === 'ok' ? (
-                <IconCircleCheck size={26} stroke={2} aria-label="Permis" />
+                <IconCircleCheck size={26} stroke={2} aria-label={t('Permis', 'Allowed')} />
               ) : (
-                <IconCircleX size={26} stroke={2} aria-label="Interdit" />
+                <IconCircleX size={26} stroke={2} aria-label={t('Interdit', 'Forbidden')} />
               )}
               <div>
                 <p className="regle-titre">{r.titre}</p>
@@ -64,10 +95,12 @@ export default function EcranTravail() {
           ))}
         </ul>
 
-        <h2 className="titre-section">Trouver un boulot, étape par étape</h2>
+        <h2 className="titre-section">
+          {t('Trouver un boulot, étape par étape', 'Finding a job, step by step')}
+        </h2>
         <div className="progression">
           <div className="progression-texte">
-            <span>Étapes faites</span>
+            <span>{t('Étapes faites', 'Steps done')}</span>
             <strong>
               {nbFaites} / {total}
             </strong>
@@ -87,7 +120,8 @@ export default function EcranTravail() {
                 <label className="etape-coche">
                   <input type="checkbox" checked={faite} onChange={() => basculer(etape.id)} />
                   <span className="sr-only">
-                    {faite ? 'Fait' : 'Pas encore fait'} : {etape.titre}
+                    {faite ? t('Fait', 'Done') : t('Pas encore fait', 'Not done yet')} :{' '}
+                    {etape.titre}
                   </span>
                 </label>
                 <details className="etape-details" open={i === premiere}>
@@ -100,8 +134,8 @@ export default function EcranTravail() {
                     <IconChevronDown className="etape-chevron" size={22} aria-hidden="true" />
                   </summary>
                   <div className="etape-contenu">
-                    {etape.textes.map((t) => (
-                      <p key={t}>{t}</p>
+                    {etape.textes.map((tx) => (
+                      <p key={tx}>{tx}</p>
                     ))}
                     {etape.raccourci && (
                       <a
@@ -118,9 +152,12 @@ export default function EcranTravail() {
           })}
         </ol>
 
-        <h2 className="titre-section">Repère les annonces</h2>
+        <h2 className="titre-section">{t('Repère les annonces', 'Spot the job ads')}</h2>
         <p className="astuce">
-          Ces mots sont affichés sur les vitrines qui recrutent. Touche un mot pour l'écouter.
+          {t(
+            "Ces mots sont affichés sur les vitrines qui recrutent. Touche un mot pour l'écouter.",
+            'These words are shown in shop windows that are hiring. Tap a word to hear it.',
+          )}
         </p>
         <AlerteVoix etat={etatVoix} />
         <ul className="liste-mots">
@@ -129,23 +166,29 @@ export default function EcranTravail() {
           ))}
         </ul>
         <p className="astuce">
-          D'autres mots pour l'entretien et le travail sont dans{' '}
-          <a href={lienVers('theme', 'travail')}>Apprendre → Vocabulaire → Petit boulot</a>.
+          {t(
+            "D'autres mots pour l'entretien et le travail sont dans",
+            'More words for the interview and the job are in',
+          )}{' '}
+          <a href={lienVers('theme', 'travail')}>
+            {t('Apprendre → Vocabulaire → Petit boulot', 'Learn → Vocabulary → Part-time job')}
+          </a>
+          .
         </p>
 
         <section className="bloc">
-          <h2 className="bloc-titre">Conseils pour trouver</h2>
+          <h2 className="bloc-titre">{t('Conseils pour trouver', 'Tips for finding a job')}</h2>
           <ul className="explications explications-serrees">
-            {CONSEILS_TRAVAIL.map((c) => (
+            {selonLangue(CONSEILS_TRAVAIL, CONSEILS_TRAVAIL_EN).map((c) => (
               <li key={c}>{c}</li>
             ))}
           </ul>
         </section>
 
         <section className="bloc">
-          <h2 className="bloc-titre">Bon à savoir</h2>
+          <h2 className="bloc-titre">{t('Bon à savoir', 'Good to know')}</h2>
           <ul className="explications explications-serrees">
-            {BON_A_SAVOIR_TRAVAIL.map((b) => (
+            {selonLangue(BON_A_SAVOIR_TRAVAIL, BON_A_SAVOIR_TRAVAIL_EN).map((b) => (
               <li key={b}>{b}</li>
             ))}
           </ul>
@@ -160,9 +203,10 @@ export default function EcranTravail() {
         ))}
 
         <p className="verification">
-          Règles vérifiées le {TRAVAIL_VERIFIE_LE} sur les sites du ministère japonais des Affaires
-          étrangères et de l'ambassade du Japon en France, conseils de pvtistes.net. Les liens ont
-          besoin d'internet.
+          {t(
+            `Règles vérifiées le ${TRAVAIL_VERIFIE_LE} sur les sites du ministère japonais des Affaires étrangères et de l'ambassade du Japon en France, conseils de pvtistes.net. Les liens ont besoin d'internet.`,
+            `Rules checked on ${TRAVAIL_VERIFIE_LE_EN} on the websites of Japan’s Ministry of Foreign Affairs and the Embassy of Japan in France, tips from pvtistes.net. Links need the internet.`,
+          )}
         </p>
       </main>
     </>
