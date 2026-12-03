@@ -6,9 +6,9 @@
 import { IconHome2, IconId, IconLock, IconSettings, IconUserCircle } from '@tabler/icons-react'
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { lireDossier } from '../data/dossierPvt'
-import { MODULES, modulesAvantVisa, type Module } from '../modules'
+import { modulesAvantVisa, modulesDuMoment, type Module } from '../modules'
 import { lienVers, type Ecran } from '../navigation'
-import { compteARebours, etapeDuProfil, lireProfil } from '../profil'
+import { compteARebours, estAuJapon, etapeDuProfil, lireProfil } from '../profil'
 
 // Largeur à partir de laquelle on passe en version ordinateur (même valeur que dans index.css)
 const REQUETE_PC = '(min-width: 1024px)'
@@ -46,7 +46,7 @@ export default function MenuPC({ ecran }: { ecran: Ecran }) {
   const actif = PARENT[ecran] ?? ecran
   const profil = lireProfil()
   const avantVisa = profil !== null && etapeDuProfil(profil) === 'dossier'
-  const modules = avantVisa ? modulesAvantVisa(lireDossier()) : MODULES
+  const modules = avantVisa ? modulesAvantVisa(lireDossier()) : modulesDuMoment(estAuJapon(profil))
   const compte = compteARebours(profil)
 
   function lien(vers: Ecran, titre: string, icone: ReactNode, style?: CSSProperties) {

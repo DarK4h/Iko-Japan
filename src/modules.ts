@@ -74,7 +74,7 @@ export const MODULES: Module[] = [
   },
   {
     id: 'pratique',
-    titre: 'Vie pratique',
+    titre: 'Au quotidien',
     description: 'Konbini, transports, tri',
     icone: IconShoppingCart,
     vers: 'pratique',
@@ -87,6 +87,16 @@ export const MODULES: Module[] = [
     vers: 'urgences',
   },
 ]
+
+// Avec le visa : tous les modules, sauf « Urgences » (utile seulement sur place).
+// Au Japon : « Avant le départ » disparaît, « À l'arrivée » devient « Administratif »,
+// et « Urgences » apparaît.
+export function modulesDuMoment(auJapon: boolean): Module[] {
+  if (!auJapon) return MODULES.filter((m) => m.id !== 'urgences')
+  return MODULES.filter((m) => m.id !== 'depart').map((m) =>
+    m.id === 'arrivee' ? { ...m, titre: 'Administratif' } : m,
+  )
+}
 
 // Profil « Je prépare mon dossier PVT » (pas encore de visa) : les tuiles de l'accueil.
 // Au début, seules « Vérifier mon éligibilité » et « Apprendre » s'ouvrent ; les autres sont

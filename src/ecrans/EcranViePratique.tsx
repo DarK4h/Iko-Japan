@@ -1,4 +1,4 @@
-// Module Vie pratique : le konbini, les transports et le tri des déchets.
+// Module Au quotidien (anciennement « Vie pratique ») : le konbini, les transports et le tri des déchets.
 // Chaque partie : les points à savoir, les mots à reconnaître (avec audio),
 // un raccourci vers le vocabulaire ou les phrases, et des liens utiles.
 // Tout le texte marche hors ligne (seuls les liens ont besoin d'internet).
@@ -16,7 +16,7 @@ export default function EcranViePratique() {
 
   return (
     <>
-      <EnTete titre="Vie pratique" retour="accueil" />
+      <EnTete titre="Au quotidien" retour="accueil" />
       <main className="contenu">
         <p className="intro">
           Le quotidien au Japon : le konbini, le train et le tri des déchets. Touche un mot pour

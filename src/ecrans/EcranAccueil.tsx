@@ -7,8 +7,8 @@ import CompteVisa from '../composants/CompteVisa'
 import EnTete from '../composants/EnTete'
 import Tuile from '../composants/Tuile'
 import { lireDossier } from '../data/dossierPvt'
-import { MODULES, modulesAvantVisa } from '../modules'
-import { compteARebours, etapeDuProfil, lireProfil } from '../profil'
+import { modulesAvantVisa, modulesDuMoment } from '../modules'
+import { compteARebours, estAuJapon, etapeDuProfil, lireProfil } from '../profil'
 import { useMaintenant } from '../temps'
 
 // Tuiles sur toute la largeur dans le parcours « avant le visa »
@@ -20,8 +20,10 @@ export default function EcranAccueil() {
   const compte = compteARebours(profil, maintenant)
   const avantVisa = profil !== null && etapeDuProfil(profil) === 'dossier'
 
-  const urgences = MODULES.find((m) => m.id === 'urgences')!
-  const autres = MODULES.filter((m) => m.id !== 'urgences')
+  // Au Japon, « Urgences » est affichée en grand, sous les autres modules
+  const modules = modulesDuMoment(estAuJapon(profil, maintenant))
+  const urgences = modules.find((m) => m.id === 'urgences')
+  const autres = modules.filter((m) => m.id !== 'urgences')
 
   return (
     <>
@@ -58,7 +60,7 @@ export default function EcranAccueil() {
             {autres.map((m) => (
               <Tuile key={m.id} module={m} />
             ))}
-            <Tuile module={urgences} large />
+            {urgences && <Tuile module={urgences} large />}
           </nav>
         )}
       </main>

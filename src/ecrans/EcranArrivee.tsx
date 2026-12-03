@@ -11,6 +11,7 @@ import {
   lireEtapesFaites,
 } from '../data/arrivee'
 import { lienVers } from '../navigation'
+import { estAuJapon, lireProfil } from '../profil'
 
 export default function EcranArrivee() {
   const [faites, setFaites] = useState<string[]>(lireEtapesFaites)
@@ -26,7 +27,7 @@ export default function EcranArrivee() {
 
   return (
     <>
-      <EnTete titre="À l'arrivée" retour="accueil" />
+      <EnTete titre={estAuJapon(lireProfil()) ? 'Administratif' : "À l'arrivée"} retour="accueil" />
       <main className="contenu">
         <p className="intro">
           Les démarches à faire une fois au Japon, dans l'ordre. Coche-les au fur et à mesure.
@@ -40,7 +41,10 @@ export default function EcranArrivee() {
             </strong>
           </div>
           <div className="progression-barre">
-            <div className="progression-remplie" style={{ width: `${(nbFaites / total) * 100}%` }} />
+            <div
+              className="progression-remplie"
+              style={{ width: `${(nbFaites / total) * 100}%` }}
+            />
           </div>
         </div>
 
@@ -71,7 +75,10 @@ export default function EcranArrivee() {
                       <p key={t}>{t}</p>
                     ))}
                     {etape.raccourci && (
-                      <a className="bouton bouton-secondaire bouton-large" href={lienVers(etape.raccourci.ecran)}>
+                      <a
+                        className="bouton bouton-secondaire bouton-large"
+                        href={lienVers(etape.raccourci.ecran)}
+                      >
                         {etape.raccourci.libelle}
                       </a>
                     )}
@@ -85,8 +92,8 @@ export default function EcranArrivee() {
 
         <p className="verification">
           Infos vérifiées le {ARRIVEE_VERIFIE_LE} sur les sites officiels japonais. Les règles
-          peuvent changer, et chaque mairie a ses habitudes : en cas de doute, demande sur place. Les
-          liens ont besoin d'internet.
+          peuvent changer, et chaque mairie a ses habitudes : en cas de doute, demande sur place.
+          Les liens ont besoin d'internet.
         </p>
       </main>
     </>

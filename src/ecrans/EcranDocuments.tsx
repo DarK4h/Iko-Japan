@@ -3,10 +3,12 @@
 // Tout est gardé uniquement sur ce téléphone.
 
 import { IconLock } from '@tabler/icons-react'
+import CompteSejour from '../composants/CompteSejour'
 import EnTete from '../composants/EnTete'
 import FicheDocument from '../composants/FicheDocument'
 import { TYPES_DOCUMENTS, lireDocuments, type TypeDocument } from '../documents'
 import type { Ecran } from '../navigation'
+import { estAuJapon, lireProfil } from '../profil'
 
 type Props = {
   titre: string
@@ -22,6 +24,9 @@ export default function EcranDocuments({ titre, retour, ids }: Props) {
     <>
       <EnTete titre={titre} retour={retour} />
       <main className="contenu">
+        {/* Carte de résident, une fois au Japon : combien de temps il reste */}
+        {ids.includes('zairyu') && estAuJapon(lireProfil()) && <CompteSejour />}
+
         <div className="info-securite">
           <IconLock size={24} stroke={2} aria-hidden="true" />
           <div>

@@ -34,6 +34,9 @@ export type Profil = {
   // Date de délivrance du visa (« J'ai obtenu mon visa ! »). Absente tant qu'il n'y en a pas :
   // jamais « undefined » (Firestore le refuse), on retire la clé à la place.
   dateVisa?: string
+  // Fin du séjour écrite sur la carte de résident (saisie dans « Carte de résident »).
+  // Absente = on l'estime à 1 an après l'arrivée. Même règle : jamais « undefined ».
+  dateFinSejour?: string
 }
 
 export function etapeDuProfil(p: Profil): Etape {
@@ -172,4 +175,28 @@ export function avecDateVisa(p: Profil, dateVisa: string | null): Profil {
   const { dateVisa: _ancienne, ...reste } = p
   void _ancienne
   return dateVisa ? { ...reste, dateVisa } : reste
+}
+
+// ---- Au Japon : modules et fin du séjour ----
+
+// Vrai une fois au Japon : « Je suis déjà au Japon », ou la date de départ est passée.
+export function estAuJapon(p: Profil | null, maintenant: Date = new Date()): boolean {
+  if (!p) return false
+  return etapeDuProfil(p) === 'japon' || compteARebours(p, maintenant).moment === 'sur-place'
+}
+
+// Fin du séjour : la date de la carte de résident si elle a été saisie,
+// sinon une estimation (1 an après l'arrivée, durée du séjour accordée avec le PVT).
+export function finDeSejour(p: Profil | null): { date: string; estimee: boolean } | null {
+  if (p?.dateFinSejour) return { date: p.dateFinSejour, estimee: false }
+  if (!p?.date) return null
+  const [a, m, j] = p.date.split('-').map(Number)
+  return { date: dateDuJour(new Date(a + 1, m - 1, j)), estimee: true }
+}
+
+// Enregistre (ou retire, avec null) la date de fin de séjour sans toucher au reste du profil
+export function avecFinSejour(p: Profil, date: string | null): Profil {
+  const { dateFinSejour: _ancienne, ...reste } = p
+  void _ancienne
+  return date ? { ...reste, dateFinSejour: date } : reste
 }
