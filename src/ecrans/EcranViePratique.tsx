@@ -64,6 +64,7 @@ export default function EcranViePratique() {
               </a>
             )}
 
+            <h3 className="titre-section">Liens utiles</h3>
             <ListeLiens liens={p.liens} />
           </section>
         ))}
