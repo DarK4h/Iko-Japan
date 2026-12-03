@@ -9,13 +9,20 @@ import EnTete from '../composants/EnTete'
 import ListeLiens from '../composants/ListeLiens'
 import {
   LIENS_URGENCES,
+  LIENS_URGENCES_EN,
   MOTS_URGENCES,
   NUMEROS,
+  NUMEROS_EN,
   PERTE_VOL,
+  PERTE_VOL_EN,
   SANTE,
+  SANTE_EN,
   SEISME,
+  SEISME_EN,
   URGENCES_VERIFIE_LE,
+  URGENCES_VERIFIE_LE_EN,
 } from '../data/urgences'
+import { selonLangue, t, traduire } from '../langue'
 import { lienVers } from '../navigation'
 import { CarteMot } from './EcranTheme'
 
@@ -24,15 +31,19 @@ const lienAppel = (appel: string) => `tel:${appel.replace('#', '%23')}`
 
 export default function EcranUrgences() {
   const etatVoix = useVoixJaponaise()
-  const urgents = NUMEROS.filter((n) => n.urgent)
-  const autres = NUMEROS.filter((n) => !n.urgent)
+  const numeros = traduire(NUMEROS, NUMEROS_EN)
+  const urgents = numeros.filter((n) => n.urgent)
+  const autres = numeros.filter((n) => !n.urgent)
 
   return (
     <>
-      <EnTete titre="Urgences" retour="accueil" />
+      <EnTete titre={t('Urgences', 'Emergencies')} retour="accueil" />
       <main className="contenu">
         <p className="intro">
-          Les numéros à connaître, et quoi faire en cas de séisme. Touche un numéro pour appeler.
+          {t(
+            'Les numéros à connaître, et quoi faire en cas de séisme. Touche un numéro pour appeler.',
+            'The numbers to know, and what to do in an earthquake. Tap a number to call.',
+          )}
         </p>
 
         <div className="numeros-urgents">
@@ -49,10 +60,10 @@ export default function EcranUrgences() {
           className="bouton bouton-secondaire bouton-large"
           href={lienVers('situation', 'urgences')}
         >
-          Les phrases pour appeler à l'aide
+          {t("Les phrases pour appeler à l'aide", 'Phrases to call for help')}
         </a>
 
-        <h2 className="titre-section">Autres numéros utiles</h2>
+        <h2 className="titre-section">{t('Autres numéros utiles', 'Other useful numbers')}</h2>
         <ul className="numeros">
           {autres.map((n) => (
             <li key={n.numero}>
@@ -68,9 +79,9 @@ export default function EcranUrgences() {
           ))}
         </ul>
 
-        <h2 className="titre-section">En cas de séisme</h2>
+        <h2 className="titre-section">{t('En cas de séisme', 'In an earthquake')}</h2>
         <div className="blocs-consignes">
-          {SEISME.map((c) => (
+          {selonLangue(SEISME, SEISME_EN).map((c) => (
             <section key={c.titre} className="bloc">
               <h3 className="bloc-titre">{c.titre}</h3>
               <ul className="explications explications-serrees">
@@ -82,9 +93,12 @@ export default function EcranUrgences() {
           ))}
         </div>
 
-        <h2 className="titre-section">Les mots à reconnaître</h2>
+        <h2 className="titre-section">{t('Les mots à reconnaître', 'Words to recognise')}</h2>
         <p className="astuce">
-          Sur les panneaux, les alertes et à la radio. Touche un mot pour l'écouter.
+          {t(
+            "Sur les panneaux, les alertes et à la radio. Touche un mot pour l'écouter.",
+            'On signs, alerts and the radio. Tap a word to hear it.',
+          )}
         </p>
         <AlerteVoix etat={etatVoix} />
         <ul className="liste-mots">
@@ -95,34 +109,35 @@ export default function EcranUrgences() {
 
         <div className="blocs-consignes">
           <section className="bloc">
-            <h2 className="bloc-titre">Se soigner</h2>
+            <h2 className="bloc-titre">{t('Se soigner', 'Getting treated')}</h2>
             <ul className="explications explications-serrees">
-              {SANTE.map((p) => (
+              {selonLangue(SANTE, SANTE_EN).map((p) => (
                 <li key={p}>{p}</li>
               ))}
             </ul>
             <a className="bouton bouton-secondaire bouton-large" href={lienVers('assurance')}>
-              Mon assurance
+              {t('Mon assurance', 'My insurance')}
             </a>
           </section>
 
           <section className="bloc">
-            <h2 className="bloc-titre">Perte ou vol</h2>
+            <h2 className="bloc-titre">{t('Perte ou vol', 'Loss or theft')}</h2>
             <ul className="explications explications-serrees">
-              {PERTE_VOL.map((p) => (
+              {selonLangue(PERTE_VOL, PERTE_VOL_EN).map((p) => (
                 <li key={p}>{p}</li>
               ))}
             </ul>
           </section>
         </div>
 
-        <h2 className="titre-section">Liens utiles</h2>
-        <ListeLiens liens={LIENS_URGENCES} />
+        <h2 className="titre-section">{t('Liens utiles', 'Useful links')}</h2>
+        <ListeLiens liens={traduire(LIENS_URGENCES, LIENS_URGENCES_EN)} />
 
         <p className="verification">
-          Numéros et consignes vérifiés le {URGENCES_VERIFIE_LE} sur les sites de l'office du
-          tourisme japonais (JNTO), de l'Agence japonaise du tourisme et de France Diplomatie. Les
-          numéros et le texte marchent hors ligne, les liens ont besoin d'internet.
+          {t(
+            `Numéros et consignes vérifiés le ${URGENCES_VERIFIE_LE} sur les sites de l'office du tourisme japonais (JNTO), de l'Agence japonaise du tourisme et de France Diplomatie. Les numéros et le texte marchent hors ligne, les liens ont besoin d'internet.`,
+            `Numbers and advice checked on ${URGENCES_VERIFIE_LE_EN} on the websites of the Japan National Tourism Organization (JNTO), the Japan Tourism Agency and France Diplomatie. Numbers and text work offline, links need the internet.`,
+          )}
         </p>
       </main>
     </>

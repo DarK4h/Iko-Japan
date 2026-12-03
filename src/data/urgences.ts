@@ -14,6 +14,7 @@ import type { LienUtile } from './avantDepart'
 import type { Mot } from './vocabulaire'
 
 export const URGENCES_VERIFIE_LE = '3 décembre 2026'
+export const URGENCES_VERIFIE_LE_EN = '3 December 2026'
 
 export type Numero = {
   numero: string // tel qu'affiché
@@ -129,22 +130,39 @@ export const PERTE_VOL: string[] = [
 
 // Mots à reconnaître (affiches, alertes). Vérifiés par « npm run verifier-vocabulaire ».
 export const MOTS_URGENCES: Mot[] = [
-  { id: 'u-jishin', kana: 'じしん', kanji: '地震', romaji: 'jishin', fr: 'Séisme' },
+  {
+    id: 'u-jishin',
+    kana: 'じしん',
+    kanji: '地震',
+    romaji: 'jishin',
+    fr: 'Séisme',
+    en: 'Earthquake',
+  },
   {
     id: 'u-kinkyu-jishin-sokuho',
     kana: 'きんきゅうじしんそくほう',
     kanji: '緊急地震速報',
     romaji: 'kinkyū jishin sokuhō',
     fr: 'Alerte séisme (sur le téléphone, la télé)',
+    en: 'Earthquake alert (on your phone, on TV)',
   },
-  { id: 'u-tsunami', kana: 'つなみ', kanji: '津波', romaji: 'tsunami', fr: 'Tsunami' },
+  {
+    id: 'u-tsunami',
+    kana: 'つなみ',
+    kanji: '津波',
+    romaji: 'tsunami',
+    fr: 'Tsunami',
+    en: 'Tsunami',
+  },
   {
     id: 'u-hinanjo',
     kana: 'ひなんじょ',
     kanji: '避難所',
     romaji: 'hinanjo',
     fr: 'Abri, lieu de refuge',
+    en: 'Shelter, evacuation site',
     note: 'Souvent indiqué par des panneaux verts dans les rues.',
+    noteEn: 'Often shown by green signs in the streets.',
   },
   {
     id: 'u-hijoguchi',
@@ -152,9 +170,24 @@ export const MOTS_URGENCES: Mot[] = [
     kanji: '非常口',
     romaji: 'hijōguchi',
     fr: 'Sortie de secours',
+    en: 'Emergency exit',
   },
-  { id: 'u-koban', kana: 'こうばん', kanji: '交番', romaji: 'kōban', fr: 'Petit poste de police' },
-  { id: 'u-byoin', kana: 'びょういん', kanji: '病院', romaji: 'byōin', fr: 'Hôpital' },
+  {
+    id: 'u-koban',
+    kana: 'こうばん',
+    kanji: '交番',
+    romaji: 'kōban',
+    fr: 'Petit poste de police',
+    en: 'Police box',
+  },
+  {
+    id: 'u-byoin',
+    kana: 'びょういん',
+    kanji: '病院',
+    romaji: 'byōin',
+    fr: 'Hôpital',
+    en: 'Hospital',
+  },
 ]
 
 export const LIENS_URGENCES: LienUtile[] = [
@@ -198,4 +231,124 @@ export const LIENS_URGENCES: LienUtile[] = [
     url: 'https://telljp.com/lifeline/',
     description: 'Écoute en anglais, par téléphone ou par chat, et ses horaires.',
   },
+]
+
+// ============================================================
+//  VERSION ANGLAISE (appli en anglais, voir src/langue.ts)
+// ============================================================
+// Même ordre que les listes françaises ci-dessus : chaque élément remplace le texte
+// de l'élément français au même rang. Les numéros et les liens restent ceux du français.
+
+export const NUMEROS_EN: Partial<Numero>[] = [
+  { titre: 'Police', texte: 'Theft, assault, road accident. Free, 24/7.' },
+  {
+    titre: 'Fire and ambulance',
+    texte:
+      'Fire, fainting, serious injury. Free, 24/7. You’ll first be asked: “kaji desu ka, kyūkyū desu ka?” (fire or medical emergency?).',
+  },
+  {
+    titre: 'Japan Visitor Hotline (in English)',
+    texte:
+      'The Japanese tourism helpline: illness, disaster, accident. 24/7, in English, Chinese and Korean.',
+  },
+  {
+    titre: 'French Embassy in Tokyo',
+    texte:
+      'For French citizens: lost or stolen passport, serious problem (accident, arrest, hospital).',
+  },
+  {
+    titre: 'Tokyo Police, in English',
+    texte: 'For advice or a question, in English. For an emergency, call 110.',
+  },
+  {
+    titre: 'Medical advice (not everywhere)',
+    texte:
+      'Not sure you need an ambulance? In many regions, this number gives advice (mostly in Japanese). It doesn’t exist everywhere: if it doesn’t work, call the Japan Visitor Hotline.',
+  },
+  {
+    titre: 'TELL Lifeline (listening, in English)',
+    texte:
+      'If you’re not doing well: someone to listen in English, free. Hours are on their website.',
+  },
+]
+
+export const SEISME_EN: Consignes[] = [
+  {
+    titre: 'During the shaking',
+    points: [
+      'Protect your head and get under a sturdy table.',
+      'Indoors, don’t rush outside: it’s often safer to stay.',
+      'In the street, protect your head with your bag and move away from buildings (falling glass and signs).',
+      'In a lift, press all the floor buttons and get out at the first stop.',
+      'If your phone sounds the earthquake alert (kinkyū jishin sokuhō), take cover immediately, even if you don’t feel anything yet.',
+    ],
+  },
+  {
+    titre: 'After the shaking',
+    points: [
+      'Follow the staff’s instructions (hotel, station, shop).',
+      'Put out any flame: fire is the most serious danger after an earthquake.',
+      'Don’t take the lift. Watch out for aftershocks.',
+      'Follow the news on NHK World or the Safety tips app (in English).',
+    ],
+  },
+  {
+    titre: 'By the sea or a river: tsunami',
+    points: [
+      'If it shakes hard, or gently but for a long time, go to high ground or a tsunami shelter right away, without waiting for the alert.',
+      'Waves come back several times: don’t go back down before the alert is over.',
+    ],
+  },
+  {
+    titre: 'Prepare now',
+    points: [
+      'Find the emergency exits of your home.',
+      'Install the “Safety tips” app: earthquake, tsunami and weather alerts in English.',
+      'Keep your phone charged, and if possible a power bank.',
+    ],
+  },
+]
+
+export const SANTE_EN: string[] = [
+  'For a serious emergency, call 119.',
+  'Otherwise, the Japan Visitor Hotline (24/7, in English) can direct you to a hospital that welcomes foreigners.',
+  'Your embassy can usually give you a list of doctors who speak your language (the French Embassy publishes one).',
+  'Always carry your insurance card (and your Japanese health insurance card if you have one): care is expensive without insurance.',
+]
+
+export const PERTE_VOL_EN: string[] = [
+  'Go to the kōban, the small neighbourhood police box: lost items are often handed in there.',
+  'If something is stolen, ask for a police report: insurers need it, and so does a new passport.',
+  'Lost or stolen passport: contact your embassy (for French citizens: the French Embassy, or the consulate in Kyoto).',
+  'Keep a copy of your passport and residence card, separate from the originals.',
+]
+
+export const LIENS_URGENCES_EN: Partial<LienUtile>[] = [
+  {
+    nom: 'Safety tips app',
+    description: 'The official app: earthquake, tsunami and weather alerts, in English.',
+  },
+  { nom: 'Japan Visitor Hotline', description: 'The 24/7 Japanese tourism helpline.' },
+  {
+    nom: 'Japan Safe Travel Information',
+    description: 'Current alerts (disasters, transport), in English.',
+  },
+  {
+    nom: 'NHK World-Japan (app)',
+    description: 'Japanese news in English, live during a disaster.',
+  },
+  {
+    nom: 'French-speaking doctors (French Embassy)',
+    description: 'The French Embassy in Japan’s list (in French).',
+  },
+  {
+    nom: 'France Diplomatie: useful contacts in Japan',
+    description: 'For French citizens: embassy, Kyoto consulate, Tokyo hospitals (in French).',
+  },
+  {
+    nom: 'Ariane',
+    description:
+      'For French citizens: register your trip so the embassy can warn and reach you in a crisis (in French).',
+  },
+  { nom: 'TELL Lifeline', description: 'Listening in English, by phone or chat, and its hours.' },
 ]

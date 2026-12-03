@@ -68,3 +68,18 @@ export function relireLangue(): void {
   const l = lireLangueStockee()
   if (l !== actuelle) definirLangue(l)
 }
+
+// Version anglaise d'une liste de données (numéros, conseils, liens…).
+// Chaque élément de « en » remplace les textes de l'élément français AU MÊME RANG ;
+// ce qu'il ne donne pas (liens, numéros, identifiants…) reste celui du français.
+// Les deux listes doivent donc avoir la même longueur, dans le même ordre
+// (« npm run verifier-traductions » le vérifie).
+export function traduire<T extends object>(fr: readonly T[], en: readonly Partial<T>[]): T[] {
+  if (actuelle !== 'en') return [...fr]
+  return fr.map((x, i) => ({ ...x, ...en[i] }))
+}
+
+// Choisit entre deux versions complètes (une liste de phrases, par exemple) selon la langue
+export function selonLangue<T>(fr: T, en: T): T {
+  return actuelle === 'en' ? en : fr
+}

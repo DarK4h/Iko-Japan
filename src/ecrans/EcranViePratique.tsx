@@ -7,42 +7,70 @@ import { useVoixJaponaise } from '../audio'
 import AlerteVoix from '../composants/AlerteVoix'
 import EnTete from '../composants/EnTete'
 import ListeLiens from '../composants/ListeLiens'
-import { PARTIES, REGLES_TRAIN, VIE_PRATIQUE_VERIFIE_LE } from '../data/viePratique'
+import {
+  PARTIES,
+  PARTIES_EN,
+  REGLES_TRAIN,
+  REGLES_TRAIN_EN,
+  VIE_PRATIQUE_VERIFIE_LE,
+  VIE_PRATIQUE_VERIFIE_LE_EN,
+  type Partie,
+} from '../data/viePratique'
+import { langue, selonLangue, t, traduire } from '../langue'
 import { lienVers } from '../navigation'
 import { CarteMot } from './EcranTheme'
+
+// La partie dans la langue de l'appli (en anglais : textes de PARTIES_EN, mêmes liens)
+function traduite(p: Partie): Partie {
+  const en = PARTIES_EN[p.id]
+  if (langue() !== 'en' || !en) return p
+  return {
+    ...p,
+    titre: en.titre,
+    points: en.points,
+    motsTitre: en.motsTitre,
+    raccourci: p.raccourci && {
+      ...p.raccourci,
+      libelle: en.raccourciLibelle ?? p.raccourci.libelle,
+    },
+    liens: traduire(p.liens, en.liens),
+  }
+}
 
 export default function EcranViePratique() {
   const etatVoix = useVoixJaponaise()
 
   return (
     <>
-      <EnTete titre="Au quotidien" retour="accueil" />
+      <EnTete titre={t('Au quotidien', 'Daily life')} retour="accueil" />
       <main className="contenu">
         <p className="intro">
-          Le quotidien au Japon : le konbini, le train et le tri des déchets. Touche un mot pour
-          l'écouter.
+          {t(
+            "Le quotidien au Japon : le konbini, le train et le tri des déchets. Touche un mot pour l'écouter.",
+            'Everyday life in Japan: the konbini, the train and sorting your rubbish. Tap a word to hear it.',
+          )}
         </p>
         <AlerteVoix etat={etatVoix} />
 
-        {PARTIES.map((p) => (
+        {PARTIES.map(traduite).map((p) => (
           <section key={p.id} aria-labelledby={`vp-${p.id}`}>
             <h2 className="titre-section" id={`vp-${p.id}`}>
               <span aria-hidden="true">{p.icone}</span> {p.titre}
             </h2>
             <div className="bloc">
               <ul className="explications explications-serrees">
-                {p.points.map((t) => (
-                  <li key={t}>{t}</li>
+                {p.points.map((pt) => (
+                  <li key={pt}>{pt}</li>
                 ))}
               </ul>
             </div>
 
             {p.id === 'transports' && (
               <div className="bloc">
-                <h3 className="bloc-titre">Dans le train</h3>
+                <h3 className="bloc-titre">{t('Dans le train', 'On the train')}</h3>
                 <ul className="explications explications-serrees">
-                  {REGLES_TRAIN.map((t) => (
-                    <li key={t}>{t}</li>
+                  {selonLangue(REGLES_TRAIN, REGLES_TRAIN_EN).map((r) => (
+                    <li key={r}>{r}</li>
                   ))}
                 </ul>
               </div>
@@ -64,15 +92,16 @@ export default function EcranViePratique() {
               </a>
             )}
 
-            <h3 className="titre-section">Liens utiles</h3>
+            <h3 className="titre-section">{t('Liens utiles', 'Useful links')}</h3>
             <ListeLiens liens={p.liens} />
           </section>
         ))}
 
         <p className="verification">
-          Infos vérifiées le {VIE_PRATIQUE_VERIFIE_LE} sur les sites de JR East, du métro de Tokyo,
-          de Seven Bank et de la ville de Yokohama. Les règles du tri changent selon ta mairie :
-          suis toujours le guide de ta ville.
+          {t(
+            `Infos vérifiées le ${VIE_PRATIQUE_VERIFIE_LE} sur les sites de JR East, du métro de Tokyo, de Seven Bank et de la ville de Yokohama. Les règles du tri changent selon ta mairie : suis toujours le guide de ta ville.`,
+            `Information checked on ${VIE_PRATIQUE_VERIFIE_LE_EN} on the websites of JR East, the Tokyo subway, Seven Bank and the city of Yokohama. Sorting rules depend on your city: always follow your town’s guide.`,
+          )}
         </p>
       </main>
     </>
