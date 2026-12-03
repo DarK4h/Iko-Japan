@@ -177,7 +177,7 @@ export default function EcranDeposerDossier() {
                     <label className="etape-coche">
                       <input type="checkbox" checked={faite} onChange={() => basculer(etape.id)} />
                       <span className="sr-only">
-                        {faite ? t('Fait', 'Done') : t('Pas encore fait', 'Not done yet')} :{' '}
+                        {faite ? t('Fait :', 'Done:') : t('Pas encore fait :', 'Not done yet:')}{' '}
                         {etape.titre}
                       </span>
                     </label>

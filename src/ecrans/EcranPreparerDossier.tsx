@@ -75,7 +75,7 @@ export default function EcranPreparerDossier() {
                 <label className="etape-coche">
                   <input type="checkbox" checked={prete} onChange={() => basculer(piece.id)} />
                   <span className="sr-only">
-                    {prete ? t('Prêt', 'Ready') : t('Pas encore prêt', 'Not ready yet')} :{' '}
+                    {prete ? t('Prêt :', 'Ready:') : t('Pas encore prêt :', 'Not ready yet:')}{' '}
                     {piece.titre}
                   </span>
                 </label>
