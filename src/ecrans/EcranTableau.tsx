@@ -9,14 +9,25 @@ import EnTete from '../composants/EnTete'
 import GrilleKana from '../composants/GrilleKana'
 import { KANA_PAR_ID, PAQUETS, type Alphabet, type Groupe } from '../kana'
 import { lireProgression } from '../progression'
+import { t } from '../langue'
 
 // Petite explication sous le titre de chaque groupe
-const EXPLICATIONS: Record<Groupe, string> = {
-  base: 'Les sons de base : une voyelle seule, ou une consonne + une voyelle.',
-  dakuten:
-    'Le ゛ rend le son plus « vibrant » (k → g, s → z, t → d, h → b). Le ゜ transforme h en p.',
-  yoon: 'Un kana en « i » + un petit ゃ, ゅ ou ょ : き + ゃ = きゃ (kya).',
-}
+// (fonction : le texte est choisi dans la langue de l'appli au moment de l'affichage)
+const explication = (g: Groupe): string =>
+  ({
+    base: t(
+      'Les sons de base : une voyelle seule, ou une consonne + une voyelle.',
+      'The basic sounds: a vowel on its own, or a consonant + a vowel.',
+    ),
+    dakuten: t(
+      'Le ゛ rend le son plus « vibrant » (k → g, s → z, t → d, h → b). Le ゜ transforme h en p.',
+      'The ゛ makes the sound “voiced” (k → g, s → z, t → d, h → b). The ゜ turns h into p.',
+    ),
+    yoon: t(
+      'Un kana en « i » + un petit ゃ, ゅ ou ょ : き + ゃ = きゃ (kya).',
+      'A kana ending in “i” + a small ゃ, ゅ or ょ: き + ゃ = きゃ (kya).',
+    ),
+  })[g]
 
 export default function EcranTableau() {
   const [alphabet, setAlphabet] = useState<Alphabet>('hiragana')
@@ -33,7 +44,7 @@ export default function EcranTableau() {
 
   return (
     <>
-      <EnTete titre="Tableau des kana" retour="kana" />
+      <EnTete titre={t('Tableau des kana', 'Kana chart')} retour="kana" />
       <main className={`contenu${selection ? ' contenu-avec-fiche' : ''}`}>
         <AlerteVoix etat={etatVoix} />
         <DiagnosticSon />
@@ -55,14 +66,16 @@ export default function EcranTableau() {
         </div>
 
         <p className="astuce">
-          Touche un kana pour l'entendre. En vert : les kana que tu as appris. Un point bleu = une
-          remarque à lire.
+          {t(
+            "Touche un kana pour l'entendre. En vert : les kana que tu as appris. Un point bleu = une remarque à lire.",
+            'Tap a kana to hear it. In green: the kana you have learned. A blue dot = a note to read.',
+          )}
         </p>
 
         {PAQUETS.filter((p) => p.alphabet === alphabet).map((p) => (
           <section key={p.titre} className="section-tableau">
-            <h2 className="section-titre">{p.titre}</h2>
-            <p className="section-explication">{EXPLICATIONS[p.groupe]}</p>
+            <h2 className="section-titre">{t(p.titre, p.titreEn)}</h2>
+            <p className="section-explication">{explication(p.groupe)}</p>
             <GrilleKana
               lignes={p.lignes}
               selectionId={selectionId}
@@ -72,19 +85,23 @@ export default function EcranTableau() {
           </section>
         ))}
 
-        <h2 className="titre-section">C'est quoi, les kana ?</h2>
+        <h2 className="titre-section">{t("C'est quoi, les kana ?", 'What are kana?')}</h2>
         <p className="intro">
-          Le japonais utilise deux alphabets de sons, les <strong>kana</strong>. Chacun a 46
-          caractères de base.
+          {t(
+            'Le japonais utilise deux alphabets de sons, les kana. Chacun a 46 caractères de base.',
+            'Japanese uses two sound alphabets, the kana. Each has 46 basic characters.',
+          )}
         </p>
         <ul className="explications">
           <li>
-            <span className="jp">ひらがな</span> <strong>hiragana</strong> : les mots japonais et la
-            grammaire.
+            <span className="jp">ひらがな</span> <strong>hiragana</strong> :{' '}
+            {t('les mots japonais et la grammaire.', 'Japanese words and grammar.')}
           </li>
           <li>
-            <span className="jp">カタカナ</span> <strong>katakana</strong> : les mots venus d'autres
-            langues, comme <span className="jp">コンビニ</span> (konbini, la supérette).
+            <span className="jp">カタカナ</span> <strong>katakana</strong> :{' '}
+            {t("les mots venus d'autres langues, comme", 'words from other languages, like')}{' '}
+            <span className="jp">コンビニ</span>{' '}
+            {t('(konbini, la supérette).', '(konbini, the convenience store).')}
           </li>
         </ul>
       </main>
@@ -95,7 +112,7 @@ export default function EcranTableau() {
             type="button"
             className="fiche-fermer"
             onClick={() => setSelectionId(undefined)}
-            aria-label="Fermer"
+            aria-label={t('Fermer', 'Close')}
           >
             ×
           </button>
@@ -105,17 +122,21 @@ export default function EcranTableau() {
             </span>
             <span className="fiche-romaji">{selection.romaji}</span>
           </div>
-          {selection.remarque && <p className="fiche-remarque">{selection.remarque}</p>}
+          {selection.remarque && (
+            <p className="fiche-remarque">
+              {t(selection.remarque, selection.remarqueEn ?? selection.remarque)}
+            </p>
+          )}
           <div className="fiche-boutons">
             <button type="button" className="bouton" onClick={() => parler(selection.kana)}>
-              🔊 Réécouter
+              🔊 {t('Réécouter', 'Play again')}
             </button>
             <button
               type="button"
               className="bouton bouton-secondaire"
               onClick={() => parler(selection.kana, { lent: true })}
             >
-              🐢 Lentement
+              🐢 {t('Lentement', 'Slowly')}
             </button>
           </div>
         </aside>

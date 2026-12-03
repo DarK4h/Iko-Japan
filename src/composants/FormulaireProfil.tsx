@@ -251,7 +251,7 @@ export default function FormulaireProfil({
                   onClick={() => basculer(p.titre)}
                 >
                   {connus.has(p.titre) && <span aria-hidden="true">✓ </span>}
-                  {p.titre}
+                  {t(p.titre, p.titreEn)}
                 </button>
               ))}
             </div>

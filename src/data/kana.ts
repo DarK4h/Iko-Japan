@@ -5,13 +5,15 @@
 // sans toucher au reste du code.
 //
 // Chaque tableau reprend les lignes du tableau traditionnel japonais.
-// Une case s'écrit ['kana', 'romaji'] ou ['kana', 'romaji', 'remarque'].
+// Une case s'écrit ['kana', 'romaji'] ou ['kana', 'romaji', 'remarque', 'remarque en anglais'].
 // « null » = case vide (par exemple entre や et ゆ).
 //
 // Romaji : système Hepburn (celui des gares et des panneaux au Japon).
 // ============================================================
 
-export type Case = readonly [kana: string, romaji: string, remarque?: string] | null
+export type Case =
+  | readonly [kana: string, romaji: string, remarque?: string, remarqueEn?: string]
+  | null
 
 export type Ligne = {
   nom: string // nom de la ligne, d'après son premier son : 'a', 'ka', 'sa'…
@@ -30,10 +32,10 @@ export const HIRAGANA_BASE: Ligne[] = [
   {
     nom: 'ha',
     cases: [
-      ['は', 'ha', 'Se prononce « wa » quand il sert de particule (こんにちは, konnichiwa).'],
+      ['は', 'ha', 'Se prononce « wa » quand il sert de particule (こんにちは, konnichiwa).', 'Pronounced “wa” when used as a particle (こんにちは, konnichiwa).'],
       ['ひ', 'hi'],
-      ['ふ', 'fu', 'Entre « fou » et « hou » : on souffle entre les lèvres, sans toucher les dents.'],
-      ['へ', 'he', 'Se prononce « e » quand il sert de particule (direction).'],
+      ['ふ', 'fu', 'Entre « fou » et « hou » : on souffle entre les lèvres, sans toucher les dents.', 'Between “f” and “h”: blow air between your lips, without touching your teeth.'],
+      ['へ', 'he', 'Se prononce « e » quand il sert de particule (direction).', 'Pronounced “e” when used as a particle (direction).'],
       ['ほ', 'ho'],
     ],
   },
@@ -42,7 +44,7 @@ export const HIRAGANA_BASE: Ligne[] = [
   {
     nom: 'ra',
     cases: [
-      ['ら', 'ra', 'Le « r » japonais est roulé très légèrement, entre « r » et « l ».'],
+      ['ら', 'ra', 'Le « r » japonais est roulé très légèrement, entre « r » et « l ».', 'The Japanese “r” is a light tap, between “r” and “l”.'],
       ['り', 'ri'],
       ['る', 'ru'],
       ['れ', 're'],
@@ -56,10 +58,10 @@ export const HIRAGANA_BASE: Ligne[] = [
       null,
       null,
       null,
-      ['を', 'o', 'Se prononce « o ». Souvent écrit « wo ». Sert presque uniquement de particule.'],
+      ['を', 'o', 'Se prononce « o ». Souvent écrit « wo ». Sert presque uniquement de particule.', 'Pronounced “o”. Often written “wo”. Used almost only as a particle.'],
     ],
   },
-  { nom: 'n', cases: [['ん', 'n', 'Seul kana fait d’une consonne seule.'], null, null, null, null] },
+  { nom: 'n', cases: [['ん', 'n', 'Seul kana fait d’une consonne seule.', 'The only kana made of a consonant on its own.'], null, null, null, null] },
 ]
 
 // 25 hiragana avec dakuten ゛ (son « sonore » : les cordes vocales vibrent) ou handakuten ゜ (ligne pa)
@@ -70,8 +72,8 @@ export const HIRAGANA_DAKUTEN: Ligne[] = [
     nom: 'da',
     cases: [
       ['だ', 'da'],
-      ['ぢ', 'ji', 'Rare : se prononce comme じ, qu’on utilise presque toujours.'],
-      ['づ', 'zu', 'Rare : se prononce comme ず, qu’on utilise presque toujours.'],
+      ['ぢ', 'ji', 'Rare : se prononce comme じ, qu’on utilise presque toujours.', 'Rare: pronounced like じ, which is used almost always.'],
+      ['づ', 'zu', 'Rare : se prononce comme ず, qu’on utilise presque toujours.', 'Rare: pronounced like ず, which is used almost always.'],
       ['で', 'de'],
       ['ど', 'do'],
     ],
@@ -105,10 +107,10 @@ export const KATAKANA_BASE: Ligne[] = [
     nom: 'sa',
     cases: [
       ['サ', 'sa'],
-      ['シ', 'shi', 'Ne pas confondre avec ツ (tsu) : les petits traits de シ sont plutôt à plat, sur la gauche.'],
+      ['シ', 'shi', 'Ne pas confondre avec ツ (tsu) : les petits traits de シ sont plutôt à plat, sur la gauche.', 'Don’t mix it up with ツ (tsu): the small strokes of シ are rather flat, on the left.'],
       ['ス', 'su'],
       ['セ', 'se'],
-      ['ソ', 'so', 'Ne pas confondre avec ン (n) : le trait long de ソ part du haut vers le bas.'],
+      ['ソ', 'so', 'Ne pas confondre avec ン (n) : le trait long de ソ part du haut vers le bas.', 'Don’t mix it up with ン (n): the long stroke of ソ goes from top to bottom.'],
     ],
   },
   {
@@ -116,7 +118,7 @@ export const KATAKANA_BASE: Ligne[] = [
     cases: [
       ['タ', 'ta'],
       ['チ', 'chi'],
-      ['ツ', 'tsu', 'Ne pas confondre avec シ (shi) : les petits traits de ツ sont plutôt verticaux, en haut.'],
+      ['ツ', 'tsu', 'Ne pas confondre avec シ (shi) : les petits traits de ツ sont plutôt verticaux, en haut.', 'Don’t mix it up with シ (shi): the small strokes of ツ are rather vertical, at the top.'],
       ['テ', 'te'],
       ['ト', 'to'],
     ],
@@ -128,12 +130,12 @@ export const KATAKANA_BASE: Ligne[] = [
   { nom: 'ra', cases: [['ラ', 'ra'], ['リ', 'ri'], ['ル', 'ru'], ['レ', 're'], ['ロ', 'ro']] },
   {
     nom: 'wa',
-    cases: [['ワ', 'wa'], null, null, null, ['ヲ', 'o', 'Très rare en katakana.']],
+    cases: [['ワ', 'wa'], null, null, null, ['ヲ', 'o', 'Très rare en katakana.', 'Very rare in katakana.']],
   },
   {
     nom: 'n',
     cases: [
-      ['ン', 'n', 'Ne pas confondre avec ソ (so) : le trait long de ン part du bas vers le haut.'],
+      ['ン', 'n', 'Ne pas confondre avec ソ (so) : le trait long de ン part du bas vers le haut.', 'Don’t mix it up with ソ (so): the long stroke of ン goes from bottom to top.'],
       null,
       null,
       null,
@@ -150,8 +152,8 @@ export const KATAKANA_DAKUTEN: Ligne[] = [
     nom: 'da',
     cases: [
       ['ダ', 'da'],
-      ['ヂ', 'ji', 'Rare : se prononce comme ジ, qu’on utilise presque toujours.'],
-      ['ヅ', 'zu', 'Rare : se prononce comme ズ, qu’on utilise presque toujours.'],
+      ['ヂ', 'ji', 'Rare : se prononce comme ジ, qu’on utilise presque toujours.', 'Rare: pronounced like ジ, which is used almost always.'],
+      ['ヅ', 'zu', 'Rare : se prononce comme ズ, qu’on utilise presque toujours.', 'Rare: pronounced like ズ, which is used almost always.'],
       ['デ', 'de'],
       ['ド', 'do'],
     ],

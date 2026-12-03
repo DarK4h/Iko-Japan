@@ -8,6 +8,7 @@ import { ORDRE_APPRENTISSAGE, PAQUETS } from '../kana'
 import { idsDuPaquet } from '../niveau'
 import { kanaAReviser, lireProgression } from '../progression'
 import { formatDuree, msAvantMinuit, useMaintenant } from '../temps'
+import { t } from '../langue'
 
 export default function EcranKana() {
   const maintenant = useMaintenant(30_000) // mis à jour toutes les 30 s
@@ -15,16 +16,17 @@ export default function EcranKana() {
   const appris = new Set(progression.appris)
 
   const nbRevisions = kanaAReviser(progression).length
-  const revisions = nbRevisions > 0 ? `🔁 ${nbRevisions} à réviser · ` : ''
+  const revisions = nbRevisions > 0 ? `🔁 ${nbRevisions} ${t('à réviser', 'to review')} · ` : ''
 
   let descriptionDuJour: string
-  if (progression.lot.length === 0) descriptionDuJour = `${revisions}Tous les kana sont appris 🎉`
+  if (progression.lot.length === 0)
+    descriptionDuJour = `${revisions}${t('Tous les kana sont appris', 'All kana learned')} 🎉`
   else if (progression.lotTermine)
     descriptionDuJour = nbRevisions
-      ? `${revisions}nouveaux kana déjà faits ✓`
-      : `Fait ✓ · prochains dans ${formatDuree(msAvantMinuit(maintenant), false)}`
+      ? `${revisions}${t('nouveaux kana déjà faits', 'new kana already done')} ✓`
+      : `${t('Fait', 'Done')} ✓ · ${t('prochains dans', 'next in')} ${formatDuree(msAvantMinuit(maintenant), false)}`
   else
-    descriptionDuJour = `${revisions}${progression.lot.length} nouveaux kana : ${progression.lot.join(' ')}`
+    descriptionDuJour = `${revisions}${progression.lot.length} ${t('nouveaux kana', 'new kana')} : ${progression.lot.join(' ')}`
 
   return (
     <>
@@ -33,21 +35,22 @@ export default function EcranKana() {
         <nav className="liste-cartes">
           <CarteMenu
             icone="☀"
-            titre="Mes kana du jour"
+            titre={t('Mes kana du jour', 'My kana of the day')}
             description={descriptionDuJour}
             vers="jour"
           />
           <CarteMenu
             icone="表"
-            titre="Tableau"
-            description="Tous les kana, avec le son"
+            titre={t('Tableau', 'Chart')}
+            description={t('Tous les kana, avec le son', 'All the kana, with audio')}
             vers="tableau"
           />
         </nav>
 
         <section className="bloc">
           <h2 className="bloc-titre">
-            Ta progression : {appris.size} / {ORDRE_APPRENTISSAGE.length} kana
+            {t('Ta progression', 'Your progress')} : {appris.size} / {ORDRE_APPRENTISSAGE.length}{' '}
+            kana
           </h2>
           <ol className="liste-paquets">
             {PAQUETS.map((p) => {
@@ -55,7 +58,7 @@ export default function EcranKana() {
               const faits = ids.filter((id) => appris.has(id)).length
               return (
                 <li key={p.titre}>
-                  <span>{p.titre}</span>
+                  <span>{t(p.titre, p.titreEn)}</span>
                   <span className="nombre">
                     {faits} / {ids.length}
                   </span>

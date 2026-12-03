@@ -5,6 +5,7 @@ import { SITUATIONS } from '../data/phrases'
 import { THEMES } from '../data/vocabulaire'
 import { lireVocab } from '../flashcards'
 import { lienVers } from '../navigation'
+import { t } from '../langue'
 
 export default function EcranVocabulaire({ source }: { source: 'vocabulaire' | 'phrases' }) {
   const vocabulaire = source === 'vocabulaire'
@@ -13,24 +14,40 @@ export default function EcranVocabulaire({ source }: { source: 'vocabulaire' | '
 
   return (
     <>
-      <EnTete titre={vocabulaire ? 'Vocabulaire' : 'Phrases utiles'} retour="apprendre" />
+      <EnTete
+        titre={vocabulaire ? t('Vocabulaire', 'Vocabulary') : t('Phrases utiles', 'Useful phrases')}
+        retour="apprendre"
+      />
       <main className="contenu">
         <p className="intro">
           {vocabulaire
-            ? 'Les mots de survie, rangés par situation. Ajoute un thème à tes flashcards pour le réviser chaque jour.'
-            : 'Des phrases toutes faites pour les situations du quotidien, à écouter ou à montrer.'}
+            ? t(
+                'Les mots de survie, rangés par situation. Ajoute un thème à tes flashcards pour le réviser chaque jour.',
+                'Survival words, sorted by situation. Add a topic to your flashcards to review it every day.',
+              )
+            : t(
+                'Des phrases toutes faites pour les situations du quotidien, à écouter ou à montrer.',
+                'Ready-made phrases for everyday situations, to listen to or show.',
+              )}
         </p>
         <nav className="liste-cartes">
-          {liste.map((t) => (
-            <a key={t.id} className="carte" href={lienVers(vocabulaire ? 'theme' : 'situation', t.id)}>
+          {liste.map((th) => (
+            <a
+              key={th.id}
+              className="carte"
+              href={lienVers(vocabulaire ? 'theme' : 'situation', th.id)}
+            >
               <span className="carte-icone" aria-hidden="true">
-                {t.icone}
+                {th.icone}
               </span>
               <span className="carte-texte">
-                <span className="carte-titre">{t.titre}</span>
+                <span className="carte-titre">{t(th.titre, th.titreEn ?? th.titre)}</span>
                 <span className="carte-description">
-                  {t.description} · {t.mots.length} {vocabulaire ? 'mots' : 'phrases'}
-                  {vocabulaire && dansRevisions.has(t.id) ? ' · 🃏 en révision' : ''}
+                  {t(th.description, th.descriptionEn ?? th.description)} · {th.mots.length}{' '}
+                  {vocabulaire ? t('mots', 'words') : t('phrases', 'phrases')}
+                  {vocabulaire && dansRevisions.has(th.id)
+                    ? ` · 🃏 ${t('en révision', 'in review')}`
+                    : ''}
                 </span>
               </span>
               <span className="carte-fleche" aria-hidden="true">

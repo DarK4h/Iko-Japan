@@ -12,17 +12,20 @@ import { THEMES, type Mot } from '../data/vocabulaire'
 import { ajouterTheme, lireVocab, retirerTheme } from '../flashcards'
 import { lienVers, parametreEcran } from '../navigation'
 import { enregistrerAffichage, lireAffichage, type Affichage } from '../vocabulaire'
+import { t } from '../langue'
 
 export function CarteMot({ mot, affichage }: { mot: Mot; affichage: Affichage }) {
   const principal = affichage === 'romaji' ? mot.romaji : mot.kana
   const secondaire = affichage === 'romaji' ? mot.kana : mot.romaji
+  // Traduction dans la langue de l'appli (en français si l'anglais n'existe pas encore)
+  const traduction = t(mot.fr, mot.en ?? mot.fr)
   return (
     <li className="mot">
       <button
         type="button"
         className="mot-ecouter"
         onClick={() => parler(mot.kana)}
-        aria-label={`Écouter : ${mot.romaji}, ${mot.fr}`}
+        aria-label={`${t('Écouter', 'Listen')} : ${mot.romaji}, ${traduction}`}
       >
         <span className="mot-textes">
           <span className="mot-principal" lang={affichage === 'kana' ? 'ja' : undefined}>
@@ -36,13 +39,13 @@ export function CarteMot({ mot, affichage }: { mot: Mot; affichage: Affichage })
               </span>
             )}
           </span>
-          <span className="mot-fr">{mot.fr}</span>
+          <span className="mot-fr">{traduction}</span>
         </span>
         <IconVolume className="mot-icone" size={26} aria-hidden="true" />
       </button>
-      {mot.note && <p className="mot-note">{mot.note}</p>}
+      {mot.note && <p className="mot-note">{t(mot.note, mot.noteEn ?? mot.note)}</p>}
       <button type="button" className="mot-lent" onClick={() => parler(mot.kana, { lent: true })}>
-        Écouter lentement
+        {t('Écouter lentement', 'Listen slowly')}
       </button>
     </li>
   )
@@ -62,29 +65,37 @@ function BoutonRevisions({ themeId }: { themeId: string }) {
           setAjoute(true)
         }}
       >
-        Ajouter ce thème à mes flashcards
+        {t('Ajouter ce thème à mes flashcards', 'Add this topic to my flashcards')}
       </button>
     )
   }
   return (
     <div className="revisions-ajoute">
       <p>
-        <IconCheck size={20} aria-hidden="true" /> Ce thème est dans tes flashcards.
+        <IconCheck size={20} aria-hidden="true" />{' '}
+        {t('Ce thème est dans tes flashcards.', 'This topic is in your flashcards.')}
       </p>
       <a className="bouton bouton-large" href={lienVers('flashcards')}>
-        Réviser maintenant
+        {t('Réviser maintenant', 'Review now')}
       </a>
       <button
         type="button"
         className="bouton-texte bouton-danger"
         onClick={() => {
-          if (window.confirm('Retirer ce thème de tes flashcards ? Ta progression sur ces mots sera effacée.')) {
+          if (
+            window.confirm(
+              t(
+                'Retirer ce thème de tes flashcards ? Ta progression sur ces mots sera effacée.',
+                'Remove this topic from your flashcards? Your progress on these words will be erased.',
+              ),
+            )
+          ) {
             retirerTheme(themeId)
             setAjoute(false)
           }
         }}
       >
-        Retirer de mes flashcards
+        {t('Retirer de mes flashcards', 'Remove from my flashcards')}
       </button>
     </div>
   )
@@ -105,9 +116,16 @@ export default function EcranTheme({ source }: { source: 'vocabulaire' | 'phrase
   if (!theme) {
     return (
       <>
-        <EnTete titre={source === 'vocabulaire' ? 'Vocabulaire' : 'Phrases'} retour={retour} />
+        <EnTete
+          titre={
+            source === 'vocabulaire' ? t('Vocabulaire', 'Vocabulary') : t('Phrases', 'Phrases')
+          }
+          retour={retour}
+        />
         <main className="contenu">
-          <p className="intro">Ce thème n'existe pas (ou plus).</p>
+          <p className="intro">
+            {t("Ce thème n'existe pas (ou plus).", 'This topic doesn’t exist (anymore).')}
+          </p>
         </main>
       </>
     )
@@ -115,18 +133,22 @@ export default function EcranTheme({ source }: { source: 'vocabulaire' | 'phrase
 
   return (
     <>
-      <EnTete titre={theme.titre} retour={retour} />
+      <EnTete titre={t(theme.titre, theme.titreEn ?? theme.titre)} retour={retour} />
       <main className="contenu">
         <AlerteVoix etat={etatVoix} />
         <DiagnosticSon />
-        <div className="choix-segment choix-segment-large" role="group" aria-label="Écrire en gros">
+        <div
+          className="choix-segment choix-segment-large"
+          role="group"
+          aria-label={t('Écrire en gros', 'Show in large')}
+        >
           <button
             type="button"
             className={`segment ${affichage === 'romaji' ? 'segment-actif' : ''}`}
             aria-pressed={affichage === 'romaji'}
             onClick={() => choisir('romaji')}
           >
-            Romaji en gros
+            {t('Romaji en gros', 'Large romaji')}
           </button>
           <button
             type="button"
@@ -134,7 +156,7 @@ export default function EcranTheme({ source }: { source: 'vocabulaire' | 'phrase
             aria-pressed={affichage === 'kana'}
             onClick={() => choisir('kana')}
           >
-            Kana en gros
+            {t('Kana en gros', 'Large kana')}
           </button>
         </div>
 
@@ -148,8 +170,10 @@ export default function EcranTheme({ source }: { source: 'vocabulaire' | 'phrase
           <BoutonRevisions themeId={theme.id} />
         ) : (
           <p className="astuce">
-            Touche une phrase pour l'entendre. Astuce : montre l'écran à ton interlocuteur, le
-            japonais est écrit juste en dessous.
+            {t(
+              "Touche une phrase pour l'entendre. Astuce : montre l'écran à ton interlocuteur, le japonais est écrit juste en dessous.",
+              'Tap a phrase to hear it. Tip: show the screen to the person you’re talking to, the Japanese is written right below.',
+            )}
           </p>
         )}
       </main>
