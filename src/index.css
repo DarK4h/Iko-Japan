@@ -1841,6 +1841,41 @@ a.tuile:active {
   font-weight: 600;
 }
 
+/* Champ mot de passe avec le bouton « Voir » à droite, dans le champ */
+.champ-mdp {
+  position: relative;
+  display: block;
+}
+
+.champ-mdp .champ-texte {
+  padding-right: 92px;
+}
+
+.champ-mdp-voir {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--bordure);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--texte);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.champ-mdp-voir[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 /* Règles du mot de passe, cochées en direct sous le champ */
 .regles-mdp {
   display: flex;

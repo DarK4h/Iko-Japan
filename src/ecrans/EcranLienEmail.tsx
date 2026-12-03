@@ -17,6 +17,7 @@ import { t } from '../langue'
 import type { Ecran } from '../navigation'
 import { motDePasseValide } from '../compte/motDePasse'
 import ReglesMotDePasse from '../composants/ReglesMotDePasse'
+import ChampMotDePasse from '../composants/ChampMotDePasse'
 
 export type LienEmail = { mode: string; code: string }
 
@@ -226,13 +227,11 @@ function NouveauMotDePasse({
         <input type="email" value={email} autoComplete="username" readOnly hidden />
         <label className="champ-doc">
           <span className="champ-doc-libelle">{t('Nouveau mot de passe', 'New password')}</span>
-          <input
-            className="champ-texte"
-            type="password"
+          <ChampMotDePasse
             autoComplete="new-password"
             value={nouveau}
-            onChange={(e) => setNouveau(e.target.value)}
-            aria-describedby="regles-mdp-nouveau"
+            onChange={setNouveau}
+            describedBy="regles-mdp-nouveau"
           />
           <ReglesMotDePasse motDePasse={nouveau} id="regles-mdp-nouveau" />
         </label>

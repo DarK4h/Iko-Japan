@@ -37,6 +37,7 @@ import { EVENEMENT_MODIFICATION } from '../compte/modifications'
 import { langue, localeDates, t } from '../langue'
 import { motDePasseValide } from '../compte/motDePasse'
 import ReglesMotDePasse from '../composants/ReglesMotDePasse'
+import ChampMotDePasse from '../composants/ChampMotDePasse'
 
 function CeQuiEstEnLigne() {
   return (
@@ -611,13 +612,11 @@ function Connexion({
         </label>
         <label className="champ-doc">
           <span className="champ-doc-libelle">{t('Mot de passe', 'Password')}</span>
-          <input
-            className="champ-texte"
-            type="password"
+          <ChampMotDePasse
             autoComplete={mode === 'creation' ? 'new-password' : 'current-password'}
             value={motDePasse}
-            onChange={(e) => setMotDePasse(e.target.value)}
-            aria-describedby={mode === 'creation' ? 'regles-mdp-compte' : undefined}
+            onChange={setMotDePasse}
+            describedBy={mode === 'creation' ? 'regles-mdp-compte' : undefined}
           />
           {mode === 'creation' && (
             <ReglesMotDePasse motDePasse={motDePasse} id="regles-mdp-compte" />

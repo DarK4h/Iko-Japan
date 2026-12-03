@@ -14,6 +14,7 @@ import {
 import { remettreProgressionAZero, supprimerDonneesEnLigne } from '../compte/synchro'
 import { effacerCeTelephone } from '../effacer'
 import { langue, t } from '../langue'
+import ChampMotDePasse from './ChampMotDePasse'
 
 // Le mot à taper pour confirmer, dans la langue de l'appli
 const motATaper = () => t('SUPPRIMER', 'DELETE')
@@ -302,13 +303,7 @@ function ConfirmerSuppression({
           <span className="champ-doc-aide">
             {t('Par sécurité, on te le redemande.', 'For security, we ask for it again.')}
           </span>
-          <input
-            className="champ-texte"
-            type="password"
-            autoComplete="current-password"
-            value={secret}
-            onChange={(e) => setSecret(e.target.value)}
-          />
+          <ChampMotDePasse autoComplete="current-password" value={secret} onChange={setSecret} />
         </label>
       )}
       {motDePasse === false && (
