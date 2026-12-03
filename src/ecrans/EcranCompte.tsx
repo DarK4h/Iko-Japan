@@ -21,7 +21,13 @@ import {
 } from '../compte/compte'
 import { lienVers } from '../navigation'
 import { lireProfil } from '../profil'
-import { EVENEMENT_ETAT, lireEtatSynchro } from '../compte/synchro'
+import {
+  EVENEMENT_ETAT,
+  envoyerAvantDeconnexion,
+  lireEtatSynchro,
+  synchroniserMaintenant,
+} from '../compte/synchro'
+import { effacerCeTelephone } from '../effacer'
 import { EVENEMENT_MODIFICATION } from '../compte/modifications'
 
 function CeQuiEstEnLigne() {
@@ -46,15 +52,28 @@ function CeQuiEstEnLigne() {
   )
 }
 
+// Écran de chargement en cours. Gardé aussi hors de l'écran : à la connexion depuis le tout
+// premier écran, l'appli recrée l'écran Compte quand la progression arrive, et il doit
+// réafficher le chargement jusqu'au rechargement.
+let chargementEnCours: string | null = null
+
 // « bienvenue » : ouvert depuis le tout premier écran, avant le questionnaire.
 export default function EcranCompte({ bienvenue = false }: { bienvenue?: boolean }) {
   const etat = useCompte()
   const pseudo = lireProfil()?.pseudo
   // true juste après la création du compte : on affiche la carte « Compte créé ! ».
   const [compteCree, setCompteCree] = useState(false)
+  // Texte de l'écran de chargement (connexion, déconnexion). Gardé ici, dans l'écran entier :
+  // le bouton qui l'affiche disparaît dès que l'état du compte change.
+  const [chargement, setChargementEcran] = useState<string | null>(() => chargementEnCours)
+  function setChargement(texte: string | null) {
+    chargementEnCours = texte
+    setChargementEcran(texte)
+  }
 
   return (
     <>
+      {chargement && <Chargement texte={chargement} />}
       {compteCree && etat.statut === 'connecte' && (
         <CompteCree email={etat.utilisateur.email} bienvenue={bienvenue} />
       )}
@@ -75,7 +94,7 @@ export default function EcranCompte({ bienvenue = false }: { bienvenue?: boolean
               Le compte est facultatif : sans compte, tout reste sur ce téléphone et marche hors
               ligne.
             </p>
-            <Connexion onCompteCree={() => setCompteCree(true)} />
+            <Connexion onCompteCree={() => setCompteCree(true)} onChargement={setChargement} />
             <CeQuiEstEnLigne />
           </>
         )}
@@ -119,7 +138,7 @@ export default function EcranCompte({ bienvenue = false }: { bienvenue?: boolean
               <EtatSynchro />
             )}
             <CeQuiEstEnLigne />
-            <BoutonDeconnexion />
+            <BoutonDeconnexion onChargement={setChargement} />
           </>
         )}
       </main>
@@ -195,34 +214,97 @@ function EtatSynchro() {
   )
 }
 
-function BoutonDeconnexion() {
-  const [enCours, setEnCours] = useState(false)
+// Écran de chargement plein écran (connexion, déconnexion)
+function Chargement({ texte }: { texte: string }) {
   return (
-    <button
-      type="button"
-      className="bouton bouton-secondaire bouton-large"
-      disabled={enCours}
-      onClick={async () => {
-        setEnCours(true)
-        try {
-          await deconnecter()
-        } finally {
-          setEnCours(false)
-        }
-      }}
-    >
-      Se déconnecter
-    </button>
+    <div className="chargement" role="status" aria-live="polite">
+      <div className="chargement-rond" aria-hidden="true" />
+      <p>{texte}</p>
+    </div>
   )
 }
 
-function Connexion({ onCompteCree }: { onCompteCree: () => void }) {
+// Recharge l'appli sur l'accueil, après au moins ~1 s d'écran de chargement
+async function rechargerApres(debut: number) {
+  const reste = 1000 - (Date.now() - debut)
+  if (reste > 0) await new Promise((r) => setTimeout(r, reste))
+  history.replaceState(null, '', lienVers('accueil'))
+  window.location.reload()
+}
+
+// Se déconnecter : on envoie d'abord ce qui reste, puis on efface la progression de cet
+// appareil (elle est en ligne) et l'appli repart comme au premier jour.
+// Les documents (visa, carte de résident, photos), jamais envoyés en ligne, restent ici.
+function BoutonDeconnexion({ onChargement }: { onChargement: (t: string | null) => void }) {
+  const [enCours, setEnCours] = useState(false)
+  const [erreur, setErreur] = useState<string | null>(null)
+
+  async function seDeconnecter() {
+    const debut = Date.now()
+    setErreur(null)
+    setEnCours(true)
+    onChargement('Déconnexion…')
+    try {
+      if (!(await envoyerAvantDeconnexion())) {
+        onChargement(null)
+        setErreur(
+          'Tes derniers changements ne sont pas encore sauvegardés en ligne. Vérifie ta connexion internet, puis réessaie (sinon ils seraient perdus).',
+        )
+        setEnCours(false)
+        return
+      }
+      await deconnecter()
+      const reste = 1000 - (Date.now() - debut)
+      if (reste > 0) await new Promise((r) => setTimeout(r, reste))
+      await effacerCeTelephone(false) // recharge l'appli
+    } catch (e) {
+      onChargement(null)
+      setErreur(messageErreur(e) ?? 'La déconnexion a échoué. Réessaie.')
+      setEnCours(false)
+    }
+  }
+
+  return (
+    <>
+      {erreur && (
+        <p className="erreur" role="alert">
+          {erreur}
+        </p>
+      )}
+      <button
+        type="button"
+        className="bouton bouton-secondaire bouton-large"
+        disabled={enCours}
+        onClick={seDeconnecter}
+      >
+        Se déconnecter
+      </button>
+    </>
+  )
+}
+
+function Connexion({
+  onCompteCree,
+  onChargement,
+}: {
+  onCompteCree: () => void
+  onChargement: (t: string | null) => void
+}) {
   const [mode, setMode] = useState<'connexion' | 'creation'>('connexion')
   const [email, setEmail] = useState('')
   const [motDePasse, setMotDePasse] = useState('')
   const [erreur, setErreur] = useState<string | null>(null)
   const [info, setInfo] = useState<string | null>(null)
   const [enCours, setEnCours] = useState(false)
+
+  // Connecté à un compte existant : écran de chargement le temps de récupérer la
+  // progression du compte, puis l'appli se recharge pour tout afficher à jour.
+  async function apresConnexion() {
+    const debut = Date.now()
+    onChargement('Connexion… on récupère ta progression')
+    await synchroniserMaintenant()
+    await rechargerApres(debut)
+  }
 
   // Lance une action (connexion…) en gérant le bouton grisé et les messages.
   async function lancer(action: () => Promise<void>, messageOk?: string) {
@@ -246,7 +328,11 @@ function Connexion({ onCompteCree }: { onCompteCree: () => void }) {
         await creerCompteEmail(email, motDePasse)
         onCompteCree()
       })
-    else lancer(() => connecterAvecEmail(email, motDePasse))
+    else
+      lancer(async () => {
+        await connecterAvecEmail(email, motDePasse)
+        await apresConnexion()
+      })
   }
 
   function motDePasseOublie() {
@@ -271,7 +357,9 @@ function Connexion({ onCompteCree }: { onCompteCree: () => void }) {
         disabled={enCours}
         onClick={() =>
           lancer(async () => {
-            if (await connecterAvecGoogle()) onCompteCree() // nouveau compte Google
+            if (await connecterAvecGoogle())
+              onCompteCree() // nouveau compte Google
+            else await apresConnexion()
           })
         }
       >

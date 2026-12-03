@@ -452,6 +452,31 @@ export function surConnexion(id: string): void {
   planifier()
 }
 
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+// Juste après la connexion : attend que Firebase ait prévenu la synchro, puis fait une synchro
+// complète tout de suite (au plus maxMs). L'écran de chargement attend ce moment pour
+// recharger l'appli avec la progression du compte.
+export async function synchroniserMaintenant(maxMs = 10_000): Promise<void> {
+  const fin = Date.now() + maxMs
+  while (!uid && Date.now() < fin) await pause(100)
+  if (!uid) return
+  clearTimeout(minuteur)
+  while (enCours && Date.now() < fin) await pause(200)
+  await avecLimite(Math.max(fin - Date.now(), 1000), synchroniser()).catch(() => {})
+}
+
+// Juste avant la déconnexion : envoie ce qui n'est pas encore en ligne.
+// Renvoie false si des changements n'ont pas pu partir (pas de réseau…).
+export async function envoyerAvantDeconnexion(): Promise<boolean> {
+  if (!uid) return !enAttente()
+  clearTimeout(minuteur)
+  while (enCours) await pause(200)
+  if (!enAttente()) return true
+  await avecLimite(30_000, synchroniser()).catch(() => {})
+  return !enAttente()
+}
+
 export function surDeconnexion(): void {
   uid = null
   clearTimeout(minuteur)

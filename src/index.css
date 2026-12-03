@@ -2955,3 +2955,41 @@ a.tuile:active {
     gap: 12px;
   }
 }
+
+/* ---- Écran de chargement (connexion, déconnexion) ---- */
+.chargement {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: var(--marge);
+  background: var(--fond);
+  color: var(--texte);
+  font-weight: 700;
+  text-align: center;
+}
+
+.chargement-rond {
+  width: 44px;
+  height: 44px;
+  border: 4px solid var(--bordure);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: chargement-tourner 0.8s linear infinite;
+}
+
+@keyframes chargement-tourner {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chargement-rond {
+    animation-duration: 2s;
+  }
+}
