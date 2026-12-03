@@ -23,6 +23,7 @@ import { PAQUETS } from '../kana'
 import { idsDuPaquet, paquetConnuParDefaut } from '../niveau'
 import { dateDuJour } from '../temps'
 import { t } from '../langue'
+import ChoixListe from './ChoixListe'
 
 type Props = {
   initial: Profil | null
@@ -31,6 +32,9 @@ type Props = {
   // (seulement avec avecKana ; dans les réglages, c'est l'écran Connaissances).
   onValider: (p: Profil, kanaConnus: string[]) => void
   avecKana?: boolean
+  // Réglages : les choix (situation, étape, niveau) en lignes compactes qui ouvrent une liste,
+  // sans numéros de question. Le questionnaire de bienvenue garde les grandes cases.
+  compact?: boolean
 }
 
 export default function FormulaireProfil({
@@ -38,6 +42,7 @@ export default function FormulaireProfil({
   texteBouton,
   onValider,
   avecKana = false,
+  compact = false,
 }: Props) {
   const [pseudo, setPseudo] = useState(initial?.pseudo ?? '')
   // Pas de réponse par défaut au premier lancement : chacun choisit sa situation.
@@ -80,6 +85,7 @@ export default function FormulaireProfil({
   const numEtape = 3
   const numDate = 4
   const numNiveau = situation && !resident ? 5 : 3
+  const num = (n: number) => (compact ? '' : `${n}. `)
 
   function choisirEtape(valeur: Etape) {
     setEtape(valeur)
@@ -168,7 +174,8 @@ export default function FormulaireProfil({
     <form className="formulaire" onSubmit={valider} noValidate>
       <fieldset className="question">
         <legend className="question-titre">
-          1. {t("Comment veux-tu qu'on t'appelle ?", 'What should we call you?')}
+          {num(1)}
+          {t("Comment veux-tu qu'on t'appelle ?", 'What should we call you?')}
         </legend>
         <input
           className="champ-texte"
@@ -182,57 +189,84 @@ export default function FormulaireProfil({
         />
       </fieldset>
 
-      <fieldset className="question">
-        <legend className="question-titre">
-          2. {t('Pourquoi vas-tu au Japon ?', 'Why are you going to Japan?')}
-        </legend>
-        <div className="options">
-          {SITUATIONS.map((si) => (
-            <button
-              key={si.id}
-              type="button"
-              className={`option option-detail ${situation === si.id ? 'option-active' : ''}`}
-              aria-pressed={situation === si.id}
-              onClick={() => choisirSituation(si.id)}
-            >
-              <span>{t(si.texte, si.texteEn)}</span>
-              <span className="option-sous-texte">{t(si.detail, si.detailEn)}</span>
-            </button>
-          ))}
-        </div>
-        {!situation && erreur && (
-          <p className="erreur" role="alert">
-            {erreur}
-          </p>
-        )}
-      </fieldset>
-
-      {situation && !resident && (
+      {compact ? (
+        <ChoixListe
+          titre={t('Ma situation', 'My situation')}
+          valeur={situation}
+          onChoisir={choisirSituation}
+          options={SITUATIONS.map((si) => ({
+            id: si.id,
+            texte: t(si.texte, si.texteEn),
+            detail: t(si.detail, si.detailEn),
+          }))}
+        />
+      ) : (
         <fieldset className="question">
           <legend className="question-titre">
-            {numEtape}. {t('Où en es-tu ?', 'Where are you at?')}
+            2. {t('Pourquoi vas-tu au Japon ?', 'Why are you going to Japan?')}
           </legend>
           <div className="options">
-            {etapes.map((et) => (
+            {SITUATIONS.map((si) => (
               <button
-                key={et.id}
+                key={si.id}
                 type="button"
-                className={`option option-detail ${etape === et.id ? 'option-active' : ''}`}
-                aria-pressed={etape === et.id}
-                onClick={() => choisirEtape(et.id)}
+                className={`option option-detail ${situation === si.id ? 'option-active' : ''}`}
+                aria-pressed={situation === si.id}
+                onClick={() => choisirSituation(si.id)}
               >
-                <span>{t(et.texte, et.texteEn)}</span>
-                <span className="option-sous-texte">{t(et.detail, et.detailEn)}</span>
+                <span>{t(si.texte, si.texteEn)}</span>
+                <span className="option-sous-texte">{t(si.detail, si.detailEn)}</span>
               </button>
             ))}
           </div>
+          {!situation && erreur && (
+            <p className="erreur" role="alert">
+              {erreur}
+            </p>
+          )}
         </fieldset>
       )}
+
+      {situation &&
+        !resident &&
+        (compact ? (
+          <ChoixListe
+            titre={t("Où j'en suis", "Where I'm at")}
+            valeur={etape}
+            onChoisir={choisirEtape}
+            options={etapes.map((et) => ({
+              id: et.id,
+              texte: t(et.texte, et.texteEn),
+              detail: t(et.detail, et.detailEn),
+            }))}
+          />
+        ) : (
+          <fieldset className="question">
+            <legend className="question-titre">
+              {num(numEtape)}
+              {t('Où en es-tu ?', 'Where are you at?')}
+            </legend>
+            <div className="options">
+              {etapes.map((et) => (
+                <button
+                  key={et.id}
+                  type="button"
+                  className={`option option-detail ${etape === et.id ? 'option-active' : ''}`}
+                  aria-pressed={etape === et.id}
+                  onClick={() => choisirEtape(et.id)}
+                >
+                  <span>{t(et.texte, et.texteEn)}</span>
+                  <span className="option-sous-texte">{t(et.detail, et.detailEn)}</span>
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        ))}
 
       {situation && !resident && (
         <fieldset className="question">
           <legend className="question-titre">
-            {numDate}.{' '}
+            {num(numDate)}
             {auJapon
               ? t("Ton jour d'arrivée au Japon", 'The day you arrived in Japan')
               : etape === 'dossier'
@@ -278,53 +312,62 @@ export default function FormulaireProfil({
         </fieldset>
       )}
 
-      <fieldset className="question">
-        <legend className="question-titre">
-          {numNiveau}.{' '}
-          {t('As-tu déjà commencé le japonais ?', 'Have you started learning Japanese?')}
-        </legend>
-        <div className="options">
-          {NIVEAUX.map((n) => (
-            <button
-              key={n.id}
-              type="button"
-              className={`option ${niveau === n.id ? 'option-active' : ''}`}
-              aria-pressed={niveau === n.id}
-              onClick={() => choisirNiveau(n.id)}
-            >
-              {t(n.texte, n.texteEn)}
-            </button>
-          ))}
-        </div>
-        <p className="astuce">
-          {t(
-            "L'appli est pensée pour les débutants : pas encore de cours plus poussés (kanji, grammaire).",
-            'The app is made for beginners: no advanced lessons yet (kanji, grammar).',
-          )}
-        </p>
-
-        {avecKana && niveau !== 'aucun' && (
-          <div className="kana-connus">
-            <p className="kana-connus-titre">
-              {t('Lesquels connais-tu déjà ?', 'Which ones do you already know?')}
-            </p>
-            <div className="kana-connus-grille">
-              {PAQUETS.map((p) => (
-                <button
-                  key={p.titre}
-                  type="button"
-                  className={`option option-petite ${connus.has(p.titre) ? 'option-active' : ''}`}
-                  aria-pressed={connus.has(p.titre)}
-                  onClick={() => basculer(p.titre)}
-                >
-                  {connus.has(p.titre) && <span aria-hidden="true">✓ </span>}
-                  {t(p.titre, p.titreEn)}
-                </button>
-              ))}
-            </div>
+      {compact ? (
+        <ChoixListe
+          titre={t('Mon japonais', 'My Japanese')}
+          valeur={niveau}
+          onChoisir={choisirNiveau}
+          options={NIVEAUX.map((n) => ({ id: n.id, texte: t(n.texte, n.texteEn) }))}
+        />
+      ) : (
+        <fieldset className="question">
+          <legend className="question-titre">
+            {num(numNiveau)}
+            {t('As-tu déjà commencé le japonais ?', 'Have you started learning Japanese?')}
+          </legend>
+          <div className="options">
+            {NIVEAUX.map((n) => (
+              <button
+                key={n.id}
+                type="button"
+                className={`option ${niveau === n.id ? 'option-active' : ''}`}
+                aria-pressed={niveau === n.id}
+                onClick={() => choisirNiveau(n.id)}
+              >
+                {t(n.texte, n.texteEn)}
+              </button>
+            ))}
           </div>
-        )}
-      </fieldset>
+          <p className="astuce">
+            {t(
+              "L'appli est pensée pour les débutants : pas encore de cours plus poussés (kanji, grammaire).",
+              'The app is made for beginners: no advanced lessons yet (kanji, grammar).',
+            )}
+          </p>
+
+          {avecKana && niveau !== 'aucun' && (
+            <div className="kana-connus">
+              <p className="kana-connus-titre">
+                {t('Lesquels connais-tu déjà ?', 'Which ones do you already know?')}
+              </p>
+              <div className="kana-connus-grille">
+                {PAQUETS.map((p) => (
+                  <button
+                    key={p.titre}
+                    type="button"
+                    className={`option option-petite ${connus.has(p.titre) ? 'option-active' : ''}`}
+                    aria-pressed={connus.has(p.titre)}
+                    onClick={() => basculer(p.titre)}
+                  >
+                    {connus.has(p.titre) && <span aria-hidden="true">✓ </span>}
+                    {t(p.titre, p.titreEn)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </fieldset>
+      )}
 
       <button type="submit" className="bouton bouton-large">
         {texteBouton}

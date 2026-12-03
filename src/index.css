@@ -47,8 +47,9 @@
 
   /* Polices : celles du téléphone, avec des polices japonaises en renfort.
      Aucune police téléchargée : ça marche hors ligne. */
-  --police: system-ui, -apple-system, 'Segoe UI', Roboto, 'Hiragino Sans', 'Noto Sans JP',
-    'Yu Gothic UI', 'Meiryo', sans-serif;
+  --police:
+    system-ui, -apple-system, 'Segoe UI', Roboto, 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI',
+    'Meiryo', sans-serif;
 
   color-scheme: light dark;
   font-family: var(--police);
@@ -883,7 +884,9 @@ a {
   background: var(--surface);
   border: 1px solid var(--bordure);
   border-radius: var(--rayon);
-  transition: transform 0.1s, background 0.1s;
+  transition:
+    transform 0.1s,
+    background 0.1s;
 }
 
 a.carte:active {
@@ -1830,8 +1833,7 @@ a.tuile:active {
   margin-bottom: 24px;
 }
 
-/* Bloc « Affichage » (clair / sombre) : séparé du questionnaire en dessous */
-.reglages-affichage,
+/* Choix de la langue (bienvenue) : séparé de ce qui suit */
 .choix-langue {
   margin-bottom: 24px;
 }
@@ -3316,5 +3318,108 @@ a.tuile:active {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0 16px;
+  }
+}
+
+/* ---- Réglages : choix compacts (une ligne qui ouvre la liste des choix) ---- */
+.reglages-groupe {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.choix-liste {
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.choix-liste-ligne {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 14px 10px 16px;
+  border: 0;
+  background: none;
+  color: var(--texte);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.choix-liste-ligne:active {
+  background: var(--surface-active);
+}
+
+.choix-liste-titre {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+}
+
+.choix-liste-valeur {
+  max-width: 55%;
+  color: var(--texte-doux);
+  text-align: right;
+}
+
+.choix-liste-fleche {
+  flex-shrink: 0;
+  color: var(--texte-doux);
+  transition: transform 0.15s;
+}
+
+.choix-liste-ouvert .choix-liste-fleche {
+  transform: rotate(180deg);
+}
+
+.choix-liste-options {
+  margin: 0;
+  padding: 4px 8px 8px;
+  list-style: none;
+  border-top: 1px solid var(--bordure);
+}
+
+.choix-liste-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 4px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--texte);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.choix-liste-option:active {
+  background: var(--surface-active);
+}
+
+.choix-liste-texte {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.choix-liste-choisi {
+  background: var(--m-apprendre);
+  color: var(--m-apprendre-texte);
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .choix-liste-fleche {
+    transition: none;
   }
 }

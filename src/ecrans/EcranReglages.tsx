@@ -9,9 +9,15 @@ import ZoneDangereuse from '../composants/ZoneDangereuse'
 import { revenir } from '../navigation'
 import { appliquerNiveau } from '../niveau'
 import { estEligible, lireDossier } from '../data/dossierPvt'
-import ChoixLangue from '../composants/ChoixLangue'
-import { t } from '../langue'
-import { avecReglagesGardes, enregistrerProfil, etapeDuProfil, lireProfil } from '../profil'
+import ChoixListe from '../composants/ChoixListe'
+import { LANGUES, langue, t } from '../langue'
+import {
+  avecReglagesGardes,
+  choisirLangue,
+  enregistrerProfil,
+  etapeDuProfil,
+  lireProfil,
+} from '../profil'
 import { choisirTheme, useTheme, type Theme } from '../theme'
 
 const THEMES: { id: Theme; texte: string; texteEn: string }[] = [
@@ -60,28 +66,30 @@ export default function EcranReglages() {
             />
           )}
         </nav>
-        <ChoixLangue className="choix-langue" />
-
-        <fieldset className="question reglages-affichage">
-          <legend className="question-titre">{t('Affichage', 'Display')}</legend>
-          <div className="options">
-            {THEMES.map((th) => (
-              <button
-                key={th.id}
-                type="button"
-                className={`option ${theme === th.id ? 'option-active' : ''}`}
-                aria-pressed={theme === th.id}
-                onClick={() => choisirTheme(th.id)}
-              >
-                {t(th.texte, th.texteEn)}
-              </button>
-            ))}
-          </div>
-        </fieldset>
+        <div className="reglages-groupe">
+          {/* Titre dans les deux langues : on le comprend quelle que soit la langue affichée */}
+          <ChoixListe
+            titre="Langue / Language"
+            valeur={langue()}
+            onChoisir={choisirLangue}
+            options={LANGUES.map((l) => ({ id: l.id, texte: l.texte, lang: l.id }))}
+          />
+          <ChoixListe
+            titre={t('Affichage', 'Display')}
+            valeur={theme}
+            onChoisir={choisirTheme}
+            options={THEMES.map((th) => ({
+              id: th.id,
+              texte: t(th.texte, th.texteEn),
+              court: th.id === 'auto' ? 'Auto' : undefined,
+            }))}
+          />
+        </div>
 
         <FormulaireProfil
           initial={lireProfil()}
           texteBouton={t('Enregistrer', 'Save')}
+          compact
           onValider={(p) => {
             const ancienNiveau = lireProfil()?.niveau ?? null
             // Garde la date du visa, la fin du séjour et la langue (le questionnaire ne les a pas)
