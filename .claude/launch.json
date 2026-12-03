@@ -40,6 +40,15 @@
         "dev:test"
       ],
       "port": 5174
+    },
+    {
+      "name": "telephone",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev:phone"
+      ],
+      "port": 5173
     }
   ]
 }
