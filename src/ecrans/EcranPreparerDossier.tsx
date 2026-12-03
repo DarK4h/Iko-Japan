@@ -7,17 +7,28 @@ import EnTete from '../composants/EnTete'
 import ListeLiens from '../composants/ListeLiens'
 import {
   DOSSIER_VERIFIE_LE,
+  DOSSIER_VERIFIE_LE_EN,
   LIEN_AMBASSADE,
+  LIEN_AMBASSADE_EN,
   LIEN_TUTO_PVTISTES,
-  PIECES_DOSSIER,
+  LIEN_TUTO_PVTISTES_EN,
+  PIECES_DOSSIER as PIECES_FR,
+  PIECES_DOSSIER_EN,
   enregistrerDossier,
   lireDossier,
   nbPiecesPretes,
   type ProgressionDossier,
 } from '../data/dossierPvt'
+import { langue, t, traduire } from '../langue'
 
 export default function EcranPreparerDossier() {
   const [dossier, setDossier] = useState<ProgressionDossier>(lireDossier)
+  // Les pièces dans la langue de l'appli (mêmes identifiants, mêmes adresses de liens)
+  const PIECES_DOSSIER = PIECES_FR.map((p, i) => {
+    const tr = PIECES_DOSSIER_EN[i]
+    if (langue() !== 'en' || !tr) return p
+    return { ...p, ...tr, liens: p.liens && traduire(p.liens, tr.liens ?? []) }
+  })
   const nbPrets = nbPiecesPretes(dossier)
 
   function basculer(id: string) {
@@ -32,11 +43,11 @@ export default function EcranPreparerDossier() {
 
   return (
     <>
-      <EnTete titre="Préparer mon dossier" retour="accueil" />
+      <EnTete titre={t('Préparer mon dossier', 'Prepare my application')} retour="accueil" />
       <main className="contenu">
         <div className="progression">
           <div className="progression-texte">
-            <span>Papiers prêts</span>
+            <span>{t('Papiers prêts', 'Documents ready')}</span>
             <strong>
               {nbPrets} / {PIECES_DOSSIER.length}
             </strong>
@@ -50,8 +61,10 @@ export default function EcranPreparerDossier() {
         </div>
 
         <p className="alerte">
-          Un dossier incomplet est refusé. Le relevé bancaire et le certificat médical doivent dater
-          de moins d'1 mois le jour du dépôt. Ne pas agrafer les feuilles.
+          {t(
+            "Un dossier incomplet est refusé. Le relevé bancaire et le certificat médical doivent dater de moins d'1 mois le jour du dépôt. Ne pas agrafer les feuilles.",
+            'An incomplete application is refused. The bank statement and the medical certificate must be less than 1 month old on the day you apply. Do not staple the sheets.',
+          )}
         </p>
 
         <ol className="etapes">
@@ -62,7 +75,8 @@ export default function EcranPreparerDossier() {
                 <label className="etape-coche">
                   <input type="checkbox" checked={prete} onChange={() => basculer(piece.id)} />
                   <span className="sr-only">
-                    {prete ? 'Prêt' : 'Pas encore prêt'} : {piece.titre}
+                    {prete ? t('Prêt', 'Ready') : t('Pas encore prêt', 'Not ready yet')} :{' '}
+                    {piece.titre}
                   </span>
                 </label>
                 <details className="etape-details">
@@ -75,8 +89,8 @@ export default function EcranPreparerDossier() {
                     <IconChevronDown className="etape-chevron" size={22} aria-hidden="true" />
                   </summary>
                   <div className="etape-contenu">
-                    {piece.textes.map((t) => (
-                      <p key={t}>{t}</p>
+                    {piece.textes.map((tx) => (
+                      <p key={tx}>{tx}</p>
                     ))}
                     {piece.pieges && (
                       <ul className="pieges">
@@ -97,11 +111,17 @@ export default function EcranPreparerDossier() {
         </ol>
 
         <p className="verification">
-          Liste vérifiée le {DOSSIER_VERIFIE_LE} sur la page officielle de l'ambassade (la même pour
-          tous les consulats), avec les conseils de pvtistes.net. Les règles peuvent changer : en
-          cas de doute, c'est la page officielle qui compte.
+          {t(
+            `Liste vérifiée le ${DOSSIER_VERIFIE_LE} sur la page officielle de l'ambassade (la même pour tous les consulats), avec les conseils de pvtistes.net. Les règles peuvent changer : en cas de doute, c'est la page officielle qui compte.`,
+            `List checked on ${DOSSIER_VERIFIE_LE_EN} on the embassy's official page (the same for every consulate), with tips from pvtistes.net. Rules can change: if in doubt, the official page is what counts.`,
+          )}
         </p>
-        <ListeLiens liens={[LIEN_AMBASSADE, LIEN_TUTO_PVTISTES]} />
+        <ListeLiens
+          liens={traduire(
+            [LIEN_AMBASSADE, LIEN_TUTO_PVTISTES],
+            [LIEN_AMBASSADE_EN, LIEN_TUTO_PVTISTES_EN],
+          )}
+        />
       </main>
     </>
   )

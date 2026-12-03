@@ -283,3 +283,154 @@ export function fusionnerDossier(
     dateRdv: a.dateRdv ?? b.dateRdv,
   }
 }
+
+// ============================================================
+//  VERSION ANGLAISE (appli en anglais, voir src/langue.ts)
+// ============================================================
+// Même ordre que les listes françaises. Les adresses des liens et les identifiants
+// restent ceux du français. Ce parcours concerne les Français qui déposent en France :
+// la version anglaise le dit clairement (le choix du pays viendra plus tard).
+
+export const DOSSIER_VERIFIE_LE_EN = '2 December 2026'
+
+export const LIEN_AMBASSADE_EN: Partial<LienUtile> = {
+  nom: 'Working Holiday visa (Embassy of Japan in France, in French)',
+  description: 'The official page: conditions and list of documents, the same for every consulate.',
+}
+
+export const LIEN_TUTO_PVTISTES_EN: Partial<LienUtile> = {
+  nom: 'Japan Working Holiday tutorial (pvtistes.net, in French)',
+  description: 'The step-by-step guide by the Working Holiday community, full of tips.',
+}
+
+export const CRITERES_ELIGIBILITE_EN: Partial<CritereEligibilite>[] = [
+  {
+    texte: 'I am a French citizen',
+    detail: 'This visa is only for French passports. (Other countries: coming later.)',
+  },
+  {
+    texte: 'I will be between 18 and 30 on the day I apply',
+    detail: 'That is, at the latest the day before your 31st birthday. No exceptions.',
+  },
+  {
+    texte: 'I have never had a Japan Working Holiday visa',
+    detail: 'You can only get it once in your life.',
+  },
+  { texte: 'I am leaving without children' },
+  {
+    texte: 'I am in good health',
+    detail: 'A medical certificate will be required for the application.',
+  },
+  {
+    texte: 'I am going mainly to discover Japan',
+    detail:
+      'That’s the idea of the Working Holiday: a holiday, with the option to work to top up your budget.',
+  },
+]
+
+export const ELIGIBILITE_REMARQUE_EN =
+  'If one of your parents is Japanese, write to the embassy first before booking an appointment.'
+
+export const PIECES_DOSSIER_EN: (Partial<Omit<PieceDossier, 'liens'>> & {
+  liens?: Partial<LienUtile>[]
+})[] = [
+  {
+    titre: 'Visa application form',
+    resume: 'In English, filled in by hand or on a computer',
+    textes: [
+      'The official “Application form to enter Japan”, in English. It is also available at the embassy.',
+      'Stuck on a box? Leave it blank: the embassy will help you fill it in on the day you apply.',
+    ],
+    pieges: ['Don’t sign it before applying: you sign it there.'],
+    liens: [
+      {
+        nom: 'Visa application form (embassy)',
+        description: 'Official page to download the form.',
+      },
+    ],
+  },
+  {
+    titre: 'ID photo',
+    resume: '45 × 35 mm, less than 6 months old, glued to the form',
+    textes: [
+      'Standard French size: 45 × 35 mm, facing the camera, whole head, face and eyes towards the lens.',
+      'Good quality (photo booth or photographer), no folds or scratches.',
+    ],
+    pieges: [
+      'It must be GLUED to the form: otherwise, the whole application is refused.',
+      'It must be less than 6 months old.',
+    ],
+  },
+  {
+    titre: 'Passport',
+    resume: 'Original + 1 photocopy of the page with your photo',
+    textes: [
+      'Your valid passport, with at least 2 blank pages.',
+      'Plus a photocopy of the page with your photo.',
+      'pvtistes.net advises a passport valid for your whole Working Holiday: check its expiry date.',
+    ],
+    pieges: [
+      'The embassy keeps your passport during the whole process: no travelling abroad in the meantime.',
+    ],
+  },
+  {
+    titre: 'Proof of funds',
+    resume: 'Bank statement in your name: €4,950 minimum',
+    textes: [
+      'Recommended option: a bank statement (current account or non-locked savings) with your name and a balance of at least €4,950. Nothing else.',
+      'Other option, not recommended by the embassy: €3,100 minimum, plus a return plane ticket covering your stay, plus the statement showing the ticket payment. Buying the ticket doesn’t guarantee the visa.',
+    ],
+    pieges: [
+      'The statement must be less than 1 month old on the day you apply: ask your bank for it shortly before.',
+    ],
+  },
+  {
+    titre: 'Medical certificate',
+    resume: 'Original, saying only that you are in good health',
+    textes: [
+      'An original medical certificate, from a doctor, simply stating that you are in good health. Nothing more.',
+      'Tip from pvtistes.net: book the doctor as soon as you know your application date, waiting times can be long.',
+    ],
+    pieges: ['It must be less than 1 month old on the day you apply: not too early!'],
+  },
+  {
+    titre: 'Cover letter',
+    resume: 'Typed on a computer, preferably in English',
+    textes: [
+      'Explain where your interest in Japan comes from and why you are applying for this visa.',
+      'Preferably in English, French is accepted.',
+    ],
+    pieges: ['A handwritten letter is refused.'],
+  },
+  {
+    titre: 'Travel plan',
+    resume: 'On the official form, typed on a computer',
+    textes: [
+      'Your plan for the year: where you want to go, what you want to see and do. The planned visits must justify a long stay.',
+      'You can use several pages. Preferably in English, French is accepted.',
+      'According to pvtistes.net, it’s the trickiest document and the main reason for refusal: take your time, and plan a budget for the whole year.',
+    ],
+    pieges: ['You must use the official form.', 'Handwritten = refused.'],
+    liens: [
+      {
+        nom: 'Travel plan form (official PDF)',
+        description: 'The template required by the embassy.',
+      },
+    ],
+  },
+  {
+    titre: 'CV',
+    resume: 'Typed on a computer, your own template is accepted',
+    textes: [
+      'Your CV, with your own template or the one offered by the embassy.',
+      'Preferably in English, French is accepted.',
+    ],
+    pieges: ['A handwritten CV is refused.'],
+    liens: [
+      {
+        nom: 'Embassy CV template (PDF)',
+        description: 'Optional: you can also use your own CV.',
+      },
+    ],
+  },
+]

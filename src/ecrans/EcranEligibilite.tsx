@@ -7,19 +7,25 @@ import { useState } from 'react'
 import EnTete from '../composants/EnTete'
 import ListeLiens from '../composants/ListeLiens'
 import {
-  CRITERES_ELIGIBILITE,
+  CRITERES_ELIGIBILITE as CRITERES_FR,
+  CRITERES_ELIGIBILITE_EN,
   DOSSIER_VERIFIE_LE,
+  DOSSIER_VERIFIE_LE_EN,
   ELIGIBILITE_REMARQUE,
+  ELIGIBILITE_REMARQUE_EN,
   LIEN_AMBASSADE,
+  LIEN_AMBASSADE_EN,
   enregistrerDossier,
   estEligible,
   lireDossier,
   type ProgressionDossier,
 } from '../data/dossierPvt'
+import { selonLangue, t, traduire } from '../langue'
 import { revenir } from '../navigation'
 
 export default function EcranEligibilite() {
   const [dossier, setDossier] = useState<ProgressionDossier>(lireDossier)
+  const CRITERES_ELIGIBILITE = traduire(CRITERES_FR, CRITERES_ELIGIBILITE_EN)
   const eligible = estEligible(dossier)
   const nbCoches = CRITERES_ELIGIBILITE.filter((c) => dossier.eligibilite.includes(c.id)).length
 
@@ -35,15 +41,18 @@ export default function EcranEligibilite() {
 
   return (
     <>
-      <EnTete titre="Mon éligibilité" retour="accueil" />
+      <EnTete titre={t('Mon éligibilité', 'Am I eligible?')} retour="accueil" />
       <main className="contenu">
         <p className="intro">
-          Coche chaque condition qui est vraie pour toi. Les 6 sont obligatoires pour le PVT Japon.
+          {t(
+            'Coche chaque condition qui est vraie pour toi. Les 6 sont obligatoires pour le PVT Japon.',
+            'Tick each condition that is true for you. All 6 are required for the Japan Working Holiday visa.',
+          )}
         </p>
 
         <div className="progression">
           <div className="progression-texte">
-            <span>Conditions remplies</span>
+            <span>{t('Conditions remplies', 'Conditions met')}</span>
             <strong>
               {nbCoches} / {CRITERES_ELIGIBILITE.length}
             </strong>
@@ -76,26 +85,36 @@ export default function EcranEligibilite() {
         {eligible && (
           <section className="eligible" role="status">
             <IconCircleCheck size={40} stroke={1.8} aria-hidden="true" />
-            <h2 className="eligible-titre">Tu es éligible au PVT Japon 🎉</h2>
+            <h2 className="eligible-titre">
+              {t(
+                'Tu es éligible au PVT Japon 🎉',
+                'You are eligible for the Japan Working Holiday 🎉',
+              )}
+            </h2>
             <p>
-              Les étapes suivantes sont débloquées sur l'accueil : prendre rendez-vous, préparer ton
-              dossier, le déposer. Tu retrouveras cette liste dans les Réglages.
+              {t(
+                "Les étapes suivantes sont débloquées sur l'accueil : prendre rendez-vous, préparer ton dossier, le déposer. Tu retrouveras cette liste dans les Réglages.",
+                'The next steps are unlocked on the home screen: book an appointment, prepare your application, submit it. You will find this list again in Settings.',
+              )}
             </p>
             <button
               type="button"
               className="bouton bouton-large"
               onClick={() => revenir('accueil')}
             >
-              Voir les étapes suivantes
+              {t('Voir les étapes suivantes', 'See the next steps')}
             </button>
           </section>
         )}
 
-        <p className="astuce">{ELIGIBILITE_REMARQUE}</p>
+        <p className="astuce">{selonLangue(ELIGIBILITE_REMARQUE, ELIGIBILITE_REMARQUE_EN)}</p>
         <p className="verification">
-          Conditions vérifiées le {DOSSIER_VERIFIE_LE} sur la page officielle de l'ambassade.
+          {t(
+            `Conditions vérifiées le ${DOSSIER_VERIFIE_LE} sur la page officielle de l'ambassade.`,
+            `Conditions checked on ${DOSSIER_VERIFIE_LE_EN} on the embassy's official page. This journey is for French citizens applying in France.`,
+          )}
         </p>
-        <ListeLiens liens={[LIEN_AMBASSADE]} />
+        <ListeLiens liens={traduire([LIEN_AMBASSADE], [LIEN_AMBASSADE_EN])} />
       </main>
     </>
   )

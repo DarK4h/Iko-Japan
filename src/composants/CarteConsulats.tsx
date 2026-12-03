@@ -4,6 +4,7 @@
 
 import { CARTE_HAUTEUR, CARTE_LARGEUR, CONTOURS_DEPARTEMENTS } from '../data/carteDepartements'
 import { CONSULATS, CONSULATS_CARTE, consulatDe } from '../data/consulats'
+import { t } from '../langue'
 
 type Props = {
   selection: string | null // code du département choisi
@@ -18,7 +19,10 @@ export default function CarteConsulats({ selection, onChoisir }: Props) {
       <svg
         viewBox={`0 0 ${CARTE_LARGEUR} ${CARTE_HAUTEUR}`}
         role="group"
-        aria-label="Carte des départements de France, colorée par consulat"
+        aria-label={t(
+          'Carte des départements de France, colorée par consulat',
+          'Map of the French départements, coloured by consulate',
+        )}
       >
         {CONTOURS_DEPARTEMENTS.map((d) => {
           const couleur = CONSULATS[consulatDe(d.code) ?? 'paris'].couleur

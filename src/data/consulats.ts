@@ -224,3 +224,104 @@ export const DEPOT: Record<IdConsulat, string> = {
 // Consulats dont la page officielle précise : ticket de retrait, et aucun envoi ni retour
 // du passeport par la poste
 export const SANS_ENVOI_POSTAL: IdConsulat[] = ['paris', 'lyon', 'marseille']
+
+// ============================================================
+//  VERSION ANGLAISE (appli en anglais, voir src/langue.ts)
+// ============================================================
+// Seuls les textes changent : adresses, villes, couleurs et pages restent ceux du français.
+// Les noms des départements restent en français (ce sont des noms propres).
+
+export const CONSULATS_VERIFIE_LE_EN = '2 December 2026'
+
+export const CONSULATS_EN: Record<
+  IdConsulat,
+  Pick<Consulat, 'nom' | 'rendezVous' | 'calendrier' | 'delai' | 'retrait'>
+> = {
+  paris: {
+    nom: 'Embassy of Japan in France',
+    rendezVous: [
+      'An appointment is required to submit your application.',
+      'Submission Monday to Friday, 9:30 am to 12:30 pm, by appointment only.',
+      'You request an appointment from the official page, when the calendar is open.',
+    ],
+    calendrier:
+      'The 2026 calendar is full (no waiting list). The 2027 one should open during December 2026, no date announced: check the official page regularly.',
+    delai: 'About 5 working days.',
+    retrait:
+      'Monday to Friday, 2:30 pm to 5 pm, no appointment, with the original ticket. Someone else can go for you with this ticket.',
+  },
+  lyon: {
+    nom: 'Consular Office of Japan in Lyon',
+    rendezVous: [
+      'Appointment requests by e-mail only (not by phone), using the link on the official page: it shows the questions to answer.',
+      'Don’t attach any documents, except proof of address if the address in your passport is not in Auvergne-Rhône-Alpes.',
+      'For an appointment for two, send a single request for both people.',
+      'No answer within 7 working days? Call the consulate.',
+    ],
+    calendrier:
+      '2027 appointments: requests from Thursday 3 December 2026 at midnight, for submission from January 2027. E-mails sent earlier are not processed.',
+    delai: '5 working days.',
+    retrait:
+      '9 am to 12 pm and 1:45 pm to 4:30 pm, no appointment, in person or by someone else with the original ticket.',
+  },
+  marseille: {
+    nom: 'Consulate-General of Japan in Marseille',
+    rendezVous: [
+      'The 2027 arrangements will be published on the official page. The date is not given by phone or e-mail.',
+      'Submission in person, and only with a complete application.',
+    ],
+    calendrier:
+      '2026 calendar: registrations closed (maximum reached). Information for 2027 is coming.',
+    delai: 'At least one week.',
+    retrait:
+      '9 am to 12 pm and 1:45 pm to 4:30 pm, no appointment, in person or by someone else with the original ticket and their own ID.',
+  },
+  strasbourg: {
+    nom: 'Consulate-General of Japan in Strasbourg',
+    rendezVous: [
+      'No appointment: you come directly to submit your application.',
+      'Arrive at least one hour before closing time.',
+    ],
+    calendrier: '2026 quota reached. Applications resume from 4 January 2027.',
+    delai: 'About a week after the application is accepted.',
+    retrait: 'See the consulate’s official page.',
+  },
+  noumea: {
+    nom: 'Consular Office of Japan in Nouméa',
+    rendezVous: ['Contact the office by e-mail or phone before coming.'],
+    calendrier:
+      'The official page gives no information on Working Holiday appointments: contact the office.',
+    delai: 'Check with the consular office.',
+    retrait: 'Check with the consular office.',
+  },
+}
+
+export const DEPOT_EN: Record<IdConsulat, string> = {
+  paris: 'Monday to Friday, 9:30 am to 12:30 pm, by appointment only.',
+  lyon: 'At the time of your appointment.',
+  marseille: 'At the time of your appointment.',
+  strasbourg: 'No appointment, during opening hours: arrive at least one hour before closing.',
+  noumea: 'Contact the office by e-mail or phone before coming.',
+}
+
+// Noms anglais des lieux hors carte (les autres gardent leur nom français)
+export const LIEUX_HORS_CARTE_EN: Record<string, string> = {
+  '973': 'French Guiana',
+  '974': 'Réunion',
+  '975': 'Saint Pierre and Miquelon',
+  '986': 'Wallis and Futuna',
+  '987': 'French Polynesia',
+  '988': 'New Caledonia',
+  AD: 'Andorra',
+  ETR: 'I live outside France',
+}
+
+// Le consulat dans la langue de l'appli (anglais = true : textes de CONSULATS_EN)
+export function consulatTraduit(id: IdConsulat, anglais: boolean): Consulat {
+  return anglais ? { ...CONSULATS[id], ...CONSULATS_EN[id] } : CONSULATS[id]
+}
+
+// Nom d'un lieu dans la langue de l'appli
+export function nomDuLieuTraduit(code: string, anglais: boolean): string {
+  return (anglais && LIEUX_HORS_CARTE_EN[code]) || nomDuLieu(code)
+}

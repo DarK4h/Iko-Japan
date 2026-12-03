@@ -16,6 +16,7 @@ import {
   lireProfil,
 } from '../profil'
 import { dateDuJour } from '../temps'
+import { langue, t } from '../langue'
 
 // Pré-remplit la fiche Visa (Avant le départ → Visa et documents) sans écraser ce qui y est déjà
 function preremplirFicheVisa(dateVisa: string) {
@@ -47,37 +48,55 @@ export default function EcranVisaObtenu() {
 
   return (
     <>
-      <EnTete titre="J'ai obtenu mon visa !" retour="accueil" />
+      <EnTete titre={t("J'ai obtenu mon visa !", 'I got my visa!')} retour="accueil" />
       <main className="contenu">
         {valide && profil ? (
           <>
             <section className="visa-bravo" role="status">
               <IconConfetti size={48} stroke={1.6} aria-hidden="true" />
-              <h2 className="visa-bravo-titre">Let's go, tu as eu ton visa ! 🎉</h2>
-              <p>
-                Tu as maintenant <strong>12 mois</strong> pour l'utiliser. Le compte à rebours a
-                démarré le <strong>{formaterDate(lireProfil()?.dateVisa ?? date)}</strong>.
-              </p>
+              <h2 className="visa-bravo-titre">
+                {t("Let's go, tu as eu ton visa ! 🎉", "Let's go, you got your visa! 🎉")}
+              </h2>
+              {langue() === 'en' ? (
+                <p>
+                  You now have <strong>12 months</strong> to use it. The countdown started on{' '}
+                  <strong>{formaterDate(lireProfil()?.dateVisa ?? date)}</strong>.
+                </p>
+              ) : (
+                <p>
+                  Tu as maintenant <strong>12 mois</strong> pour l'utiliser. Le compte à rebours a
+                  démarré le <strong>{formaterDate(lireProfil()?.dateVisa ?? date)}</strong>.
+                </p>
+              )}
             </section>
             <CompteVisa dateVisa={lireProfil()?.dateVisa ?? date} />
             <p className="intro">
-              Toute l'appli est maintenant ouverte : préparer ton départ, ton assurance, ton
-              logement, tes démarches à l'arrivée… La date est aussi notée dans ta fiche Visa.
+              {t(
+                "Toute l'appli est maintenant ouverte : préparer ton départ, ton assurance, ton logement, tes démarches à l'arrivée… La date est aussi notée dans ta fiche Visa.",
+                'The whole app is now open: preparing your departure, your insurance, your housing, your paperwork on arrival… The date is also saved in your Visa card.',
+              )}
             </p>
             <a className="bouton bouton-large" href={lienVers('accueil')}>
-              Découvrir toute l'appli
+              {t("Découvrir toute l'appli", 'Explore the whole app')}
             </a>
           </>
         ) : (
           <>
             <section className="visa-bravo">
               <IconConfetti size={48} stroke={1.6} aria-hidden="true" />
-              <h2 className="visa-bravo-titre">Félicitations ! 🎉</h2>
-              <p>Note la date de délivrance écrite sur ton visa : le compte à rebours démarre.</p>
+              <h2 className="visa-bravo-titre">{t('Félicitations ! 🎉', 'Congratulations! 🎉')}</h2>
+              <p>
+                {t(
+                  'Note la date de délivrance écrite sur ton visa : le compte à rebours démarre.',
+                  'Enter the date of issue written on your visa: the countdown starts.',
+                )}
+              </p>
             </section>
 
             <label className="champ-doc">
-              <span className="champ-doc-libelle">Date de délivrance du visa</span>
+              <span className="champ-doc-libelle">
+                {t('Date de délivrance du visa', 'Visa date of issue')}
+              </span>
               <input
                 className="champ-date"
                 type="date"
@@ -88,8 +107,10 @@ export default function EcranVisaObtenu() {
             </label>
             {dateOk && (
               <p className="astuce">
-                Tu auras jusqu'au {formaterDate(dateLimiteEntree(date))} environ pour entrer au
-                Japon.
+                {t(
+                  `Tu auras jusqu'au ${formaterDate(dateLimiteEntree(date))} environ pour entrer au Japon.`,
+                  `You will have until about ${formaterDate(dateLimiteEntree(date))} to enter Japan.`,
+                )}
               </p>
             )}
             <button
@@ -98,11 +119,13 @@ export default function EcranVisaObtenu() {
               disabled={!dateOk}
               onClick={valider}
             >
-              C'est parti !
+              {t("C'est parti !", "Let's go!")}
             </button>
             <p className="astuce">
-              L'appli passera en mode « j'ai mon visa » : tout le reste s'ouvre (départ, logement,
-              arrivée…). Tu pourras changer cette date dans Avant le départ.
+              {t(
+                "L'appli passera en mode « j'ai mon visa » : tout le reste s'ouvre (départ, logement, arrivée…). Tu pourras changer cette date dans Avant le départ.",
+                'The app will switch to “I have my visa” mode: everything else opens up (departure, housing, arrival…). You can change this date in Before you leave.',
+              )}
             </p>
           </>
         )}

@@ -7,13 +7,16 @@ import { useState } from 'react'
 import EnTete from '../composants/EnTete'
 import ListeLiens from '../composants/ListeLiens'
 import {
-  CONSULATS,
   CONSULATS_VERIFIE_LE,
+  CONSULATS_VERIFIE_LE_EN,
   DEPOT,
+  DEPOT_EN,
   SANS_ENVOI_POSTAL,
   consulatDe,
+  consulatTraduit,
   type Consulat,
 } from '../data/consulats'
+import { langue, localeDates, t } from '../langue'
 import {
   PIECES_DOSSIER,
   enregistrerDossier,
@@ -33,49 +36,88 @@ type EtapeDepot = {
 
 function etapesPour(c: Consulat, dateRdv: string | null, piecesPretes: number): EtapeDepot[] {
   const jourJ = dateRdv
-    ? new Date(dateRdv + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })
+    ? new Date(dateRdv + 'T12:00').toLocaleDateString(localeDates(), {
+        day: 'numeric',
+        month: 'long',
+      })
     : null
   // Paris, Lyon et Marseille : ticket de retrait, et rien par la poste (pages officielles)
   const sansPoste = SANS_ENVOI_POSTAL.includes(c.id)
   return [
     {
       id: 'depot',
-      titre: 'Déposer ton dossier',
-      quand: jourJ ? `Le ${jourJ}, à ${c.ville}` : `Au consulat de ${c.ville}`,
+      titre: t('Déposer ton dossier', 'Submit your application'),
+      quand: jourJ
+        ? t(`Le ${jourJ}, à ${c.ville}`, `On ${jourJ}, in ${c.ville}`)
+        : t(`Au consulat de ${c.ville}`, `At the ${c.ville} consulate`),
       textes: [
         `${c.nom}, ${c.adresse}.`,
-        `Quand venir : ${DEPOT[c.id]}`,
-        'Ta présence est obligatoire, et seul un dossier complet est accepté.',
-        'Signe le formulaire de demande sur place, pas avant.',
+        t(`Quand venir : ${DEPOT[c.id]}`, `When to come: ${DEPOT_EN[c.id]}`),
+        t(
+          'Ta présence est obligatoire, et seul un dossier complet est accepté.',
+          'You must be there in person, and only a complete application is accepted.',
+        ),
+        t(
+          'Signe le formulaire de demande sur place, pas avant.',
+          'Sign the application form there, not before.',
+        ),
         sansPoste
-          ? "Ton passeport est gardé pendant le traitement. On te remet un ticket de retrait : garde bien l'original."
-          : 'Ton passeport est gardé pendant le traitement.',
+          ? t(
+              "Ton passeport est gardé pendant le traitement. On te remet un ticket de retrait : garde bien l'original.",
+              'Your passport is kept during processing. You are given a collection ticket: keep the original safe.',
+            )
+          : t(
+              'Ton passeport est gardé pendant le traitement.',
+              'Your passport is kept during processing.',
+            ),
       ],
       bouton: {
-        libelle: `Vérifier mes papiers (${piecesPretes} / ${PIECES_DOSSIER.length} prêts)`,
+        libelle: t(
+          `Vérifier mes papiers (${piecesPretes} / ${PIECES_DOSSIER.length} prêts)`,
+          `Check my documents (${piecesPretes} / ${PIECES_DOSSIER.length} ready)`,
+        ),
         vers: 'preparer-dossier',
       },
     },
     {
       id: 'attente',
-      titre: 'Attendre la réponse',
+      titre: t('Attendre la réponse', 'Wait for the answer'),
       quand: c.delai,
       textes: [
-        `Délai annoncé par le consulat de ${c.ville} : ${c.delai.charAt(0).toLowerCase()}${c.delai.slice(1)}`,
-        'Il peut s’allonger de quelques jours si le consulat fait des vérifications.',
-        "Ton passeport reste au consulat pendant ce temps : pas de voyage à l'étranger.",
+        t(
+          `Délai annoncé par le consulat de ${c.ville} : ${c.delai.charAt(0).toLowerCase()}${c.delai.slice(1)}`,
+          `Processing time given by the ${c.ville} consulate: ${c.delai.charAt(0).toLowerCase()}${c.delai.slice(1)}`,
+        ),
+        t(
+          'Il peut s’allonger de quelques jours si le consulat fait des vérifications.',
+          'It can take a few days longer if the consulate runs checks.',
+        ),
+        t(
+          "Ton passeport reste au consulat pendant ce temps : pas de voyage à l'étranger.",
+          'Your passport stays at the consulate in the meantime: no travelling abroad.',
+        ),
       ],
     },
     {
       id: 'retrait',
-      titre: 'Récupérer ton passeport avec le visa',
-      quand: 'À partir de la date écrite sur le ticket',
+      titre: t('Récupérer ton passeport avec le visa', 'Collect your passport with the visa'),
+      quand: t('À partir de la date écrite sur le ticket', 'From the date written on the ticket'),
       textes: [
         c.retrait,
-        ...(sansPoste ? ["Rien n'est envoyé par la poste : il faut y aller."] : []),
-        'Sur place, vérifie ton visa : ton nom, ton numéro de passeport et les dates.',
+        ...(sansPoste
+          ? [
+              t(
+                "Rien n'est envoyé par la poste : il faut y aller.",
+                'Nothing is sent by post: you have to go.',
+              ),
+            ]
+          : []),
+        t(
+          'Sur place, vérifie ton visa : ton nom, ton numéro de passeport et les dates.',
+          'There, check your visa: your name, your passport number and the dates.',
+        ),
       ],
-      bouton: { libelle: "J'ai obtenu mon visa !", vers: 'visa-obtenu' },
+      bouton: { libelle: t("J'ai obtenu mon visa !", 'I got my visa!'), vers: 'visa-obtenu' },
     },
   ]
 }
@@ -83,7 +125,7 @@ function etapesPour(c: Consulat, dateRdv: string | null, piecesPretes: number): 
 export default function EcranDeposerDossier() {
   const [dossier, setDossier] = useState<ProgressionDossier>(lireDossier)
   const idConsulat = dossier.departement ? consulatDe(dossier.departement) : null
-  const consulat = idConsulat ? CONSULATS[idConsulat] : null
+  const consulat = idConsulat ? consulatTraduit(idConsulat, langue() === 'en') : null
 
   function basculer(id: string) {
     const liste = dossier.depot
@@ -97,24 +139,35 @@ export default function EcranDeposerDossier() {
 
   return (
     <>
-      <EnTete titre="Déposer mon dossier" retour="accueil" />
+      <EnTete titre={t('Déposer mon dossier', 'Submit my application')} retour="accueil" />
       <main className="contenu">
         {!consulat ? (
           <section className="bloc-vide">
             <IconMapPin size={36} stroke={1.6} aria-hidden="true" />
             <p>
-              Le dépôt se fait au consulat dont dépend ton département. Choisis-le d'abord, et cette
-              page s'adaptera à ses horaires et à ses délais.
+              {t(
+                "Le dépôt se fait au consulat dont dépend ton département. Choisis-le d'abord, et cette page s'adaptera à ses horaires et à ses délais.",
+                'You apply at the consulate that covers your département. Choose it first, and this page will adapt to its opening hours and processing times.',
+              )}
             </p>
             <a className="bouton bouton-large" href={lienVers('rendez-vous')}>
-              Trouver mon consulat
+              {t('Trouver mon consulat', 'Find my consulate')}
             </a>
           </section>
         ) : (
           <>
             <p className="intro">
-              Les 3 étapes au consulat de <strong>{consulat.ville}</strong>. Coche-les au fur et à
-              mesure.
+              {langue() === 'en' ? (
+                <>
+                  The 3 steps at the <strong>{consulat.ville}</strong> consulate. Tick them off as
+                  you go.
+                </>
+              ) : (
+                <>
+                  Les 3 étapes au consulat de <strong>{consulat.ville}</strong>. Coche-les au fur et
+                  à mesure.
+                </>
+              )}
             </p>
             <ol className="etapes">
               {etapesPour(consulat, dossier.dateRdv, nbPiecesPretes(dossier)).map((etape, i) => {
@@ -124,7 +177,8 @@ export default function EcranDeposerDossier() {
                     <label className="etape-coche">
                       <input type="checkbox" checked={faite} onChange={() => basculer(etape.id)} />
                       <span className="sr-only">
-                        {faite ? 'Fait' : 'Pas encore fait'} : {etape.titre}
+                        {faite ? t('Fait', 'Done') : t('Pas encore fait', 'Not done yet')} :{' '}
+                        {etape.titre}
                       </span>
                     </label>
                     <details
@@ -140,8 +194,8 @@ export default function EcranDeposerDossier() {
                         <IconChevronDown className="etape-chevron" size={22} aria-hidden="true" />
                       </summary>
                       <div className="etape-contenu">
-                        {etape.textes.map((t) => (
-                          <p key={t}>{t}</p>
+                        {etape.textes.map((tx) => (
+                          <p key={tx}>{tx}</p>
                         ))}
                         {etape.bouton && (
                           <a
@@ -158,18 +212,30 @@ export default function EcranDeposerDossier() {
               })}
             </ol>
             <p className="astuce">
-              Pas le bon consulat ? <a href={lienVers('rendez-vous')}>Change ton département</a>.
+              {t('Pas le bon consulat ?', 'Wrong consulate?')}{' '}
+              <a href={lienVers('rendez-vous')}>
+                {t('Change ton département', 'Change your département')}
+              </a>
+              .
             </p>
             <p className="verification">
-              Horaires et délais vérifiés le {CONSULATS_VERIFIE_LE} sur la page officielle du
-              consulat de {consulat.ville}.
+              {t(
+                `Horaires et délais vérifiés le ${CONSULATS_VERIFIE_LE} sur la page officielle du consulat de ${consulat.ville}.`,
+                `Opening hours and processing times checked on ${CONSULATS_VERIFIE_LE_EN} on the official page of the ${consulat.ville} consulate.`,
+              )}
             </p>
             <ListeLiens
               liens={[
                 {
-                  nom: `Page officielle : ${consulat.nom}`,
+                  nom: t(
+                    `Page officielle : ${consulat.nom}`,
+                    `Official page: ${consulat.nom} (in French)`,
+                  ),
                   url: consulat.page,
-                  description: 'Horaires, fermetures exceptionnelles et délais à jour.',
+                  description: t(
+                    'Horaires, fermetures exceptionnelles et délais à jour.',
+                    'Up-to-date opening hours, exceptional closures and processing times.',
+                  ),
                 },
               ]}
             />
