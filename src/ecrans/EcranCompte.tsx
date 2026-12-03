@@ -29,25 +29,47 @@ import {
 } from '../compte/synchro'
 import { effacerCeTelephone } from '../effacer'
 import { EVENEMENT_MODIFICATION } from '../compte/modifications'
+import { langue, localeDates, t } from '../langue'
 
 function CeQuiEstEnLigne() {
   return (
     <div className="info-compte">
-      <p>
-        <strong>Avec un compte</strong>, toute ta progression (kana, flashcards, série de jours,
-        démarches cochées, dossier PVT, pseudo, date de départ) est sauvegardée en ligne :
-        connecte-toi avec le même compte sur un autre appareil pour la retrouver.
-      </p>
-      <p>
-        <strong>Sans compte</strong>, l'appli marche aussi, mais ta progression reste uniquement sur
-        cet appareil : aucune synchro entre ton téléphone, ta tablette ou ton ordinateur, et tout
-        est perdu si tu changes de téléphone. Le compte reste facultatif, mais c'est bien plus
-        pratique.
-      </p>
-      <p>
-        <strong>Tes documents</strong> (visa, carte de résident, photos) restent uniquement sur ce
-        téléphone : ils ne sont jamais envoyés en ligne.
-      </p>
+      {langue() === 'en' ? (
+        <>
+          <p>
+            <strong>With an account</strong>, all your progress (kana, flashcards, day streak,
+            ticked steps, Working Holiday application, nickname, departure date) is saved online:
+            sign in with the same account on another device to get it back.
+          </p>
+          <p>
+            <strong>Without an account</strong>, the app works too, but your progress stays only on
+            this device: no sync between your phone, tablet or computer, and everything is lost if
+            you change phones. The account is optional, but much more practical.
+          </p>
+          <p>
+            <strong>Your documents</strong> (visa, residence card, photos) stay only on this phone:
+            they are never sent online.
+          </p>
+        </>
+      ) : (
+        <>
+          <p>
+            <strong>Avec un compte</strong>, toute ta progression (kana, flashcards, série de jours,
+            démarches cochées, dossier PVT, pseudo, date de départ) est sauvegardée en ligne :
+            connecte-toi avec le même compte sur un autre appareil pour la retrouver.
+          </p>
+          <p>
+            <strong>Sans compte</strong>, l'appli marche aussi, mais ta progression reste uniquement
+            sur cet appareil : aucune synchro entre ton téléphone, ta tablette ou ton ordinateur, et
+            tout est perdu si tu changes de téléphone. Le compte reste facultatif, mais c'est bien
+            plus pratique.
+          </p>
+          <p>
+            <strong>Tes documents</strong> (visa, carte de résident, photos) restent uniquement sur
+            ce téléphone : ils ne sont jamais envoyés en ligne.
+          </p>
+        </>
+      )}
     </div>
   )
 }
@@ -77,22 +99,26 @@ export default function EcranCompte({ bienvenue = false }: { bienvenue?: boolean
       {compteCree && etat.statut === 'connecte' && (
         <CompteCree email={etat.utilisateur.email} bienvenue={bienvenue} />
       )}
-      <EnTete titre="Mon compte" retour={bienvenue ? 'accueil' : 'reglages'} />
+      <EnTete titre={t('Mon compte', 'My account')} retour={bienvenue ? 'accueil' : 'reglages'} />
       <main className="contenu">
-        {etat.statut === 'chargement' && <p className="intro">Chargement…</p>}
+        {etat.statut === 'chargement' && <p className="intro">{t('Chargement…', 'Loading…')}</p>}
 
         {etat.statut === 'indisponible' && (
           <p className="erreur" role="alert">
-            Impossible de joindre le service de comptes. Vérifie ta connexion internet, puis rouvre
-            cet écran. L'appli, elle, marche toujours hors ligne.
+            {t(
+              "Impossible de joindre le service de comptes. Vérifie ta connexion internet, puis rouvre cet écran. L'appli, elle, marche toujours hors ligne.",
+              "Can't reach the account service. Check your internet connection, then reopen this screen. The app itself still works offline.",
+            )}
           </p>
         )}
 
         {etat.statut === 'deconnecte' && (
           <>
             <p className="intro">
-              Le compte est facultatif : sans compte, tout reste sur ce téléphone et marche hors
-              ligne.
+              {t(
+                'Le compte est facultatif : sans compte, tout reste sur ce téléphone et marche hors ligne.',
+                'The account is optional: without one, everything stays on this phone and works offline.',
+              )}
             </p>
             <Connexion onCompteCree={() => setCompteCree(true)} onChargement={setChargement} />
             <CeQuiEstEnLigne />
@@ -118,13 +144,13 @@ export default function EcranCompte({ bienvenue = false }: { bienvenue?: boolean
                 />
               )}
               <div className="fiche-compte-texte">
-                <span className="fiche-compte-titre">Connecté</span>
+                <span className="fiche-compte-titre">{t('Connecté', 'Signed in')}</span>
                 {/* On affiche le pseudo choisi dans l'appli, pas le nom du compte Google. */}
                 {pseudo ? (
                   <span className="fiche-compte-nom">{pseudo}</span>
                 ) : (
                   <a className="fiche-compte-lien" href={lienVers('reglages')}>
-                    Choisir un pseudo
+                    {t('Choisir un pseudo', 'Choose a nickname')}
                   </a>
                 )}
                 <span className="fiche-compte-email">{etat.utilisateur.email}</span>
@@ -132,7 +158,7 @@ export default function EcranCompte({ bienvenue = false }: { bienvenue?: boolean
             </div>
             {bienvenue ? (
               <a className="bouton bouton-large" href={lienVers('accueil')}>
-                Continuer
+                {t('Continuer', 'Continue')}
               </a>
             ) : (
               <EtatSynchro />
@@ -160,16 +186,22 @@ function CompteCree({ email, bienvenue }: { email: string | null; bienvenue: boo
       <div className="compte-cree-carte">
         <IconCircleCheck className="compte-cree-icone" size={64} stroke={1.8} aria-hidden="true" />
         <h2 id="compte-cree-titre" className="compte-cree-titre">
-          Compte créé !
+          {t('Compte créé !', 'Account created!')}
         </h2>
         {email && <p className="compte-cree-email">{email}</p>}
         <p>
           {bienvenue
-            ? 'Ta progression sera sauvegardée en ligne. Encore quatre petites questions, et c’est parti !'
-            : 'Ta progression est maintenant sauvegardée en ligne, sur tous tes appareils.'}
+            ? t(
+                'Ta progression sera sauvegardée en ligne. Encore quatre petites questions, et c’est parti !',
+                'Your progress will be saved online. Just four quick questions, and off you go!',
+              )
+            : t(
+                'Ta progression est maintenant sauvegardée en ligne, sur tous tes appareils.',
+                'Your progress is now saved online, on all your devices.',
+              )}
         </p>
         <a className="bouton bouton-large" href={lienVers('accueil')} autoFocus>
-          Accéder à l'application
+          {t("Accéder à l'application", 'Go to the app')}
         </a>
       </div>
     </div>
@@ -194,8 +226,11 @@ function EtatSynchro() {
       <p className="etat-synchro" role="status">
         <IconCloudUp size={22} aria-hidden="true" />
         {etat.horsLigne
-          ? 'Pas de réseau : tes changements seront envoyés dès que tu seras connecté à internet.'
-          : 'Sauvegarde en ligne en cours…'}
+          ? t(
+              'Pas de réseau : tes changements seront envoyés dès que tu seras connecté à internet.',
+              'No network: your changes will be sent as soon as you are back online.',
+            )
+          : t('Sauvegarde en ligne en cours…', 'Saving online…')}
       </p>
     )
   }
@@ -203,13 +238,14 @@ function EtatSynchro() {
     <p className="etat-synchro" role="status">
       <IconCloudCheck size={22} aria-hidden="true" />
       {etat.derniere
-        ? `Progression sauvegardée en ligne (${etat.derniere.toLocaleString('fr-FR', {
+        ? t('Progression sauvegardée en ligne', 'Progress saved online') +
+          ` (${etat.derniere.toLocaleString(localeDates(), {
             day: 'numeric',
             month: 'long',
             hour: '2-digit',
             minute: '2-digit',
           })}).`
-        : 'Progression sauvegardée en ligne.'}
+        : t('Progression sauvegardée en ligne.', 'Progress saved online.')}
     </p>
   )
 }
@@ -243,12 +279,15 @@ function BoutonDeconnexion({ onChargement }: { onChargement: (t: string | null) 
     const debut = Date.now()
     setErreur(null)
     setEnCours(true)
-    onChargement('Déconnexion…')
+    onChargement(t('Déconnexion…', 'Signing out…'))
     try {
       if (!(await envoyerAvantDeconnexion())) {
         onChargement(null)
         setErreur(
-          'Tes derniers changements ne sont pas encore sauvegardés en ligne. Vérifie ta connexion internet, puis réessaie (sinon ils seraient perdus).',
+          t(
+            'Tes derniers changements ne sont pas encore sauvegardés en ligne. Vérifie ta connexion internet, puis réessaie (sinon ils seraient perdus).',
+            'Your latest changes are not saved online yet. Check your internet connection, then try again (otherwise they would be lost).',
+          ),
         )
         setEnCours(false)
         return
@@ -259,7 +298,10 @@ function BoutonDeconnexion({ onChargement }: { onChargement: (t: string | null) 
       await effacerCeTelephone(false) // recharge l'appli
     } catch (e) {
       onChargement(null)
-      setErreur(messageErreur(e) ?? 'La déconnexion a échoué. Réessaie.')
+      setErreur(
+        messageErreur(e) ??
+          t('La déconnexion a échoué. Réessaie.', 'Signing out failed. Try again.'),
+      )
       setEnCours(false)
     }
   }
@@ -277,7 +319,7 @@ function BoutonDeconnexion({ onChargement }: { onChargement: (t: string | null) 
         disabled={enCours}
         onClick={seDeconnecter}
       >
-        Se déconnecter
+        {t('Se déconnecter', 'Sign out')}
       </button>
     </>
   )
@@ -301,7 +343,7 @@ function Connexion({
   // progression du compte, puis l'appli se recharge pour tout afficher à jour.
   async function apresConnexion() {
     const debut = Date.now()
-    onChargement('Connexion… on récupère ta progression')
+    onChargement(t('Connexion… on récupère ta progression', 'Signing in… getting your progress'))
     await synchroniserMaintenant()
     await rechargerApres(debut)
   }
@@ -339,13 +381,19 @@ function Connexion({
     if (!email.trim()) {
       setInfo(null)
       setErreur(
-        "Écris d'abord ton adresse e-mail, puis appuie à nouveau sur « Mot de passe oublié ».",
+        t(
+          "Écris d'abord ton adresse e-mail, puis appuie à nouveau sur « Mot de passe oublié ».",
+          'First enter your e-mail address, then tap “Forgot password?” again.',
+        ),
       )
       return
     }
     lancer(
       () => envoyerMotDePasseOublie(email),
-      `Si un compte existe pour ${email.trim()}, un e-mail pour changer le mot de passe vient d'être envoyé. Regarde aussi dans les spams.`,
+      t(
+        `Si un compte existe pour ${email.trim()}, un e-mail pour changer le mot de passe vient d'être envoyé. Regarde aussi dans les spams.`,
+        `If an account exists for ${email.trim()}, an e-mail to reset the password has just been sent. Check your spam too.`,
+      ),
     )
   }
 
@@ -364,17 +412,17 @@ function Connexion({
         }
       >
         <IconBrandGoogleFilled size={22} aria-hidden="true" />
-        Continuer avec Google
+        {t('Continuer avec Google', 'Continue with Google')}
       </button>
 
       <div className="separateur" aria-hidden="true">
-        <span>ou avec ton e-mail</span>
+        <span>{t('ou avec ton e-mail', 'or with your e-mail')}</span>
       </div>
 
       <div
         className="choix-segment choix-segment-large"
         role="group"
-        aria-label="Type de connexion"
+        aria-label={t('Type de connexion', 'Sign-in type')}
       >
         <button
           type="button"
@@ -382,7 +430,7 @@ function Connexion({
           aria-pressed={mode === 'connexion'}
           onClick={() => setMode('connexion')}
         >
-          Déjà inscrit
+          {t('Déjà inscrit', 'I have an account')}
         </button>
         <button
           type="button"
@@ -390,13 +438,13 @@ function Connexion({
           aria-pressed={mode === 'creation'}
           onClick={() => setMode('creation')}
         >
-          Nouveau compte
+          {t('Nouveau compte', 'New account')}
         </button>
       </div>
 
       <form className="formulaire-compte" onSubmit={valider} noValidate>
         <label className="champ-doc">
-          <span className="champ-doc-libelle">Adresse e-mail</span>
+          <span className="champ-doc-libelle">{t('Adresse e-mail', 'E-mail address')}</span>
           <input
             className="champ-texte"
             type="email"
@@ -408,8 +456,12 @@ function Connexion({
           />
         </label>
         <label className="champ-doc">
-          <span className="champ-doc-libelle">Mot de passe</span>
-          {mode === 'creation' && <span className="champ-doc-aide">Au moins 6 caractères.</span>}
+          <span className="champ-doc-libelle">{t('Mot de passe', 'Password')}</span>
+          {mode === 'creation' && (
+            <span className="champ-doc-aide">
+              {t('Au moins 6 caractères.', 'At least 6 characters.')}
+            </span>
+          )}
           <input
             className="champ-texte"
             type="password"
@@ -431,7 +483,9 @@ function Connexion({
         )}
 
         <button type="submit" className="bouton bouton-large" disabled={enCours}>
-          {mode === 'creation' ? 'Créer mon compte' : 'Se connecter'}
+          {mode === 'creation'
+            ? t('Créer mon compte', 'Create my account')
+            : t('Se connecter', 'Sign in')}
         </button>
         {mode === 'connexion' && (
           <button
@@ -440,7 +494,7 @@ function Connexion({
             disabled={enCours}
             onClick={motDePasseOublie}
           >
-            Mot de passe oublié ?
+            {t('Mot de passe oublié ?', 'Forgot password?')}
           </button>
         )}
       </form>

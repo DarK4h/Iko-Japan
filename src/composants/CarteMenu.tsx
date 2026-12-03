@@ -3,6 +3,7 @@
 
 import type { ReactNode } from 'react'
 import { lienVers, type Ecran } from '../navigation'
+import { t } from '../langue'
 
 type Props = {
   icone: ReactNode // un caractère (« あ », un emoji) ou une icône Tabler
@@ -22,9 +23,11 @@ export default function CarteMenu({ icone, titre, description, vers }: Props) {
         <span className="carte-description">{description}</span>
       </span>
       {vers ? (
-        <span className="carte-fleche" aria-hidden="true">›</span>
+        <span className="carte-fleche" aria-hidden="true">
+          ›
+        </span>
       ) : (
-        <span className="carte-bientot">Bientôt</span>
+        <span className="carte-bientot">{t('Bientôt', 'Soon')}</span>
       )}
     </>
   )

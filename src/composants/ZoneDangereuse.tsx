@@ -12,8 +12,10 @@ import {
 } from '../compte/compte'
 import { remettreProgressionAZero, supprimerDonneesEnLigne } from '../compte/synchro'
 import { effacerCeTelephone } from '../effacer'
+import { langue, t } from '../langue'
 
-const MOT_A_TAPER = 'SUPPRIMER'
+// Le mot à taper pour confirmer, dans la langue de l'appli
+const motATaper = () => t('SUPPRIMER', 'DELETE')
 
 type Fenetre = 'remise' | 'compte' | 'telephone' | null
 
@@ -30,7 +32,7 @@ export default function ZoneDangereuse() {
   return (
     <section className="zone-danger" aria-labelledby="zone-danger-titre">
       <h2 id="zone-danger-titre" className="zone-danger-titre">
-        <IconAlertTriangle size={22} aria-hidden="true" /> Zone dangereuse
+        <IconAlertTriangle size={22} aria-hidden="true" /> {t('Zone dangereuse', 'Danger zone')}
       </h2>
 
       <button
@@ -41,11 +43,15 @@ export default function ZoneDangereuse() {
           setFenetre('remise')
         }}
       >
-        <IconRefresh size={20} aria-hidden="true" /> Remettre ma progression à zéro
+        <IconRefresh size={20} aria-hidden="true" />{' '}
+        {t('Remettre ma progression à zéro', 'Reset my progress')}
       </button>
       {fait && (
         <p className="info-ok" role="status">
-          C'est fait : ta progression est repartie de zéro.
+          {t(
+            "C'est fait : ta progression est repartie de zéro.",
+            'Done: your progress has been reset.',
+          )}
         </p>
       )}
 
@@ -55,7 +61,8 @@ export default function ZoneDangereuse() {
           className="bouton bouton-large bouton-danger-plein"
           onClick={() => setFenetre('compte')}
         >
-          <IconTrash size={20} aria-hidden="true" /> Supprimer mon compte
+          <IconTrash size={20} aria-hidden="true" />{' '}
+          {t('Supprimer mon compte', 'Delete my account')}
         </button>
       )}
       {sansCompte && (
@@ -64,7 +71,8 @@ export default function ZoneDangereuse() {
           className="bouton bouton-large bouton-danger-plein"
           onClick={() => setFenetre('telephone')}
         >
-          <IconTrash size={20} aria-hidden="true" /> Tout effacer de ce téléphone
+          <IconTrash size={20} aria-hidden="true" />{' '}
+          {t('Tout effacer de ce téléphone', 'Erase everything from this phone')}
         </button>
       )}
 
@@ -142,21 +150,41 @@ function ConfirmerRemise({
   }
 
   return (
-    <Fenetre titre="Remettre ta progression à zéro ?" onFermer={onFermer}>
-      <p>Ça efface :</p>
-      <ul className="modale-liste">
-        <li>les kana appris et les révisions ;</li>
-        <li>les flashcards du vocabulaire ;</li>
-        <li>ta série de jours ;</li>
-        <li>les démarches cochées « À l'arrivée » ;</li>
-        <li>l'éligibilité et les papiers cochés du dossier PVT.</li>
-      </ul>
+    <Fenetre
+      titre={t('Remettre ta progression à zéro ?', 'Reset your progress?')}
+      onFermer={onFermer}
+    >
+      <p>{t('Ça efface :', 'This erases:')}</p>
+      {langue() === 'en' ? (
+        <ul className="modale-liste">
+          <li>learned kana and reviews;</li>
+          <li>vocabulary flashcards;</li>
+          <li>your day streak;</li>
+          <li>the ticked paperwork steps;</li>
+          <li>the eligibility and ticked documents of the Working Holiday application.</li>
+        </ul>
+      ) : (
+        <ul className="modale-liste">
+          <li>les kana appris et les révisions ;</li>
+          <li>les flashcards du vocabulaire ;</li>
+          <li>ta série de jours ;</li>
+          <li>les démarches cochées « À l'arrivée » ;</li>
+          <li>l'éligibilité et les papiers cochés du dossier PVT.</li>
+        </ul>
+      )}
       <p>
-        On garde ton profil (pseudo, date de départ…){avecCompte ? ', ton compte' : ''} et tes
-        documents.
-        {avecCompte && ' Tes autres appareils seront remis à zéro aussi.'}
+        {langue() === 'en'
+          ? `Your profile (nickname, departure date…)${avecCompte ? ', your account' : ''} and your documents are kept.`
+          : `On garde ton profil (pseudo, date de départ…)${avecCompte ? ', ton compte' : ''} et tes documents.`}
+        {avecCompte &&
+          t(
+            ' Tes autres appareils seront remis à zéro aussi.',
+            ' Your other devices will be reset too.',
+          )}
       </p>
-      <p className="modale-attention">Ça ne peut pas être annulé.</p>
+      <p className="modale-attention">
+        {t('Ça ne peut pas être annulé.', 'This cannot be undone.')}
+      </p>
       {erreur && (
         <p className="erreur" role="alert">
           {erreur}
@@ -169,7 +197,9 @@ function ConfirmerRemise({
           disabled={enCours}
           onClick={confirmer}
         >
-          {enCours ? 'Remise à zéro…' : 'Oui, tout remettre à zéro'}
+          {enCours
+            ? t('Remise à zéro…', 'Resetting…')
+            : t('Oui, tout remettre à zéro', 'Yes, reset everything')}
         </button>
         <button
           type="button"
@@ -178,7 +208,7 @@ function ConfirmerRemise({
           onClick={onFermer}
           autoFocus
         >
-          Annuler
+          {t('Annuler', 'Cancel')}
         </button>
       </div>
     </Fenetre>
@@ -202,7 +232,7 @@ function ConfirmerSuppression({
   const [enCours, setEnCours] = useState(false)
   const [erreur, setErreur] = useState<string | null>(null)
 
-  const pret = mot.trim().toUpperCase() === MOT_A_TAPER && (!motDePasse || secret.length > 0)
+  const pret = mot.trim().toUpperCase() === motATaper() && (!motDePasse || secret.length > 0)
 
   async function confirmer() {
     setEnCours(true)
@@ -217,7 +247,7 @@ function ConfirmerSuppression({
       const code = (e as { code?: string })?.code
       setErreur(
         code === 'auth/invalid-credential' || code === 'auth/wrong-password'
-          ? 'Mot de passe incorrect.'
+          ? t('Mot de passe incorrect.', 'Wrong password.')
           : messageErreur(e),
       )
       setEnCours(false)
@@ -226,18 +256,26 @@ function ConfirmerSuppression({
 
   return (
     <Fenetre
-      titre={compte ? 'Supprimer ton compte ?' : 'Tout effacer de ce téléphone ?'}
+      titre={
+        compte
+          ? t('Supprimer ton compte ?', 'Delete your account?')
+          : t('Tout effacer de ce téléphone ?', 'Erase everything from this phone?')
+      }
       onFermer={onFermer}
     >
       {compte ? (
         <p>
-          Ton compte et tout ce qui est sauvegardé en ligne seront supprimés pour de bon. Ce
-          téléphone sera aussi remis à zéro : l'appli reviendra à l'écran de bienvenue.
+          {t(
+            "Ton compte et tout ce qui est sauvegardé en ligne seront supprimés pour de bon. Ce téléphone sera aussi remis à zéro : l'appli reviendra à l'écran de bienvenue.",
+            'Your account and everything saved online will be deleted for good. This phone will also be reset: the app will go back to the welcome screen.',
+          )}
         </p>
       ) : (
         <p>
-          Profil, kana, flashcards, série de jours, démarches cochées : tout sera effacé de ce
-          téléphone. L'appli reviendra à l'écran de bienvenue.
+          {t(
+            "Profil, kana, flashcards, série de jours, démarches cochées : tout sera effacé de ce téléphone. L'appli reviendra à l'écran de bienvenue.",
+            'Profile, kana, flashcards, day streak, ticked steps: everything will be erased from this phone. The app will go back to the welcome screen.',
+          )}
         </p>
       )}
 
@@ -247,15 +285,22 @@ function ConfirmerSuppression({
           checked={avecDocuments}
           onChange={(e) => setAvecDocuments(e.target.checked)}
         />
-        <span>Effacer aussi mes documents de ce téléphone (visa, carte de résident, photos)</span>
+        <span>
+          {t(
+            'Effacer aussi mes documents de ce téléphone (visa, carte de résident, photos)',
+            'Also erase my documents from this phone (visa, residence card, photos)',
+          )}
+        </span>
       </label>
 
       <p className="modale-attention">Ça ne peut pas être annulé.</p>
 
       {motDePasse && (
         <label className="champ-doc">
-          <span className="champ-doc-libelle">Ton mot de passe</span>
-          <span className="champ-doc-aide">Par sécurité, on te le redemande.</span>
+          <span className="champ-doc-libelle">{t('Ton mot de passe', 'Your password')}</span>
+          <span className="champ-doc-aide">
+            {t('Par sécurité, on te le redemande.', 'For security, we ask for it again.')}
+          </span>
           <input
             className="champ-texte"
             type="password"
@@ -266,12 +311,17 @@ function ConfirmerSuppression({
         </label>
       )}
       {motDePasse === false && (
-        <p className="astuce">Par sécurité, Google va te redemander de choisir ton compte.</p>
+        <p className="astuce">
+          {t(
+            'Par sécurité, Google va te redemander de choisir ton compte.',
+            'For security, Google will ask you to choose your account again.',
+          )}
+        </p>
       )}
 
       <label className="champ-doc">
         <span className="champ-doc-libelle">
-          Pour confirmer, tape <strong>{MOT_A_TAPER}</strong>
+          {t('Pour confirmer, tape', 'To confirm, type')} <strong>{motATaper()}</strong>
         </span>
         <input
           className="champ-texte"
@@ -296,7 +346,11 @@ function ConfirmerSuppression({
           disabled={!pret || enCours}
           onClick={confirmer}
         >
-          {enCours ? 'Suppression…' : compte ? 'Supprimer mon compte' : 'Tout effacer'}
+          {enCours
+            ? t('Suppression…', 'Deleting…')
+            : compte
+              ? t('Supprimer mon compte', 'Delete my account')
+              : t('Tout effacer', 'Erase everything')}
         </button>
         <button
           type="button"
@@ -304,7 +358,7 @@ function ConfirmerSuppression({
           disabled={enCours}
           onClick={onFermer}
         >
-          Annuler
+          {t('Annuler', 'Cancel')}
         </button>
       </div>
     </Fenetre>

@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react'
 import type { Auth, User } from 'firebase/auth'
 import { FIREBASE_CONFIG } from './firebaseConfig'
 import { surConnexion, surDeconnexion } from './synchro'
+import { t } from '../langue'
 
 type Outils = {
   auth: Auth
@@ -174,34 +175,67 @@ export function messageErreur(e: unknown): string | null {
     case 'auth/cancelled-popup-request':
       return null
     case 'auth/popup-blocked':
-      return 'La fenêtre de connexion Google a été bloquée. Autorise les fenêtres pop-up pour ce site, puis réessaie.'
+      return t(
+        'La fenêtre de connexion Google a été bloquée. Autorise les fenêtres pop-up pour ce site, puis réessaie.',
+        'The Google sign-in window was blocked. Allow pop-ups for this site, then try again.',
+      )
     case 'auth/invalid-email':
-      return "Cette adresse e-mail n'a pas l'air valide."
+      return t(
+        "Cette adresse e-mail n'a pas l'air valide.",
+        "This e-mail address doesn't look valid.",
+      )
     case 'auth/missing-password':
-      return 'Écris ton mot de passe.'
+      return t('Écris ton mot de passe.', 'Enter your password.')
     case 'auth/invalid-credential':
     case 'auth/wrong-password':
     case 'auth/user-not-found':
-      return 'E-mail ou mot de passe incorrect.'
+      return t('E-mail ou mot de passe incorrect.', 'Wrong e-mail or password.')
     case 'auth/email-already-in-use':
-      return 'Un compte existe déjà avec cet e-mail. Choisis « Déjà inscrit ».'
+      return t(
+        'Un compte existe déjà avec cet e-mail. Choisis « Déjà inscrit ».',
+        'An account already exists with this e-mail. Choose “I have an account”.',
+      )
     case 'auth/weak-password':
-      return 'Mot de passe trop court : il faut au moins 6 caractères.'
+      return t(
+        'Mot de passe trop court : il faut au moins 6 caractères.',
+        'Password too short: it needs at least 6 characters.',
+      )
     case 'auth/too-many-requests':
-      return "Trop d'essais. Attends quelques minutes avant de réessayer."
+      return t(
+        "Trop d'essais. Attends quelques minutes avant de réessayer.",
+        'Too many attempts. Wait a few minutes before trying again.',
+      )
     case 'auth/user-mismatch':
-      return "Ce n'est pas le compte connecté : choisis le même compte Google."
+      return t(
+        "Ce n'est pas le compte connecté : choisis le même compte Google.",
+        "That's not the signed-in account: choose the same Google account.",
+      )
     case 'auth/requires-recent-login':
-      return 'Par sécurité, déconnecte-toi puis reconnecte-toi, et réessaie.'
+      return t(
+        'Par sécurité, déconnecte-toi puis reconnecte-toi, et réessaie.',
+        'For security, sign out, sign in again, and try again.',
+      )
     case 'hors-ligne':
     case 'auth/network-request-failed':
-      return "Pas de connexion internet. Il faut du réseau pour se connecter (l'appli, elle, marche hors ligne)."
+      return t(
+        "Pas de connexion internet. Il faut du réseau pour se connecter (l'appli, elle, marche hors ligne).",
+        'No internet connection. You need a network to sign in (the app itself works offline).',
+      )
     case 'auth/unauthorized-domain':
-      return "Cette adresse du site n'est pas autorisée dans Firebase (Authentication → Paramètres → Domaines autorisés)."
+      return t(
+        "Cette adresse du site n'est pas autorisée dans Firebase (Authentication → Paramètres → Domaines autorisés).",
+        'This site address is not authorised in Firebase (Authentication → Settings → Authorised domains).',
+      )
     case 'auth/configuration-not-found':
     case 'auth/operation-not-allowed':
-      return "Ce mode de connexion n'est pas activé dans Firebase (Authentication → Sign-in method)."
+      return t(
+        "Ce mode de connexion n'est pas activé dans Firebase (Authentication → Sign-in method).",
+        'This sign-in method is not enabled in Firebase (Authentication → Sign-in method).',
+      )
     default:
-      return `Ça n'a pas marché (${code || 'erreur inconnue'}). Réessaie dans un moment.`
+      return t(
+        `Ça n'a pas marché (${code || 'erreur inconnue'}). Réessaie dans un moment.`,
+        `That didn't work (${code || 'unknown error'}). Try again in a moment.`,
+      )
   }
 }

@@ -15,7 +15,8 @@
     "apercu": "npm run build && vite preview --host",
     "dev:test": "vite --mode emulateurs --port 5174 --strictPort",
     "emulateurs": "firebase emulators:start --project demo-pvt-japan-helper --only auth,firestore",
-    "verifier-vocabulaire": "node scripts/verifier-vocabulaire.ts"
+    "verifier-vocabulaire": "node scripts/verifier-vocabulaire.ts",
+    "verifier-traductions": "jiti scripts/verifier-traductions.ts"
   },
   "dependencies": {
     "@tabler/icons-react": "^3.55.0",
@@ -30,6 +31,7 @@
     "@vite-pwa/assets-generator": "^2.0.0",
     "@vitejs/plugin-react": "^6.3.0",
     "firebase-tools": "^15.37.0",
+    "jiti": "^2.7.0",
     "oxlint": "^1.94.0",
     "typescript": "~7.0.2",
     "vite": "^8.4.0",
