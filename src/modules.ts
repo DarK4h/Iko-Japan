@@ -77,6 +77,7 @@ export const MODULES: Module[] = [
     titre: 'Vie pratique',
     description: 'Konbini, transports, tri',
     icone: IconShoppingCart,
+    vers: 'pratique',
   },
   {
     id: 'urgences',

@@ -8,6 +8,7 @@ import { SITUATIONS } from '../src/data/phrases.ts'
 import { THEMES } from '../src/data/vocabulaire.ts'
 import { MOTS_ANNONCES, RUBRIQUES_RIREKISHO } from '../src/data/travail.ts'
 import { MOTS_URGENCES } from '../src/data/urgences.ts'
+import { PARTIES } from '../src/data/viePratique.ts'
 
 let erreurs = 0
 const err = (m: string) => {
@@ -117,6 +118,7 @@ const AUTRES = [
   { id: 'annonces', mots: MOTS_ANNONCES },
   { id: 'rirekisho', mots: RUBRIQUES_RIREKISHO },
   { id: 'urgences-mots', mots: MOTS_URGENCES },
+  ...PARTIES.map((p) => ({ id: 'vie-' + p.id, mots: p.mots })),
 ]
 for (const t of [...THEMES, ...SITUATIONS, ...AUTRES]) {
   // (un même identifiant de thème peut exister côté vocabulaire et côté phrases)
