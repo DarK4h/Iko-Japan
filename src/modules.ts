@@ -23,6 +23,7 @@ import { estEligible, type ProgressionDossier } from './data/dossierPvt'
 import { localeDates, t } from './langue'
 import type { Ecran } from './navigation'
 import type { Situation } from './profil'
+import type { CSSProperties } from 'react'
 
 // « 2027-01-15 » → « 15 janv. »
 function dateCourte(date: string): string {
@@ -94,6 +95,33 @@ export const MODULES: Module[] = [
     vers: 'urgences',
   },
 ]
+
+// Le mot japonais de chaque module : son kanji est affiché en grand, en fond de l'en-tête,
+// et sa lecture sous le titre (petite touche japonaise, on apprend un mot au passage).
+export type MotDuModule = {
+  kanji: string // le mot écrit en entier (kanji + kana), affiché en filigrane
+  kana: string
+  romaji: string // Hepburn
+}
+
+export const MOTS_DES_MODULES: Record<string, MotDuModule> = {
+  apprendre: { kanji: '学ぶ', kana: 'まなぶ', romaji: 'manabu' }, // apprendre
+  depart: { kanji: '出発', kana: 'しゅっぱつ', romaji: 'shuppatsu' }, // le départ
+  arrivee: { kanji: '手続き', kana: 'てつづき', romaji: 'tetsuzuki' }, // les démarches
+  logement: { kanji: '住まい', kana: 'すまい', romaji: 'sumai' }, // le logement
+  travail: { kanji: '仕事', kana: 'しごと', romaji: 'shigoto' }, // le travail
+  pratique: { kanji: '毎日', kana: 'まいにち', romaji: 'mainichi' }, // chaque jour
+  urgences: { kanji: '緊急', kana: 'きんきゅう', romaji: 'kinkyū' }, // l'urgence
+}
+
+// Couleurs d'un module pour son écran : --mod-fond et --mod-texte (voir index.css).
+// À mettre sur l'en-tête et sur le contenu (icônes des blocs repliés).
+export function couleursModule(id: string): CSSProperties {
+  return {
+    '--mod-fond': `var(--m-${id})`,
+    '--mod-texte': `var(--m-${id}-texte)`,
+  } as CSSProperties
+}
 
 // Titres et descriptions en anglais (voir langue.ts)
 const EN: Record<string, { titre: string; description: string }> = {

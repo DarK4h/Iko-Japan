@@ -6,6 +6,7 @@ import { useState } from 'react'
 import CarteMenu from '../composants/CarteMenu'
 import CompteVisa from '../composants/CompteVisa'
 import EnTete from '../composants/EnTete'
+import { couleursModule } from '../modules'
 import { avecDateVisa, enregistrerProfil, lireProfil } from '../profil'
 import { dateDuJour } from '../temps'
 import { t } from '../langue'
@@ -23,8 +24,8 @@ export default function EcranAvantDepart() {
 
   return (
     <>
-      <EnTete titre={t('Avant le départ', 'Before you leave')} retour="accueil" />
-      <main className="contenu">
+      <EnTete titre={t('Avant le départ', 'Before you leave')} retour="accueil" module="depart" />
+      <main className="contenu" style={couleursModule('depart')}>
         <p className="intro">
           {t(
             "Tout ce qu'il faut préparer avant de prendre l'avion.",

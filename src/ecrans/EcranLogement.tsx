@@ -1,7 +1,9 @@
 // Sous-menu Logement : liens utiles, repliés par groupe, sans estimation de prix
 // (à regarder sur chaque site).
 
+import { IconBed, IconHome, IconUsers } from '@tabler/icons-react'
 import EnTete from '../composants/EnTete'
+import { couleursModule } from '../modules'
 import LiensDeroulants from '../composants/LiensDeroulants'
 import {
   LOGEMENT as LOGEMENT_FR,
@@ -10,6 +12,10 @@ import {
   VERIFIE_LE_EN,
 } from '../data/avantDepart'
 import { langue, t, traduire } from '../langue'
+
+// Icône de chaque groupe de liens, dans l'ordre de LOGEMENT (premiers jours, s'installer,
+// share houses)
+const ICONES = [IconBed, IconHome, IconUsers]
 
 export default function EcranLogement() {
   // Les groupes dans la langue de l'appli (les adresses des liens ne changent pas)
@@ -20,13 +26,21 @@ export default function EcranLogement() {
   })
   return (
     <>
-      <EnTete titre={t('Logement', 'Housing')} retour="accueil" />
-      <main className="contenu">
-        {LOGEMENT.map((groupe) => (
-          <LiensDeroulants key={groupe.titre} titre={groupe.titre} liens={groupe.liens}>
-            <p className="astuce">{groupe.explication}</p>
-          </LiensDeroulants>
-        ))}
+      <EnTete titre={t('Logement', 'Housing')} retour="accueil" module="logement" />
+      <main className="contenu" style={couleursModule('logement')}>
+        {LOGEMENT.map((groupe, i) => {
+          const Icone = ICONES[i]
+          return (
+            <LiensDeroulants
+              key={groupe.titre}
+              titre={groupe.titre}
+              liens={groupe.liens}
+              icone={Icone && <Icone size={20} stroke={2} />}
+            >
+              <p className="astuce">{groupe.explication}</p>
+            </LiensDeroulants>
+          )
+        })}
 
         <p className="verification">
           {t(

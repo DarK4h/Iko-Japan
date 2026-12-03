@@ -3488,3 +3488,70 @@ a.tuile:active {
     transition: none;
   }
 }
+
+/* ---- Écrans des modules : couleur du module et petite touche japonaise ----
+   --mod-fond / --mod-texte viennent de couleursModule() (modules.ts). */
+.entete-module {
+  position: relative;
+  overflow: hidden;
+  background: var(--mod-fond);
+  color: var(--mod-texte);
+}
+
+/* Le kanji du module, en grand et en filigrane, à droite de l'en-tête */
+.entete-kanji {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  font-size: 54px;
+  font-weight: 700;
+  line-height: 1;
+  opacity: 0.12;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.entete-titres {
+  position: relative; /* au-dessus du kanji */
+  min-width: 0;
+}
+
+.entete-module .entete-retour {
+  position: relative;
+}
+
+.entete-module .entete-retour:active {
+  background: color-mix(in srgb, var(--mod-texte) 14%, transparent);
+}
+
+.entete-lecture {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+/* Petite icône à gauche des blocs repliés, aux couleurs du module */
+.deroulant-icone {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--mod-fond, var(--surface-active));
+  color: var(--mod-texte, var(--accent));
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.deroulant-fleche {
+  color: var(--mod-texte, var(--texte-doux));
+}
+
+/* Titres des encadrés et des parties à la couleur du module (sinon, couleur normale) */
+.bloc-titre,
+.titre-section {
+  color: var(--mod-texte, inherit);
+}

@@ -1,6 +1,7 @@
 // Sous-menu Assurance : les points clés, puis des liens (des propositions, pas des obligations).
 
 import EnTete from '../composants/EnTete'
+import { couleursModule } from '../modules'
 import ListeLiens from '../composants/ListeLiens'
 import {
   ASSURANCES,
@@ -15,8 +16,8 @@ import { selonLangue, t, traduire } from '../langue'
 export default function EcranAssurance() {
   return (
     <>
-      <EnTete titre={t('Assurance', 'Insurance')} retour="depart" />
-      <main className="contenu">
+      <EnTete titre={t('Assurance', 'Insurance')} retour="depart" module="depart" />
+      <main className="contenu" style={couleursModule('depart')}>
         <section className="bloc">
           <h2 className="bloc-titre">{t('À savoir', 'Good to know')}</h2>
           <ul className="explications explications-serrees">

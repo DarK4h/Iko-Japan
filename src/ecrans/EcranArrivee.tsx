@@ -3,6 +3,7 @@
 import { IconChevronDown } from '@tabler/icons-react'
 import { useState } from 'react'
 import EnTete from '../composants/EnTete'
+import { couleursModule } from '../modules'
 import ListeLiens from '../composants/ListeLiens'
 import {
   ARRIVEE_VERIFIE_LE,
@@ -53,8 +54,9 @@ export default function EcranArrivee() {
             : t("À l'arrivée", 'On arrival')
         }
         retour="accueil"
+        module="arrivee"
       />
-      <main className="contenu">
+      <main className="contenu" style={couleursModule('arrivee')}>
         <p className="intro">
           {t(
             "Les démarches à faire une fois au Japon, dans l'ordre. Coche-les au fur et à mesure.",

@@ -7,6 +7,7 @@ import { useVoixJaponaise } from '../audio'
 import AlerteVoix from '../composants/AlerteVoix'
 import MotsDeroulants from '../composants/MotsDeroulants'
 import EnTete from '../composants/EnTete'
+import { couleursModule } from '../modules'
 import LiensDeroulants from '../composants/LiensDeroulants'
 import {
   LIENS_URGENCES,
@@ -37,8 +38,8 @@ export default function EcranUrgences() {
 
   return (
     <>
-      <EnTete titre={t('Urgences', 'Emergencies')} retour="accueil" />
-      <main className="contenu">
+      <EnTete titre={t('Urgences', 'Emergencies')} retour="accueil" module="urgences" />
+      <main className="contenu" style={couleursModule('urgences')}>
         <p className="intro">
           {t(
             'Les numéros à connaître, et quoi faire en cas de séisme. Touche un numéro pour appeler.',

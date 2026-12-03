@@ -4,7 +4,7 @@
 
 import { IconId, IconSettings } from '@tabler/icons-react'
 import type { MouseEvent } from 'react'
-import { MODULES } from '../modules'
+import { MODULES, MOTS_DES_MODULES, couleursModule } from '../modules'
 import BoutonTheme from './BoutonTheme'
 import { lienVers, revenir, type Ecran } from '../navigation'
 import { t } from '../langue'
@@ -14,9 +14,13 @@ type Props = {
   retour?: Ecran // écran où mène le bouton retour ; pas de bouton si absent
   raccourcis?: boolean // affiche la carte de résident (à côté du titre) et ⚙ (à droite)
   carte?: boolean // false = pas de raccourci carte de résident (profil « avant le visa »)
+  // Écran d'un module (ex. « logement ») : en-tête à sa couleur, avec son kanji en fond
+  // et sa lecture sous le titre (voir MOTS_DES_MODULES).
+  module?: string
 }
 
-export default function EnTete({ titre, retour, raccourcis = false, carte = true }: Props) {
+export default function EnTete({ titre, retour, raccourcis = false, carte = true, module }: Props) {
+  const mot = module ? MOTS_DES_MODULES[module] : undefined
   // ← revient à l'écran d'où l'on vient (ou à « retour » si l'appli a été ouverte ici).
   // Voir revenir() dans navigation.ts : pas de history.back(), qui fait flasher l'iPhone.
   function quandRetour(e: MouseEvent) {
@@ -26,7 +30,15 @@ export default function EnTete({ titre, retour, raccourcis = false, carte = true
 
   return (
     <header className="entete-bloc">
-      <div className="entete">
+      <div
+        className={`entete${module ? ' entete-module' : ''}`}
+        style={module ? couleursModule(module) : undefined}
+      >
+        {mot && (
+          <span className="entete-kanji" lang="ja" aria-hidden="true">
+            {mot.kanji}
+          </span>
+        )}
         {retour && (
           <a
             className="entete-retour"
@@ -37,7 +49,16 @@ export default function EnTete({ titre, retour, raccourcis = false, carte = true
             ←
           </a>
         )}
-        <h1 className="entete-titre">{titre}</h1>
+        {mot ? (
+          <div className="entete-titres">
+            <h1 className="entete-titre">{titre}</h1>
+            <p className="entete-lecture">
+              <span lang="ja">{mot.kana}</span> · {mot.romaji}
+            </p>
+          </div>
+        ) : (
+          <h1 className="entete-titre">{titre}</h1>
+        )}
         {raccourcis && (
           <>
             {carte && (

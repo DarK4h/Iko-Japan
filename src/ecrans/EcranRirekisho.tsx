@@ -5,6 +5,7 @@ import { useVoixJaponaise } from '../audio'
 import AlerteVoix from '../composants/AlerteVoix'
 import MotsDeroulants from '../composants/MotsDeroulants'
 import EnTete from '../composants/EnTete'
+import { couleursModule } from '../modules'
 import ListeLiens from '../composants/ListeLiens'
 import {
   CONSEILS_RIREKISHO,
@@ -19,8 +20,8 @@ export default function EcranRirekisho() {
   const etatVoix = useVoixJaponaise()
   return (
     <>
-      <EnTete titre={t('Le rirekisho', 'The rirekisho')} retour="travail" />
-      <main className="contenu">
+      <EnTete titre={t('Le rirekisho', 'The rirekisho')} retour="travail" module="travail" />
+      <main className="contenu" style={couleursModule('travail')}>
         <p className="intro">
           {langue() === 'en' ? (
             <>

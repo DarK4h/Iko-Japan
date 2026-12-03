@@ -6,6 +6,7 @@
 import { useVoixJaponaise } from '../audio'
 import AlerteVoix from '../composants/AlerteVoix'
 import EnTete from '../composants/EnTete'
+import { couleursModule } from '../modules'
 import LiensDeroulants from '../composants/LiensDeroulants'
 import ListeLiens from '../composants/ListeLiens'
 import MotsDeroulants from '../composants/MotsDeroulants'
@@ -43,8 +44,8 @@ export default function EcranViePratique() {
 
   return (
     <>
-      <EnTete titre={t('Au quotidien', 'Daily life')} retour="accueil" />
-      <main className="contenu">
+      <EnTete titre={t('Au quotidien', 'Daily life')} retour="accueil" module="pratique" />
+      <main className="contenu" style={couleursModule('pratique')}>
         <p className="intro">
           {t(
             "Le quotidien au Japon : le konbini, le train et le tri des déchets. Touche un mot pour l'écouter.",

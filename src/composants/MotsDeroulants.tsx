@@ -16,7 +16,11 @@ type Props = {
 
 export default function MotsDeroulants({ titre, mots, children }: Props) {
   return (
-    <Deroulant titre={titre} resume={`${mots.length} ${t('mots', 'words')}`}>
+    <Deroulant
+      titre={titre}
+      resume={`${mots.length} ${t('mots', 'words')}`}
+      icone={<span lang="ja">あ</span>}
+    >
       {children}
       <ul className="liste-mots">
         {mots.map((m) => (

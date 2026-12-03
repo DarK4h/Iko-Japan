@@ -2,6 +2,7 @@
 
 import CarteMenu from '../composants/CarteMenu'
 import EnTete from '../composants/EnTete'
+import { couleursModule } from '../modules'
 import { lireVocab, motsAReviser } from '../flashcards'
 import { t } from '../langue'
 
@@ -9,8 +10,8 @@ export default function EcranApprendre() {
   const motsDus = motsAReviser(lireVocab(), Infinity).length
   return (
     <>
-      <EnTete titre={t('Apprendre', 'Learn')} retour="accueil" />
-      <main className="contenu">
+      <EnTete titre={t('Apprendre', 'Learn')} retour="accueil" module="apprendre" />
+      <main className="contenu" style={couleursModule('apprendre')}>
         <p className="intro">
           {t(
             'Le japonais de survie, un peu chaque jour.',

@@ -7,13 +7,19 @@ import type { ReactNode } from 'react'
 type Props = {
   titre: string
   resume: string // petite ligne sous le titre, ex. « 5 mots », « 4 liens »
+  icone?: ReactNode // petite icône à gauche, aux couleurs du module (--mod-fond / --mod-texte)
   children: ReactNode
 }
 
-export default function Deroulant({ titre, resume, children }: Props) {
+export default function Deroulant({ titre, resume, icone, children }: Props) {
   return (
     <details className="deroulant">
       <summary className="deroulant-ligne">
+        {icone && (
+          <span className="deroulant-icone" aria-hidden="true">
+            {icone}
+          </span>
+        )}
         <span className="deroulant-textes">
           <span className="deroulant-titre">{titre}</span>
           <span className="deroulant-resume">{resume}</span>

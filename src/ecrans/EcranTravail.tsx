@@ -1,12 +1,22 @@
 // Module Travail : ce que le PVT permet (et interdit), les étapes pour trouver un boulot
 // (à cocher), les mots à repérer sur les annonces (avec l'audio), et les sites pour chercher.
 
-import { IconChevronDown, IconCircleCheck, IconCircleX } from '@tabler/icons-react'
+import {
+  IconBriefcase,
+  IconChevronDown,
+  IconCircleCheck,
+  IconCircleX,
+  IconLifebuoy,
+  IconSchool,
+  IconUsersGroup,
+  IconWorld,
+} from '@tabler/icons-react'
 import { useState } from 'react'
 import { useVoixJaponaise } from '../audio'
 import AlerteVoix from '../composants/AlerteVoix'
 import MotsDeroulants from '../composants/MotsDeroulants'
 import EnTete from '../composants/EnTete'
+import { couleursModule } from '../modules'
 import LiensDeroulants from '../composants/LiensDeroulants'
 import {
   BON_A_SAVOIR_TRAVAIL,
@@ -32,6 +42,10 @@ import { lienVers } from '../navigation'
 function etapesTravailFaites(): string[] {
   return lireEtapesFaites().filter((id) => id.startsWith('travail-'))
 }
+
+// Icône de chaque groupe de sites, dans l'ordre de LIENS_TRAVAIL (sites en anglais,
+// grands sites japonais, cours de langue, aide officielle, communauté PVT)
+const ICONES_LIENS = [IconWorld, IconBriefcase, IconSchool, IconLifebuoy, IconUsersGroup]
 
 export default function EcranTravail() {
   const etatVoix = useVoixJaponaise()
@@ -69,8 +83,8 @@ export default function EcranTravail() {
   const premiere = ETAPES_TRAVAIL.findIndex((e) => !faites.includes(e.id))
   return (
     <>
-      <EnTete titre={t('Travail', 'Work')} retour="accueil" />
-      <main className="contenu">
+      <EnTete titre={t('Travail', 'Work')} retour="accueil" module="travail" />
+      <main className="contenu" style={couleursModule('travail')}>
         <p className="intro">
           {t(
             'Ce que ton PVT te permet, les étapes pour trouver un petit boulot, et où chercher.',
@@ -190,11 +204,19 @@ export default function EcranTravail() {
           </ul>
         </section>
 
-        {LIENS_TRAVAIL.map((groupe) => (
-          <LiensDeroulants key={groupe.titre} titre={groupe.titre} liens={groupe.liens}>
-            <p className="astuce">{groupe.explication}</p>
-          </LiensDeroulants>
-        ))}
+        {LIENS_TRAVAIL.map((groupe, i) => {
+          const Icone = ICONES_LIENS[i]
+          return (
+            <LiensDeroulants
+              key={groupe.titre}
+              titre={groupe.titre}
+              liens={groupe.liens}
+              icone={Icone && <Icone size={20} stroke={2} />}
+            >
+              <p className="astuce">{groupe.explication}</p>
+            </LiensDeroulants>
+          )
+        })}
 
         <p className="verification">
           {t(
