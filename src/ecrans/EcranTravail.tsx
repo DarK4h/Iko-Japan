@@ -1,7 +1,8 @@
-// Module Travail : ce que le PVT permet (et interdit), les papiers à avoir avant de commencer,
-// les mots à repérer sur les annonces (avec l'audio), et les sites pour chercher.
+// Module Travail : ce que le PVT permet (et interdit), les étapes pour trouver un boulot
+// (à cocher), les mots à repérer sur les annonces (avec l'audio), et les sites pour chercher.
 
-import { IconCircleCheck, IconCircleX } from '@tabler/icons-react'
+import { IconChevronDown, IconCircleCheck, IconCircleX } from '@tabler/icons-react'
+import { useState } from 'react'
 import { useVoixJaponaise } from '../audio'
 import AlerteVoix from '../composants/AlerteVoix'
 import EnTete from '../composants/EnTete'
@@ -10,22 +11,40 @@ import {
   BON_A_SAVOIR_TRAVAIL,
   CONSEILS_TRAVAIL,
   LIENS_TRAVAIL,
+  ETAPES_TRAVAIL,
   MOTS_ANNONCES,
-  PAPIERS_TRAVAIL,
   REGLES_TRAVAIL,
   TRAVAIL_VERIFIE_LE,
 } from '../data/travail'
+import { enregistrerEtapesFaites, lireEtapesFaites } from '../data/arrivee'
 import { lienVers } from '../navigation'
 import { CarteMot } from './EcranTheme'
 
+// Les étapes cochées sont rangées avec celles de « À l'arrivée » (synchronisées avec le compte),
+// avec des identifiants qui commencent par « travail- ».
+function etapesTravailFaites(): string[] {
+  return lireEtapesFaites().filter((id) => id.startsWith('travail-'))
+}
+
 export default function EcranTravail() {
   const etatVoix = useVoixJaponaise()
+  const [faites, setFaites] = useState<string[]>(etapesTravailFaites)
+
+  function basculer(id: string) {
+    const toutes = lireEtapesFaites()
+    enregistrerEtapesFaites(toutes.includes(id) ? toutes.filter((f) => f !== id) : [...toutes, id])
+    setFaites(etapesTravailFaites())
+  }
+
+  const nbFaites = ETAPES_TRAVAIL.filter((e) => faites.includes(e.id)).length
+  const total = ETAPES_TRAVAIL.length
+  const premiere = ETAPES_TRAVAIL.findIndex((e) => !faites.includes(e.id))
   return (
     <>
       <EnTete titre="Travail" retour="accueil" />
       <main className="contenu">
         <p className="intro">
-          Ce que ton PVT te permet, les papiers à avoir, et où chercher un petit boulot.
+          Ce que ton PVT te permet, les étapes pour trouver un petit boulot, et où chercher.
         </p>
 
         <h2 className="titre-section">Ce que ton PVT permet</h2>
@@ -45,17 +64,59 @@ export default function EcranTravail() {
           ))}
         </ul>
 
-        <section className="bloc">
-          <h2 className="bloc-titre">Avant de commencer, il te faut</h2>
-          <ul className="explications explications-serrees">
-            {PAPIERS_TRAVAIL.map((p) => (
-              <li key={p}>{p}</li>
-            ))}
-          </ul>
-          <a className="bouton bouton-secondaire bouton-large" href={lienVers('arrivee')}>
-            Voir les démarches à l'arrivée
-          </a>
-        </section>
+        <h2 className="titre-section">Trouver un boulot, étape par étape</h2>
+        <div className="progression">
+          <div className="progression-texte">
+            <span>Étapes faites</span>
+            <strong>
+              {nbFaites} / {total}
+            </strong>
+          </div>
+          <div className="progression-barre">
+            <div
+              className="progression-remplie"
+              style={{ width: `${(nbFaites / total) * 100}%` }}
+            />
+          </div>
+        </div>
+        <ol className="etapes">
+          {ETAPES_TRAVAIL.map((etape, i) => {
+            const faite = faites.includes(etape.id)
+            return (
+              <li key={etape.id} className={`etape-arrivee ${faite ? 'etape-faite' : ''}`}>
+                <label className="etape-coche">
+                  <input type="checkbox" checked={faite} onChange={() => basculer(etape.id)} />
+                  <span className="sr-only">
+                    {faite ? 'Fait' : 'Pas encore fait'} : {etape.titre}
+                  </span>
+                </label>
+                <details className="etape-details" open={i === premiere}>
+                  <summary>
+                    <span className="etape-numero">{i + 1}</span>
+                    <span className="etape-entete">
+                      <span className="etape-titre">{etape.titre}</span>
+                      <span className="etape-quand">{etape.quand}</span>
+                    </span>
+                    <IconChevronDown className="etape-chevron" size={22} aria-hidden="true" />
+                  </summary>
+                  <div className="etape-contenu">
+                    {etape.textes.map((t) => (
+                      <p key={t}>{t}</p>
+                    ))}
+                    {etape.raccourci && (
+                      <a
+                        className="bouton bouton-secondaire bouton-large"
+                        href={lienVers(etape.raccourci.ecran, etape.raccourci.parametre)}
+                      >
+                        {etape.raccourci.libelle}
+                      </a>
+                    )}
+                  </div>
+                </details>
+              </li>
+            )
+          })}
+        </ol>
 
         <h2 className="titre-section">Repère les annonces</h2>
         <p className="astuce">

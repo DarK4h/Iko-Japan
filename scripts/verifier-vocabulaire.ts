@@ -6,6 +6,7 @@
 import * as K from '../src/data/kana.ts'
 import { SITUATIONS } from '../src/data/phrases.ts'
 import { THEMES } from '../src/data/vocabulaire.ts'
+import { MOTS_ANNONCES, RUBRIQUES_RIREKISHO } from '../src/data/travail.ts'
 
 let erreurs = 0
 const err = (m: string) => {
@@ -15,13 +16,34 @@ const err = (m: string) => {
 
 // Table kana -> romaji, à partir des données des kana (déjà vérifiées par verifier-kana)
 const table = new Map<string, string>()
-for (const lignes of [K.HIRAGANA_BASE, K.HIRAGANA_DAKUTEN, K.HIRAGANA_YOON, K.KATAKANA_BASE, K.KATAKANA_DAKUTEN, K.KATAKANA_YOON]) {
+for (const lignes of [
+  K.HIRAGANA_BASE,
+  K.HIRAGANA_DAKUTEN,
+  K.HIRAGANA_YOON,
+  K.KATAKANA_BASE,
+  K.KATAKANA_DAKUTEN,
+  K.KATAKANA_YOON,
+]) {
   for (const l of lignes) for (const c of l.cases) if (c) table.set(c[0], c[1])
 }
 table.set('を', 'o')
 table.set('ヲ', 'o')
 // Katakana « étendus » (mots étrangers)
-for (const [k, r] of Object.entries({ シェ: 'she', ジェ: 'je', チェ: 'che', ティ: 'ti', ディ: 'di', ファ: 'fa', フィ: 'fi', フェ: 'fe', フォ: 'fo', ウィ: 'wi', ウェ: 'we', ウォ: 'wo' })) table.set(k, r)
+for (const [k, r] of Object.entries({
+  シェ: 'she',
+  ジェ: 'je',
+  チェ: 'che',
+  ティ: 'ti',
+  ディ: 'di',
+  ファ: 'fa',
+  フィ: 'fi',
+  フェ: 'fe',
+  フォ: 'fo',
+  ウィ: 'wi',
+  ウェ: 'we',
+  ウォ: 'wo',
+}))
+  table.set(k, r)
 
 const MACRONS: Record<string, string> = { a: 'ā', i: 'ī', u: 'ū', e: 'ē', o: 'ō' }
 
@@ -30,7 +52,7 @@ function versRomaji(kana: string, haEnWa: boolean[]): string | null {
   const syllabes: string[] = []
   let doubler = false
   let iHa = 0
-  for (let i = 0; i < kana.length; ) {
+  for (let i = 0; i < kana.length;) {
     const c = kana[i]
     if (c === 'っ' || c === 'ッ') {
       doubler = true
@@ -89,7 +111,12 @@ function lecturesPossibles(kana: string): string[] {
 const ids = new Set<string>()
 const idsThemes = new Set<string>()
 let nbMots = 0
-for (const t of [...THEMES, ...SITUATIONS]) {
+// Le module Travail a aussi des mots japonais (annonces, rubriques du rirekisho).
+const AUTRES = [
+  { id: 'annonces', mots: MOTS_ANNONCES },
+  { id: 'rirekisho', mots: RUBRIQUES_RIREKISHO },
+]
+for (const t of [...THEMES, ...SITUATIONS, ...AUTRES]) {
   // (un même identifiant de thème peut exister côté vocabulaire et côté phrases)
   idsThemes.add(t.id)
   for (const m of t.mots) {
@@ -98,17 +125,21 @@ for (const t of [...THEMES, ...SITUATIONS]) {
     ids.add(m.id)
     if (!/^[a-z0-9-]+$/.test(m.id)) err(`${m.id} : id invalide (minuscules, chiffres, tirets)`)
     if (!m.fr.trim()) err(`${m.id} : traduction vide`)
-    if (!/^[ぁ-ゖァ-ヺー]+$/.test(m.kana)) err(`${m.id} : « ${m.kana} » contient autre chose que des kana`)
+    if (!/^[ぁ-ゖァ-ヺー]+$/.test(m.kana))
+      err(`${m.id} : « ${m.kana} » contient autre chose que des kana`)
     const lectures = lecturesPossibles(m.kana)
     if (lectures.length === 0) err(`${m.id} : kana inconnus dans « ${m.kana} »`)
     // Les espaces séparent les mots : « ichido onegai » n'est pas une voyelle longue.
     // On applique la même règle des voyelles longues au romaji écrit, une fois les espaces retirés.
     const attendu = voyellesLongues(m.romaji.replace(/ /g, '').replace(/’/g, "'").toLowerCase())
-    if (!lectures.includes(attendu)) err(`${m.id} : romaji « ${m.romaji} », attendu « ${lectures.join(' » ou « ')} »`)
+    if (!lectures.includes(attendu))
+      err(`${m.id} : romaji « ${m.romaji} », attendu « ${lectures.join(' » ou « ')} »`)
   }
 }
 
-console.log(`${THEMES.length} thèmes de vocabulaire + ${SITUATIONS.length} situations, ${nbMots} mots et phrases vérifiés.`)
+console.log(
+  `${THEMES.length} thèmes de vocabulaire + ${SITUATIONS.length} situations, ${nbMots} mots et phrases vérifiés.`,
+)
 if (erreurs) {
   console.log(`${erreurs} erreur(s).`)
   process.exit(1)

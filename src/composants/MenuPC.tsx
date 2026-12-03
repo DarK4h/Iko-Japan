@@ -39,6 +39,7 @@ const PARENT: Partial<Record<Ecran, Ecran>> = {
   documents: 'depart',
   assurance: 'depart',
   connaissances: 'reglages',
+  rirekisho: 'travail',
 }
 
 export default function MenuPC({ ecran }: { ecran: Ecran }) {

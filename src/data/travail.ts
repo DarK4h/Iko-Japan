@@ -10,8 +10,9 @@
 
 import type { LienUtile } from './avantDepart'
 import type { Mot } from './vocabulaire'
+import type { Ecran } from '../navigation'
 
-export const TRAVAIL_VERIFIE_LE = '2 décembre 2026'
+export const TRAVAIL_VERIFIE_LE = '3 décembre 2026'
 
 export type Regle = {
   type: 'ok' | 'interdit'
@@ -212,4 +213,184 @@ export const LIENS_TRAVAIL: GroupeLiens[] = [
       },
     ],
   },
+]
+
+// ---- Trouver un boulot, étape par étape (à cocher) ----
+// Sources : pvtistes.net, chapitres 2 (métiers), 4 (CV et entretien) du dossier
+// « Trouver du travail au Japon » (lus le 3 décembre 2026).
+// Les étapes cochées sont rangées avec celles de « À l'arrivée » (bloc « arrivee », synchronisé
+// avec le compte) : leurs identifiants commencent par « travail- » pour ne pas se mélanger.
+
+export type EtapeTravail = {
+  id: string // ne pas changer : sert à retenir les étapes cochées
+  titre: string
+  quand: string
+  textes: string[]
+  raccourci?: { ecran: Ecran; parametre?: string; libelle: string }
+}
+
+export const ETAPES_TRAVAIL: EtapeTravail[] = [
+  {
+    id: 'travail-papiers',
+    titre: 'Avoir tes papiers en règle',
+    quand: 'Dès ton arrivée',
+    textes: ['Les employeurs demandent presque toujours :', ...PAPIERS_TRAVAIL],
+    raccourci: { ecran: 'arrivee', libelle: "Voir les démarches à l'arrivée" },
+  },
+  {
+    id: 'travail-choisir',
+    titre: 'Choisir quel boulot chercher',
+    quand: 'Avant de chercher',
+    textes: [
+      'Les petits boulots (baito) les plus courants en PVT : cours de français ou d’anglais, serveur ou serveuse (cafés, restaurants occidentaux), aide en cuisine ou plonge, ménage en hôtel ou guesthouse, saison en station de ski ou en bord de mer, konbini, événementiel.',
+      'Les baito sont souples (tu donnes tes disponibilités) et recrutent vite. Le salaire est souvent proche du minimum, et le travail peut être physique.',
+      'Méfie-toi des annonces « spécial étrangers » qui promettent beaucoup d’argent vite, surtout la nuit : elles cachent souvent des boulots interdits en PVT.',
+    ],
+  },
+  {
+    id: 'travail-cv',
+    titre: 'Préparer ton CV',
+    quand: 'Avant de postuler',
+    textes: [
+      'Pour la plupart des boulots ouverts aux étrangers, un CV en anglais au format international suffit (un CV en français sert peu). Mets-y ton visa (Working Holiday Visa) et ta date de disponibilité, sans photo.',
+      'GaijinPot Jobs permet de créer ce CV en ligne et de postuler directement.',
+      'Le CV japonais (rirekisho) n’est utile que si l’employeur le demande, en général pour un poste où il faut bien parler japonais.',
+    ],
+    raccourci: { ecran: 'rirekisho', libelle: 'Comprendre le rirekisho' },
+  },
+  {
+    id: 'travail-postuler',
+    titre: 'Chercher et postuler',
+    quand: 'Sur place',
+    textes: [
+      'Combine les sites d’offres (plus bas), les affiches sur les vitrines et le bouche-à-oreille.',
+      'Pour une annonce affichée, tu peux appeler ou entrer demander : prépare la phrase pour l’annonce à l’avance.',
+    ],
+    raccourci: {
+      ecran: 'situation',
+      parametre: 'travail',
+      libelle: 'Les phrases pour appeler et pour l’entretien',
+    },
+  },
+  {
+    id: 'travail-entretien',
+    titre: "Passer l'entretien",
+    quand: 'Le jour J',
+    textes: [
+      'Tenue pour un baito : chemise blanche, pantalon noir, chaussures de ville, pas de piercing ni de tatouage visibles, cheveux de couleur naturelle, rasé(e) de près.',
+      'Arrive 10 minutes en avance et prends ton CV avec toi.',
+      'Les entretiens de baito sont souvent courts (10 à 15 minutes) : on te présente le poste, puis tu te présentes (nom, pays, études, expériences). Prépare cette présentation, en japonais ou en anglais.',
+    ],
+    raccourci: {
+      ecran: 'situation',
+      parametre: 'travail',
+      libelle: "S'entraîner avec les phrases d'entretien",
+    },
+  },
+  {
+    id: 'travail-premier-jour',
+    titre: 'Ton premier jour',
+    quand: 'Une fois embauché(e)',
+    textes: [
+      'Sois à l’heure : un retard est très mal vu. Si tu vas être en retard, préviens avant.',
+      'Salue tes collègues avec « otsukaresama desu », et pars avec « osaki ni shitsurei shimasu ».',
+    ],
+    raccourci: { ecran: 'theme', parametre: 'travail', libelle: 'Le vocabulaire du petit boulot' },
+  },
+]
+
+// ---- Le rirekisho (CV japonais) : ses rubriques ----
+// Source : pvtistes.net, chapitre 4. Vérifié par « npm run verifier-vocabulaire ».
+
+export const RUBRIQUES_RIREKISHO: Mot[] = [
+  {
+    id: 'r-shimei',
+    kana: 'しめい',
+    kanji: '氏名',
+    romaji: 'shimei',
+    fr: 'Nom et prénom',
+    note: 'Au-dessus, la ligne « furigana » : ton nom en katakana.',
+  },
+  {
+    id: 'r-seinengappi',
+    kana: 'せいねんがっぴ',
+    kanji: '生年月日',
+    romaji: 'seinengappi',
+    fr: 'Date de naissance',
+  },
+  {
+    id: 'r-genjusho',
+    kana: 'げんじゅうしょ',
+    kanji: '現住所',
+    romaji: 'genjūsho',
+    fr: 'Adresse actuelle',
+  },
+  {
+    id: 'r-renrakusaki',
+    kana: 'れんらくさき',
+    kanji: '連絡先',
+    romaji: 'renrakusaki',
+    fr: 'Contact (téléphone, e-mail)',
+  },
+  {
+    id: 'r-shashin',
+    kana: 'しゃしん',
+    kanji: '写真',
+    romaji: 'shashin',
+    fr: 'Photo',
+    note: 'Obligatoire : photo d’identité de photomaton japonais, tenue soignée. La taille est indiquée sur le modèle.',
+  },
+  {
+    id: 'r-gakureki',
+    kana: 'がくれき',
+    kanji: '学歴',
+    romaji: 'gakureki',
+    fr: 'Études',
+    note: 'Souvent à partir du collège ou du lycée, une ligne par école.',
+  },
+  {
+    id: 'r-shokureki',
+    kana: 'しょくれき',
+    kanji: '職歴',
+    romaji: 'shokureki',
+    fr: 'Expériences professionnelles',
+    note: 'Les expériences importantes, dans l’ordre.',
+  },
+  {
+    id: 'r-ijo',
+    kana: 'いじょう',
+    kanji: '以上',
+    romaji: 'ijō',
+    fr: 'Fin (de la liste)',
+    note: 'S’écrit à la fin de la liste des études et expériences.',
+  },
+  {
+    id: 'r-menkyo-shikaku',
+    kana: 'めんきょしかく',
+    kanji: '免許・資格',
+    romaji: 'menkyo shikaku',
+    fr: 'Permis et diplômes',
+    note: 'Permis de conduire, diplômes de langue (comme le JLPT pour le japonais)…',
+  },
+  {
+    id: 'r-shibo-doki',
+    kana: 'しぼうどうき',
+    kanji: '志望動機',
+    romaji: 'shibō dōki',
+    fr: 'Motivation (pourquoi ce poste)',
+  },
+  {
+    id: 'r-honnin-kibo',
+    kana: 'ほんにんきぼうきにゅうらん',
+    kanji: '本人希望記入欄',
+    romaji: 'honnin kibō kinyūran',
+    fr: 'Tes souhaits (horaires, jours, trajet)',
+  },
+]
+
+export const CONSEILS_RIREKISHO: string[] = [
+  'Le rirekisho a un format unique : des modèles vierges se téléchargent en ligne, et la plupart se ressemblent.',
+  'Il s’écrit en japonais : aide-toi d’un dictionnaire (comme jisho.org) et installe le clavier japonais.',
+  'Les années s’écrivent souvent avec l’ère japonaise : 2026 = Reiwa 8 (令和8年), 2027 = Reiwa 9.',
+  'Un employeur peut aussi demander un « shokumu keirekisho » (détail des postes occupés) : c’est rare pour un petit boulot.',
 ]
