@@ -124,8 +124,8 @@ export default function App() {
 
   if (!questionnaireFait) {
     // Avant le questionnaire, on peut quand même se connecter à un compte existant.
-    if (ecran === 'compte') return <EcranCompte bienvenue />
-    return <EcranBienvenue onTermine={() => setQuestionnaireFait(true)} />
+    if (ecran === 'compte') return <EcranCompte bienvenue key={version} />
+    return <EcranBienvenue onTermine={() => setQuestionnaireFait(true)} key={version} />
   }
 
   // « key » change avec l'écran : React recrée l'écran (il repart de zéro).

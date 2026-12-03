@@ -9,19 +9,15 @@ import ZoneDangereuse from '../composants/ZoneDangereuse'
 import { revenir } from '../navigation'
 import { appliquerNiveau } from '../niveau'
 import { estEligible, lireDossier } from '../data/dossierPvt'
-import {
-  avecDateVisa,
-  avecFinSejour,
-  enregistrerProfil,
-  etapeDuProfil,
-  lireProfil,
-} from '../profil'
+import ChoixLangue from '../composants/ChoixLangue'
+import { t } from '../langue'
+import { avecReglagesGardes, enregistrerProfil, etapeDuProfil, lireProfil } from '../profil'
 import { choisirTheme, useTheme, type Theme } from '../theme'
 
-const THEMES: { id: Theme; texte: string }[] = [
-  { id: 'auto', texte: "Auto (comme l'appareil)" },
-  { id: 'clair', texte: 'Clair' },
-  { id: 'sombre', texte: 'Sombre' },
+const THEMES: { id: Theme; texte: string; texteEn: string }[] = [
+  { id: 'auto', texte: "Auto (comme l'appareil)", texteEn: 'Auto (same as device)' },
+  { id: 'clair', texte: 'Clair', texteEn: 'Light' },
+  { id: 'sombre', texte: 'Sombre', texteEn: 'Dark' },
 ]
 
 export default function EcranReglages() {
@@ -33,19 +29,22 @@ export default function EcranReglages() {
 
   return (
     <>
-      <EnTete titre="Réglages" retour="accueil" />
+      <EnTete titre={t('Réglages', 'Settings')} retour="accueil" />
       <main className="contenu">
-        <nav className="liste-cartes reglages-compte" aria-label="Compte">
+        <nav className="liste-cartes reglages-compte" aria-label={t('Compte', 'Account')}>
           <CarteMenu
             icone={<IconUserCircle size={30} stroke={1.8} />}
-            titre="Mon compte"
-            description="Facultatif mais plus pratique : sans compte, aucune synchro entre tes appareils"
+            titre={t('Mon compte', 'My account')}
+            description={t(
+              'Facultatif mais plus pratique : sans compte, aucune synchro entre tes appareils',
+              'Optional but handier: without an account, no sync between your devices',
+            )}
             vers="compte"
           />
           <CarteMenu
             icone="あ"
-            titre="Connaissances"
-            description="Les kana que tu connais déjà"
+            titre={t('Connaissances', 'What I know')}
+            description={t('Les kana que tu connais déjà', 'The kana you already know')}
             vers="connaissances"
           />
           {avantVisa && (
@@ -61,18 +60,20 @@ export default function EcranReglages() {
             />
           )}
         </nav>
+        <ChoixLangue className="choix-langue" />
+
         <fieldset className="question reglages-affichage">
-          <legend className="question-titre">Affichage</legend>
+          <legend className="question-titre">{t('Affichage', 'Display')}</legend>
           <div className="options">
-            {THEMES.map((t) => (
+            {THEMES.map((th) => (
               <button
-                key={t.id}
+                key={th.id}
                 type="button"
-                className={`option ${theme === t.id ? 'option-active' : ''}`}
-                aria-pressed={theme === t.id}
-                onClick={() => choisirTheme(t.id)}
+                className={`option ${theme === th.id ? 'option-active' : ''}`}
+                aria-pressed={theme === th.id}
+                onClick={() => choisirTheme(th.id)}
               >
-                {t.texte}
+                {t(th.texte, th.texteEn)}
               </button>
             ))}
           </div>
@@ -80,17 +81,11 @@ export default function EcranReglages() {
 
         <FormulaireProfil
           initial={lireProfil()}
-          texteBouton="Enregistrer"
+          texteBouton={t('Enregistrer', 'Save')}
           onValider={(p) => {
             const ancienNiveau = lireProfil()?.niveau ?? null
-            // Le questionnaire ne connaît ni la date du visa ni la fin du séjour : on les garde
-            const ancien = lireProfil()
-            enregistrerProfil(
-              avecFinSejour(
-                avecDateVisa(p, ancien?.dateVisa ?? null),
-                ancien?.dateFinSejour ?? null,
-              ),
-            )
+            // Garde la date du visa, la fin du séjour et la langue (le questionnaire ne les a pas)
+            enregistrerProfil(avecReglagesGardes(p, lireProfil()))
             appliquerNiveau(p.niveau, ancienNiveau)
             revenir('accueil') // retour à l'écran d'avant (l'accueil, en général)
           }}

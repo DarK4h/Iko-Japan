@@ -7,6 +7,7 @@ import type { MouseEvent } from 'react'
 import { MODULES } from '../modules'
 import BoutonTheme from './BoutonTheme'
 import { lienVers, revenir, type Ecran } from '../navigation'
+import { t } from '../langue'
 
 type Props = {
   titre: string
@@ -31,7 +32,7 @@ export default function EnTete({ titre, retour, raccourcis = false, carte = true
             className="entete-retour"
             href={lienVers(retour)}
             onClick={quandRetour}
-            aria-label="Retour"
+            aria-label={t('Retour', 'Back')}
           >
             ←
           </a>
@@ -43,14 +44,18 @@ export default function EnTete({ titre, retour, raccourcis = false, carte = true
               <a
                 className="entete-carte"
                 href={lienVers('carte')}
-                aria-label="Ma carte de résident"
-                title="Ma carte de résident"
+                aria-label={t('Ma carte de résident', 'My residence card')}
+                title={t('Ma carte de résident', 'My residence card')}
               >
                 <IconId size={24} stroke={1.8} aria-hidden="true" />
               </a>
             )}
             <BoutonTheme className="entete-theme" />
-            <a className="entete-action" href={lienVers('reglages')} aria-label="Réglages">
+            <a
+              className="entete-action"
+              href={lienVers('reglages')}
+              aria-label={t('Réglages', 'Settings')}
+            >
               <IconSettings size={26} stroke={1.8} aria-hidden="true" />
             </a>
           </>

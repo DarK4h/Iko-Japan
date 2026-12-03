@@ -1192,6 +1192,15 @@ a.tuile:active {
   gap: 8px;
 }
 
+/* Deux choix courts côte à côte (langue) */
+.options-cote {
+  flex-direction: row;
+}
+
+.options-cote .option {
+  flex: 1;
+}
+
 .option {
   min-height: 52px;
   padding: 10px 14px;
@@ -1820,7 +1829,8 @@ a.tuile:active {
 }
 
 /* Bloc « Affichage » (clair / sombre) : séparé du questionnaire en dessous */
-.reglages-affichage {
+.reglages-affichage,
+.choix-langue {
   margin-bottom: 24px;
 }
 

@@ -4,6 +4,7 @@
 
 import { IconMoon, IconSun } from '@tabler/icons-react'
 import { choisirTheme, themeAffiche, useTheme } from '../theme'
+import { t } from '../langue'
 
 type Props = {
   className: string
@@ -13,7 +14,9 @@ type Props = {
 export default function BoutonTheme({ className, avecTexte = false }: Props) {
   const theme = useTheme()
   const sombre = themeAffiche(theme) === 'sombre'
-  const texte = sombre ? 'Passer en mode clair' : 'Passer en mode sombre'
+  const texte = sombre
+    ? t('Passer en mode clair', 'Switch to light mode')
+    : t('Passer en mode sombre', 'Switch to dark mode')
   const Icone = sombre ? IconSun : IconMoon
 
   return (
@@ -30,7 +33,9 @@ export default function BoutonTheme({ className, avecTexte = false }: Props) {
         stroke={1.8}
         aria-hidden="true"
       />
-      {avecTexte && <span>{sombre ? 'Mode clair' : 'Mode sombre'}</span>}
+      {avecTexte && (
+        <span>{sombre ? t('Mode clair', 'Light mode') : t('Mode sombre', 'Dark mode')}</span>
+      )}
     </button>
   )
 }

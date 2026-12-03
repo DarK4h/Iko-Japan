@@ -16,6 +16,7 @@ import {
 import { PAQUETS } from '../kana'
 import { idsDuPaquet, paquetConnuParDefaut } from '../niveau'
 import { dateDuJour } from '../temps'
+import { t } from '../langue'
 
 type Props = {
   initial: Profil | null
@@ -66,7 +67,7 @@ export default function FormulaireProfil({
   function valider(e: FormEvent) {
     e.preventDefault()
     if (!etape) {
-      setErreur('Dis-nous où tu en es (question 2).')
+      setErreur(t('Dis-nous où tu en es (question 2).', 'Tell us where you are (question 2).'))
       return
     }
     const sansDate = !auJapon && dateInconnue
@@ -75,21 +76,35 @@ export default function FormulaireProfil({
       if (!date) {
         setErreur(
           auJapon
-            ? "Indique ton jour d'arrivée au Japon."
+            ? t("Indique ton jour d'arrivée au Japon.", 'Enter the day you arrived in Japan.')
             : etape === 'dossier'
-              ? 'Indique une date approximative, ou coche « Je ne sais pas encore ».'
-              : 'Indique ta date de départ, ou coche « Je ne sais pas encore ».',
+              ? t(
+                  'Indique une date approximative, ou coche « Je ne sais pas encore ».',
+                  'Enter an approximate date, or tick “I don’t know yet”.',
+                )
+              : t(
+                  'Indique ta date de départ, ou coche « Je ne sais pas encore ».',
+                  'Enter your departure date, or tick “I don’t know yet”.',
+                ),
         )
         return
       }
       const jours = joursJusqua(date)
       if (auJapon && jours > 0) {
-        setErreur('Cette date est dans le futur : choisis le jour de ton arrivée au Japon.')
+        setErreur(
+          t(
+            'Cette date est dans le futur : choisis le jour de ton arrivée au Japon.',
+            'This date is in the future: choose the day you arrived in Japan.',
+          ),
+        )
         return
       }
       if (!auJapon && jours < 0) {
         setErreur(
-          'Cette date est passée. Si tu es déjà au Japon, réponds « Je suis déjà au Japon ».',
+          t(
+            'Cette date est passée. Si tu es déjà au Japon, réponds « Je suis déjà au Japon ».',
+            'This date has passed. If you are already in Japan, answer “I’m already in Japan”.',
+          ),
         )
         return
       }
@@ -117,21 +132,23 @@ export default function FormulaireProfil({
   return (
     <form className="formulaire" onSubmit={valider} noValidate>
       <fieldset className="question">
-        <legend className="question-titre">1. Comment veux-tu qu'on t'appelle ?</legend>
+        <legend className="question-titre">
+          1. {t("Comment veux-tu qu'on t'appelle ?", 'What should we call you?')}
+        </legend>
         <input
           className="champ-texte"
           type="text"
           value={pseudo}
           maxLength={PSEUDO_MAX}
           autoComplete="nickname"
-          placeholder="Ton pseudo (facultatif)"
+          placeholder={t('Ton pseudo (facultatif)', 'Your nickname (optional)')}
           onChange={(e) => setPseudo(e.target.value)}
-          aria-label="Pseudo"
+          aria-label={t('Pseudo', 'Nickname')}
         />
       </fieldset>
 
       <fieldset className="question">
-        <legend className="question-titre">2. Où en es-tu ?</legend>
+        <legend className="question-titre">2. {t('Où en es-tu ?', 'Where are you at?')}</legend>
         <div className="options">
           {ETAPES.map((et) => (
             <button
@@ -141,8 +158,8 @@ export default function FormulaireProfil({
               aria-pressed={etape === et.id}
               onClick={() => choisirEtape(et.id)}
             >
-              <span>{et.texte}</span>
-              <span className="option-sous-texte">{et.detail}</span>
+              <span>{t(et.texte, et.texteEn)}</span>
+              <span className="option-sous-texte">{t(et.detail, et.detailEn)}</span>
             </button>
           ))}
         </div>
@@ -152,10 +169,13 @@ export default function FormulaireProfil({
         <legend className="question-titre">
           3.{' '}
           {auJapon
-            ? "Ton jour d'arrivée au Japon"
+            ? t("Ton jour d'arrivée au Japon", 'The day you arrived in Japan')
             : etape === 'dossier'
-              ? 'Quand aimerais-tu partir ? (à peu près)'
-              : 'Ta date de départ'}
+              ? t(
+                  'Quand aimerais-tu partir ? (à peu près)',
+                  'When would you like to leave? (roughly)',
+                )
+              : t('Ta date de départ', 'Your departure date')}
         </legend>
         <input
           className="champ-date"
@@ -168,7 +188,9 @@ export default function FormulaireProfil({
             setDate(e.target.value)
             setErreur('')
           }}
-          aria-label={auJapon ? "Date d'arrivée" : 'Date de départ'}
+          aria-label={
+            auJapon ? t("Date d'arrivée", 'Arrival date') : t('Date de départ', 'Departure date')
+          }
         />
         {!auJapon && (
           <label className="case-a-cocher">
@@ -180,7 +202,7 @@ export default function FormulaireProfil({
                 setErreur('')
               }}
             />
-            Je ne sais pas encore
+            {t('Je ne sais pas encore', 'I don’t know yet')}
           </label>
         )}
         {erreur && (
@@ -191,7 +213,9 @@ export default function FormulaireProfil({
       </fieldset>
 
       <fieldset className="question">
-        <legend className="question-titre">4. As-tu déjà commencé le japonais ?</legend>
+        <legend className="question-titre">
+          4. {t('As-tu déjà commencé le japonais ?', 'Have you started learning Japanese?')}
+        </legend>
         <div className="options">
           {NIVEAUX.map((n) => (
             <button
@@ -201,18 +225,22 @@ export default function FormulaireProfil({
               aria-pressed={niveau === n.id}
               onClick={() => choisirNiveau(n.id)}
             >
-              {n.texte}
+              {t(n.texte, n.texteEn)}
             </button>
           ))}
         </div>
         <p className="astuce">
-          L'appli est pensée pour les <strong>débutants</strong> : pas encore de cours plus poussés
-          (kanji, grammaire).
+          {t(
+            "L'appli est pensée pour les débutants : pas encore de cours plus poussés (kanji, grammaire).",
+            'The app is made for beginners: no advanced lessons yet (kanji, grammar).',
+          )}
         </p>
 
         {avecKana && niveau !== 'aucun' && (
           <div className="kana-connus">
-            <p className="kana-connus-titre">Lesquels connais-tu déjà ?</p>
+            <p className="kana-connus-titre">
+              {t('Lesquels connais-tu déjà ?', 'Which ones do you already know?')}
+            </p>
             <div className="kana-connus-grille">
               {PAQUETS.map((p) => (
                 <button
@@ -235,7 +263,10 @@ export default function FormulaireProfil({
         {texteBouton}
       </button>
       <p className="astuce">
-        Tu pourras changer tes réponses à tout moment dans les réglages (⚙ sur l'accueil).
+        {t(
+          "Tu pourras changer tes réponses à tout moment dans les réglages (⚙ sur l'accueil).",
+          'You can change your answers anytime in the settings (⚙ on the home screen).',
+        )}
       </p>
     </form>
   )

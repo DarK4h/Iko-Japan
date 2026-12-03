@@ -10,6 +10,7 @@ import { modulesAvantVisa, modulesDuMoment, type Module } from '../modules'
 import { lienVers, type Ecran } from '../navigation'
 import BoutonTheme from './BoutonTheme'
 import { compteARebours, estAuJapon, etapeDuProfil, lireProfil } from '../profil'
+import { t } from '../langue'
 
 // Largeur à partir de laquelle on passe en version ordinateur (même valeur que dans index.css)
 const REQUETE_PC = '(min-width: 1024px)'
@@ -79,7 +80,11 @@ export default function MenuPC({ ecran }: { ecran: Ecran }) {
           {icone}
           <span>{m.titre}</span>
           <span className="menu-pc-mention">
-            {m.verrou ? <IconLock size={14} stroke={2.2} aria-label="Verrouillé" /> : 'Bientôt'}
+            {m.verrou ? (
+              <IconLock size={14} stroke={2.2} aria-label={t('Verrouillé', 'Locked')} />
+            ) : (
+              t('Bientôt', 'Soon')
+            )}
           </span>
         </span>
       </li>
@@ -87,7 +92,7 @@ export default function MenuPC({ ecran }: { ecran: Ecran }) {
   }
 
   return (
-    <aside className="menu-pc" aria-label="Menu">
+    <aside className="menu-pc" aria-label={t('Menu', 'Menu')}>
       <a className="menu-pc-nom" href={lienVers('accueil')}>
         PVT Japan Helper
       </a>
@@ -101,7 +106,7 @@ export default function MenuPC({ ecran }: { ecran: Ecran }) {
           <li>
             {lien(
               'accueil',
-              'Accueil',
+              t('Accueil', 'Home'),
               <IconHome2 className="menu-pc-icone" size={22} stroke={1.8} aria-hidden="true" />,
             )}
           </li>
@@ -117,7 +122,7 @@ export default function MenuPC({ ecran }: { ecran: Ecran }) {
           <li>
             {lien(
               'carte',
-              'Carte de résident',
+              t('Carte de résident', 'Residence card'),
               <IconId className="menu-pc-icone" size={22} stroke={1.8} aria-hidden="true" />,
             )}
           </li>
@@ -125,14 +130,14 @@ export default function MenuPC({ ecran }: { ecran: Ecran }) {
         <li>
           {lien(
             'compte',
-            'Mon compte',
+            t('Mon compte', 'My account'),
             <IconUserCircle className="menu-pc-icone" size={22} stroke={1.8} aria-hidden="true" />,
           )}
         </li>
         <li>
           {lien(
             'reglages',
-            'Réglages',
+            t('Réglages', 'Settings'),
             <IconSettings className="menu-pc-icone" size={22} stroke={1.8} aria-hidden="true" />,
           )}
         </li>
