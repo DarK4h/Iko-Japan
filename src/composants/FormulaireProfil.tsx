@@ -1,17 +1,23 @@
-// Questionnaire : pseudo ? où en es-tu (dossier, visa, Japon) ? date de départ (ou d'arrivée) ?
-// niveau de japonais ?
+// Questionnaire : pseudo ? pourquoi vas-tu au Japon (voyage, PVT, autre visa, j'y vis déjà) ?
+// où en es-tu (dossier, visa, Japon) ? date de départ (ou d'arrivée) ? niveau de japonais ?
+// Les questions 3 et 4 apparaissent une fois la situation choisie.
+// « J'y vis déjà » saute les questions « où en es-tu » et « date » : les numéros suivent.
 // Utilisé par l'écran de bienvenue (première ouverture) et par l'écran Réglages.
 
 import { useState, type FormEvent } from 'react'
 import {
   ETAPES,
+  ETAPES_AUTRES,
   NIVEAUX,
   PSEUDO_MAX,
+  SITUATIONS,
   etapeDuProfil,
   joursJusqua,
+  situationDuProfil,
   type Etape,
   type Niveau,
   type Profil,
+  type Situation,
 } from '../profil'
 import { PAQUETS } from '../kana'
 import { idsDuPaquet, paquetConnuParDefaut } from '../niveau'
@@ -35,8 +41,14 @@ export default function FormulaireProfil({
 }: Props) {
   const [pseudo, setPseudo] = useState(initial?.pseudo ?? '')
   // Pas de réponse par défaut au premier lancement : chacun choisit sa situation.
+  const [situation, setSituation] = useState<Situation | null>(
+    initial ? situationDuProfil(initial) : null,
+  )
   const [etape, setEtape] = useState<Etape | null>(initial ? etapeDuProfil(initial) : null)
-  const auJapon = etape === 'japon'
+  const resident = situation === 'resident'
+  const auJapon = etape === 'japon' || resident
+  // Le dossier PVT n'existe que pour le PVT
+  const etapes = situation === 'pvt' ? ETAPES : ETAPES_AUTRES
   const [date, setDate] = useState(initial?.date ?? '')
   const [dateInconnue, setDateInconnue] = useState(initial ? initial.date === null : false)
   const [niveau, setNiveau] = useState<Niveau>(initial?.niveau ?? 'aucun')
@@ -58,6 +70,17 @@ export default function FormulaireProfil({
 
   const aujourdhui = dateDuJour()
 
+  function choisirSituation(valeur: Situation) {
+    setSituation(valeur)
+    if (valeur !== 'pvt' && etape === 'dossier') setEtape('visa')
+    setErreur('')
+  }
+
+  // Numéros des questions (sans situation, ou « J'y vis déjà » : ni « où en es-tu » ni date)
+  const numEtape = 3
+  const numDate = 4
+  const numNiveau = situation && !resident ? 5 : 3
+
   function choisirEtape(valeur: Etape) {
     setEtape(valeur)
     if (valeur === 'japon') setDateInconnue(false)
@@ -66,11 +89,22 @@ export default function FormulaireProfil({
 
   function valider(e: FormEvent) {
     e.preventDefault()
-    if (!etape) {
-      setErreur(t('Dis-nous où tu en es (question 2).', 'Tell us where you are (question 2).'))
+    if (!situation) {
+      setErreur(
+        t(
+          'Dis-nous pourquoi tu vas au Japon (question 2).',
+          'Tell us why you are going to Japan (question 2).',
+        ),
+      )
       return
     }
-    const sansDate = !auJapon && dateInconnue
+    if (!etape && !resident) {
+      setErreur(t('Dis-nous où tu en es (question 3).', 'Tell us where you are (question 3).'))
+      return
+    }
+    const etapeFinale: Etape = resident ? 'japon' : etape!
+    // « J'y vis déjà » : pas de date (pas de compte à rebours ni de « Jour 1 »)
+    const sansDate = resident || (!auJapon && dateInconnue)
 
     if (!sansDate) {
       if (!date) {
@@ -120,7 +154,8 @@ export default function FormulaireProfil({
       {
         version: 1,
         ...(pseudoPropre ? { pseudo: pseudoPropre } : {}),
-        etape,
+        situation,
+        etape: etapeFinale,
         auJapon,
         date: sansDate ? null : date,
         niveau,
@@ -148,73 +183,105 @@ export default function FormulaireProfil({
       </fieldset>
 
       <fieldset className="question">
-        <legend className="question-titre">2. {t('Où en es-tu ?', 'Where are you at?')}</legend>
+        <legend className="question-titre">
+          2. {t('Pourquoi vas-tu au Japon ?', 'Why are you going to Japan?')}
+        </legend>
         <div className="options">
-          {ETAPES.map((et) => (
+          {SITUATIONS.map((si) => (
             <button
-              key={et.id}
+              key={si.id}
               type="button"
-              className={`option option-detail ${etape === et.id ? 'option-active' : ''}`}
-              aria-pressed={etape === et.id}
-              onClick={() => choisirEtape(et.id)}
+              className={`option option-detail ${situation === si.id ? 'option-active' : ''}`}
+              aria-pressed={situation === si.id}
+              onClick={() => choisirSituation(si.id)}
             >
-              <span>{t(et.texte, et.texteEn)}</span>
-              <span className="option-sous-texte">{t(et.detail, et.detailEn)}</span>
+              <span>{t(si.texte, si.texteEn)}</span>
+              <span className="option-sous-texte">{t(si.detail, si.detailEn)}</span>
             </button>
           ))}
         </div>
-      </fieldset>
-
-      <fieldset className="question">
-        <legend className="question-titre">
-          3.{' '}
-          {auJapon
-            ? t("Ton jour d'arrivée au Japon", 'The day you arrived in Japan')
-            : etape === 'dossier'
-              ? t(
-                  'Quand aimerais-tu partir ? (à peu près)',
-                  'When would you like to leave? (roughly)',
-                )
-              : t('Ta date de départ', 'Your departure date')}
-        </legend>
-        <input
-          className="champ-date"
-          type="date"
-          value={date}
-          min={auJapon ? undefined : aujourdhui}
-          max={auJapon ? aujourdhui : undefined}
-          disabled={!auJapon && dateInconnue}
-          onChange={(e) => {
-            setDate(e.target.value)
-            setErreur('')
-          }}
-          aria-label={
-            auJapon ? t("Date d'arrivée", 'Arrival date') : t('Date de départ', 'Departure date')
-          }
-        />
-        {!auJapon && (
-          <label className="case-a-cocher">
-            <input
-              type="checkbox"
-              checked={dateInconnue}
-              onChange={(e) => {
-                setDateInconnue(e.target.checked)
-                setErreur('')
-              }}
-            />
-            {t('Je ne sais pas encore', 'I don’t know yet')}
-          </label>
-        )}
-        {erreur && (
+        {!situation && erreur && (
           <p className="erreur" role="alert">
             {erreur}
           </p>
         )}
       </fieldset>
 
+      {situation && !resident && (
+        <fieldset className="question">
+          <legend className="question-titre">
+            {numEtape}. {t('Où en es-tu ?', 'Where are you at?')}
+          </legend>
+          <div className="options">
+            {etapes.map((et) => (
+              <button
+                key={et.id}
+                type="button"
+                className={`option option-detail ${etape === et.id ? 'option-active' : ''}`}
+                aria-pressed={etape === et.id}
+                onClick={() => choisirEtape(et.id)}
+              >
+                <span>{t(et.texte, et.texteEn)}</span>
+                <span className="option-sous-texte">{t(et.detail, et.detailEn)}</span>
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      )}
+
+      {situation && !resident && (
+        <fieldset className="question">
+          <legend className="question-titre">
+            {numDate}.{' '}
+            {auJapon
+              ? t("Ton jour d'arrivée au Japon", 'The day you arrived in Japan')
+              : etape === 'dossier'
+                ? t(
+                    'Quand aimerais-tu partir ? (à peu près)',
+                    'When would you like to leave? (roughly)',
+                  )
+                : t('Ta date de départ', 'Your departure date')}
+          </legend>
+          <input
+            className="champ-date"
+            type="date"
+            value={date}
+            min={auJapon ? undefined : aujourdhui}
+            max={auJapon ? aujourdhui : undefined}
+            disabled={!auJapon && dateInconnue}
+            onChange={(e) => {
+              setDate(e.target.value)
+              setErreur('')
+            }}
+            aria-label={
+              auJapon ? t("Date d'arrivée", 'Arrival date') : t('Date de départ', 'Departure date')
+            }
+          />
+          {!auJapon && (
+            <label className="case-a-cocher">
+              <input
+                type="checkbox"
+                checked={dateInconnue}
+                onChange={(e) => {
+                  setDateInconnue(e.target.checked)
+                  setErreur('')
+                }}
+              />
+              {t('Je ne sais pas encore', 'I don’t know yet')}
+            </label>
+          )}
+          {erreur && (
+            <p className="erreur" role="alert">
+              {erreur}
+            </p>
+          )}
+        </fieldset>
+      )}
+
       <fieldset className="question">
         <legend className="question-titre">
-          4. {t('As-tu déjà commencé le japonais ?', 'Have you started learning Japanese?')}
+          {numNiveau}.{' '}
+          {t('As-tu déjà commencé le japonais ?', 'Have you started learning Japanese?')}
         </legend>
         <div className="options">
           {NIVEAUX.map((n) => (

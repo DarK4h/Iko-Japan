@@ -8,11 +8,20 @@ import EnTete from '../composants/EnTete'
 import Tuile from '../composants/Tuile'
 import { lireDossier } from '../data/dossierPvt'
 import { modulesAvantVisa, modulesDuMoment } from '../modules'
-import { compteARebours, estAuJapon, etapeDuProfil, lireProfil } from '../profil'
+import {
+  avecCarteResident,
+  compteARebours,
+  estAuJapon,
+  etapeDuProfil,
+  lireProfil,
+  situationDuProfil,
+} from '../profil'
 import { useMaintenant } from '../temps'
 
 // Tuiles sur toute la largeur dans le parcours « avant le visa »
 const TUILES_LARGES = new Set(['eligibilite', 'visa-obtenu'])
+// Voyage : « Préparer mon voyage » en grand, en haut
+const EN_HAUT_LARGE = new Set(['voyage'])
 
 export default function EcranAccueil() {
   const maintenant = useMaintenant(60_000) // le compteur change tout seul à minuit
@@ -20,14 +29,14 @@ export default function EcranAccueil() {
   const compte = compteARebours(profil, maintenant)
   const avantVisa = profil !== null && etapeDuProfil(profil) === 'dossier'
 
-  // Au Japon, « Urgences » est affichée en grand, sous les autres modules
-  const modules = modulesDuMoment(estAuJapon(profil, maintenant))
+  // Les modules selon la situation (voyage, PVT…) ; « Urgences » en grand, sous les autres
+  const modules = modulesDuMoment(estAuJapon(profil, maintenant), situationDuProfil(profil))
   const urgences = modules.find((m) => m.id === 'urgences')
   const autres = modules.filter((m) => m.id !== 'urgences')
 
   return (
     <>
-      <EnTete titre="Ikō Japan" raccourcis carte={!avantVisa} />
+      <EnTete titre="Ikō Japan" raccourcis carte={avecCarteResident(profil)} />
       <main className="contenu">
         <section className={`bandeau bandeau-${compte.moment}`}>
           <p className="bandeau-etiquette">{compte.etiquette}</p>
@@ -58,7 +67,7 @@ export default function EcranAccueil() {
         ) : (
           <nav className="tuiles" aria-label="Modules">
             {autres.map((m) => (
-              <Tuile key={m.id} module={m} />
+              <Tuile key={m.id} module={m} large={EN_HAUT_LARGE.has(m.id)} />
             ))}
             {urgences && <Tuile module={urgences} large />}
           </nav>

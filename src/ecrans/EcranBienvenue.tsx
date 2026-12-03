@@ -1,6 +1,6 @@
 // Première ouverture de l'appli, en deux temps :
 //  1. présentation + compte proposé (conseillé, mais pas obligatoire) ;
-//  2. le questionnaire (pseudo, où en es-tu, date, niveau).
+//  2. le questionnaire (pseudo, pourquoi le Japon, où en es-tu, date, niveau).
 // Si la personne se connecte à un compte qui a déjà un profil, le questionnaire est sauté
 // (App reçoit le profil par la synchro).
 
@@ -36,15 +36,15 @@ export default function EcranBienvenue({ onTermine }: { onTermine: () => void })
           <p className="bienvenue-pays">
             {langue() === 'fr' ? (
               <>
-                🇫🇷 Pour l'instant, l'appli est surtout faite pour le <strong>PVT</strong> des
-                Français (PVT France–Japon). Le voyage, les autres visas et les autres pays arrivent
-                bientôt.
+                🇫🇷 L'appli est faite d'abord pour les Français. Le <strong>PVT</strong>{' '}
+                (France–Japon) est le plus complet ; le voyage, les autres visas et la vie sur place
+                se remplissent petit à petit.
               </>
             ) : (
               <>
-                🇫🇷 For now, the app is mainly made for French citizens on a{' '}
-                <strong>working holiday</strong> (France–Japan). Trips, other visas and other
-                countries are coming soon.
+                🇫🇷 The app is made first for French citizens. The <strong>working holiday</strong>{' '}
+                (France–Japan) part is the most complete; trips, other visas and life in Japan are
+                filling up little by little.
               </>
             )}
           </p>
@@ -89,8 +89,8 @@ export default function EcranBienvenue({ onTermine }: { onTermine: () => void })
       <main className="contenu">
         <p className="intro">
           {t(
-            "Quatre petites questions pour adapter l'appli à ton PVT.",
-            'Four quick questions to fit the app to your working holiday.',
+            "Quelques petites questions pour adapter l'appli à ta situation.",
+            'A few quick questions to fit the app to your situation.',
           )}
         </p>
         <FormulaireProfil

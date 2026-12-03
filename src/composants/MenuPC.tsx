@@ -9,7 +9,14 @@ import { lireDossier } from '../data/dossierPvt'
 import { modulesAvantVisa, modulesDuMoment, type Module } from '../modules'
 import { lienVers, type Ecran } from '../navigation'
 import BoutonTheme from './BoutonTheme'
-import { compteARebours, estAuJapon, etapeDuProfil, lireProfil } from '../profil'
+import {
+  avecCarteResident,
+  compteARebours,
+  estAuJapon,
+  etapeDuProfil,
+  lireProfil,
+  situationDuProfil,
+} from '../profil'
 import { t } from '../langue'
 
 // Largeur à partir de laquelle on passe en version ordinateur (même valeur que dans index.css)
@@ -48,7 +55,9 @@ export default function MenuPC({ ecran }: { ecran: Ecran }) {
   const actif = PARENT[ecran] ?? ecran
   const profil = lireProfil()
   const avantVisa = profil !== null && etapeDuProfil(profil) === 'dossier'
-  const modules = avantVisa ? modulesAvantVisa(lireDossier()) : modulesDuMoment(estAuJapon(profil))
+  const modules = avantVisa
+    ? modulesAvantVisa(lireDossier())
+    : modulesDuMoment(estAuJapon(profil), situationDuProfil(profil))
   const compte = compteARebours(profil)
 
   function lien(vers: Ecran, titre: string, icone: ReactNode, style?: CSSProperties) {
@@ -118,7 +127,7 @@ export default function MenuPC({ ecran }: { ecran: Ecran }) {
         <li>
           <BoutonTheme className="menu-pc-lien" avecTexte />
         </li>
-        {!avantVisa && (
+        {avecCarteResident(profil) && (
           <li>
             {lien(
               'carte',

@@ -23,6 +23,51 @@ export const NIVEAUX: { id: Niveau; texte: string; texteEn: string }[] = [
   },
 ]
 
+// Pourquoi la personne va au Japon (question « Pourquoi vas-tu au Japon ? »).
+// Absente dans les profils créés avant cette question : ils étaient tous faits pour le PVT.
+export type Situation = 'voyage' | 'pvt' | 'visa' | 'resident'
+
+export const SITUATIONS: {
+  id: Situation
+  texte: string
+  detail: string
+  texteEn: string
+  detailEn: string
+}[] = [
+  {
+    id: 'voyage',
+    texte: 'Pour un voyage',
+    detail: 'Tourisme, moins de 90 jours',
+    texteEn: 'For a trip',
+    detailEn: 'Sightseeing, less than 90 days',
+  },
+  {
+    id: 'pvt',
+    texte: 'Pour un PVT',
+    detail: 'Permis vacances-travail',
+    texteEn: 'For a working holiday',
+    detailEn: 'Working holiday visa (PVT)',
+  },
+  {
+    id: 'visa',
+    texte: 'Avec un autre visa',
+    detail: 'Études, travail, famille…',
+    texteEn: 'With another visa',
+    detailEn: 'Study, work, family…',
+  },
+  {
+    id: 'resident',
+    texte: "J'y vis déjà",
+    detail: "J'habite au Japon",
+    texteEn: 'I already live there',
+    detailEn: 'I live in Japan',
+  },
+]
+
+export function situationDuProfil(p: Profil | null): Situation {
+  return p?.situation ?? 'pvt'
+}
+
 // Où en est la personne dans son PVT (question « Où en es-tu ? »)
 export type Etape = 'dossier' | 'visa' | 'japon'
 
@@ -56,9 +101,22 @@ export const ETAPES: {
   },
 ]
 
+// Voyage et autres visas : pas de dossier PVT, seulement « avant » ou « sur place »
+export const ETAPES_AUTRES: typeof ETAPES = [
+  {
+    id: 'visa',
+    texte: 'Je prépare mon départ',
+    detail: 'Je ne suis pas encore au Japon',
+    texteEn: "I'm getting ready to leave",
+    detailEn: "I'm not in Japan yet",
+  },
+  ETAPES[2],
+]
+
 export type Profil = {
   version: 1
   pseudo?: string // comment la personne veut qu'on l'appelle (facultatif, vide = pas de pseudo)
+  situation?: Situation // absente = 'pvt' (profils d'avant la question)
   // Absent dans les profils créés avant cette question : on le déduit alors de « auJapon ».
   etape?: Etape
   auJapon: boolean // déjà arrivé au Japon ? (gardé pour les anciennes versions de l'appli)
@@ -74,8 +132,12 @@ export type Profil = {
   langue?: Langue // langue de l'appli (absente = français, voir langue.ts)
 }
 
+// L'étape « dossier » n'existe que pour le PVT ; « J'y vis déjà » est toujours au Japon.
 export function etapeDuProfil(p: Profil): Etape {
-  return p.etape ?? (p.auJapon ? 'japon' : 'visa')
+  const situation = situationDuProfil(p)
+  if (situation === 'resident') return 'japon'
+  const etape = p.etape ?? (p.auJapon ? 'japon' : 'visa')
+  return etape === 'dossier' && situation !== 'pvt' ? 'visa' : etape
 }
 
 export const PSEUDO_MAX = 30 // nombre de caractères maximum
@@ -132,6 +194,20 @@ export function compteARebours(
   profil: Profil | null,
   maintenant: Date = new Date(),
 ): CompteARebours {
+  const situation = situationDuProfil(profil)
+  if (situation === 'resident') {
+    return {
+      moment: 'inconnu',
+      etiquette: t('Ta vie au Japon', 'Your life in Japan'),
+      titre: t('Un petit pas chaque jour', 'One small step a day'),
+      texte: t(
+        'Un peu de japonais chaque jour, et le quotidien devient plus simple.',
+        'A little Japanese every day makes daily life easier.',
+      ),
+      jp: 'がんばって (ganbatte)',
+    }
+  }
+
   if (profil && !profil.date && etapeDuProfil(profil) === 'dossier') {
     return {
       moment: 'dossier',
@@ -147,7 +223,12 @@ export function compteARebours(
   if (!profil?.date) {
     return {
       moment: 'inconnu',
-      etiquette: t('Ton PVT au Japon', 'Your PVT in Japan'),
+      etiquette:
+        situation === 'voyage'
+          ? t('Ton voyage au Japon', 'Your trip to Japan')
+          : situation === 'visa'
+            ? t('Ton projet au Japon', 'Your plans in Japan')
+            : t('Ton PVT au Japon', 'Your PVT in Japan'),
       titre: t('Un petit pas chaque jour', 'One small step a day'),
       texte: t(
         'Indique ta date de départ dans les réglages pour voir ton compte à rebours.',
@@ -178,10 +259,15 @@ export function compteARebours(
       titre: t(`J-${jours}`, jours === 1 ? '1 day' : `${jours} days`),
       texte:
         jours === 1
-          ? t(
-              'Demain, le grand départ ! Vérifie ton passeport et ton visa.',
-              'Tomorrow is the big day! Check your passport and visa.',
-            )
+          ? situation === 'voyage'
+            ? t(
+                'Demain, le grand départ ! Vérifie ton passeport.',
+                'Tomorrow is the big day! Check your passport.',
+              )
+            : t(
+                'Demain, le grand départ ! Vérifie ton passeport et ton visa.',
+                'Tomorrow is the big day! Check your passport and visa.',
+              )
           : t(`Encore ${jours} jours pour te préparer.`, `${jours} more days to get ready.`),
     }
   }
@@ -258,6 +344,13 @@ export function choisirLangue(l: Langue): void {
   const p = lireProfil()
   if (p && p.langue !== l) enregistrerProfil({ ...p, langue: l })
   definirLangue(l)
+}
+
+// Raccourci « carte de résident » près du titre : pas pour un voyage (pas de carte),
+// ni avant le visa PVT.
+export function avecCarteResident(p: Profil | null): boolean {
+  if (situationDuProfil(p) === 'voyage') return false
+  return !(p !== null && etapeDuProfil(p) === 'dossier')
 }
 
 // Le questionnaire ne connaît ni la date du visa, ni la fin du séjour, ni la langue :

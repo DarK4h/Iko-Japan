@@ -7,6 +7,8 @@ import {
   IconFileText,
   IconHome,
   IconLanguage,
+  IconLicense,
+  IconLuggage,
   IconBuildingBank,
   IconCalendarEvent,
   IconChecklist,
@@ -20,6 +22,7 @@ import { CONSULATS, consulatDe } from './data/consulats'
 import { estEligible, type ProgressionDossier } from './data/dossierPvt'
 import { localeDates, t } from './langue'
 import type { Ecran } from './navigation'
+import type { Situation } from './profil'
 
 // « 2027-01-15 » → « 15 janv. »
 function dateCourte(date: string): string {
@@ -111,13 +114,52 @@ function traduit(m: Module): Module {
     : m
 }
 
-// Avec le visa : tous les modules, sauf « Urgences » (utile seulement sur place).
-// Au Japon : « Avant le départ » disparaît, « À l'arrivée » devient « Administratif »,
-// et « Urgences » apparaît.
-export function modulesDuMoment(auJapon: boolean): Module[] {
-  if (!auJapon) return MODULES.filter((m) => m.id !== 'urgences').map(traduit)
-  return MODULES.filter((m) => m.id !== 'depart')
-    .map(traduit)
+// Modules à venir, affichés « Bientôt » (sans « vers ») en attendant leur écran
+function preparerVoyage(): Module {
+  return {
+    id: 'voyage',
+    couleur: 'depart',
+    titre: t('Préparer mon voyage', 'Plan my trip'),
+    description: t('Passeport, argent, transports', 'Passport, money, transport'),
+    icone: IconLuggage,
+  }
+}
+
+function monVisa(): Module {
+  return {
+    id: 'mon-visa',
+    couleur: 'depart',
+    titre: t('Mon visa', 'My visa'),
+    description: t('Les visas et les liens officiels', 'Visas and official links'),
+    icone: IconLicense,
+  }
+}
+
+function leModule(id: string): Module {
+  return traduit(MODULES.find((m) => m.id === id)!)
+}
+
+// Les modules de l'accueil selon la situation (voyage, PVT, autre visa, j'y vis déjà) et le
+// moment (avant le départ ou au Japon). « Urgences » est affichée en grand, à la fin.
+//  - PVT avec le visa : tous les modules, sauf « Urgences » (utile seulement sur place).
+//    Au Japon : « Avant le départ » disparaît, « À l'arrivée » devient « Administratif »,
+//    et « Urgences » apparaît.
+//  - Voyage : préparer le voyage (avant le départ), apprendre, le quotidien et les urgences (pas de démarches,
+//    de logement ni de travail : on ne s'installe pas).
+//  - Autre visa : comme le PVT, mais « Mon visa » à la place de « Avant le départ ».
+//  - J'y vis déjà : comme le PVT au Japon.
+export function modulesDuMoment(auJapon: boolean, situation: Situation = 'pvt'): Module[] {
+  if (situation === 'voyage') {
+    const liste = [leModule('apprendre'), leModule('pratique'), leModule('urgences')]
+    return auJapon ? liste : [preparerVoyage(), ...liste] // « Préparer mon voyage » en grand, en haut
+  }
+  const avecDepart =
+    situation === 'visa'
+      ? MODULES.map((m) => (m.id === 'depart' ? monVisa() : traduit(m)))
+      : MODULES.map(traduit)
+  if (!auJapon && situation !== 'resident') return avecDepart.filter((m) => m.id !== 'urgences')
+  return avecDepart
+    .filter((m) => m.id !== 'depart' && m.id !== 'mon-visa')
     .map((m) => (m.id === 'arrivee' ? { ...m, titre: t('Administratif', 'Paperwork') } : m))
 }
 
