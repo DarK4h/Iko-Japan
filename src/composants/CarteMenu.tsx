@@ -4,15 +4,18 @@
 import type { ReactNode } from 'react'
 import { lienVers, type Ecran } from '../navigation'
 import { t } from '../langue'
+import { couleursModule } from '../modules'
 
 type Props = {
   icone: ReactNode // un caractère (« あ », un emoji) ou une icône Tabler
   titre: string
   description: string
   vers?: Ecran
+  couleur?: string // couleur d'un module pour l'icône (ex. « apprendre ») ; sinon celle de l'écran
 }
 
-export default function CarteMenu({ icone, titre, description, vers }: Props) {
+export default function CarteMenu({ icone, titre, description, vers, couleur }: Props) {
+  const style = couleur ? couleursModule(couleur) : undefined
   const contenu = (
     <>
       <span className="carte-icone" aria-hidden="true">
@@ -34,14 +37,14 @@ export default function CarteMenu({ icone, titre, description, vers }: Props) {
 
   if (!vers) {
     return (
-      <div className="carte carte-inactive" aria-disabled="true">
+      <div className="carte carte-inactive" aria-disabled="true" style={style}>
         {contenu}
       </div>
     )
   }
 
   return (
-    <a className="carte" href={lienVers(vers)}>
+    <a className="carte" href={lienVers(vers)} style={style}>
       {contenu}
     </a>
   )

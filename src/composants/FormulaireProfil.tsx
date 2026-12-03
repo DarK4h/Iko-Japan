@@ -23,7 +23,21 @@ import { PAQUETS } from '../kana'
 import { idsDuPaquet, paquetConnuParDefaut } from '../niveau'
 import { dateDuJour } from '../temps'
 import { t } from '../langue'
+import { IconMapPin, IconPlane } from '@tabler/icons-react'
 import ChoixListe from './ChoixListe'
+
+// Réponses courtes, affichées sur la ligne fermée des Réglages (le texte complet est dans la liste)
+const ETAPE_COURTE: Record<Etape, [string, string]> = {
+  dossier: ['Dossier en cours', 'Applying'],
+  visa: ['Avant le départ', 'Before leaving'],
+  japon: ['Au Japon', 'In Japan'],
+}
+const NIVEAU_COURT: Record<Niveau, [string, string]> = {
+  aucun: ['Pas du tout', 'Not at all'],
+  'quelques-kana': ['Quelques kana', 'A few kana'],
+  'lit-kana': ['Je lis les kana', 'I read kana'],
+  bases: ['Quelques phrases', 'A few sentences'],
+}
 
 type Props = {
   initial: Profil | null
@@ -174,8 +188,9 @@ export default function FormulaireProfil({
     <form className="formulaire" onSubmit={valider} noValidate>
       <fieldset className="question">
         <legend className="question-titre">
-          {num(1)}
-          {t("Comment veux-tu qu'on t'appelle ?", 'What should we call you?')}
+          {compact
+            ? t('Mon pseudo', 'My nickname')
+            : `${num(1)}${t("Comment veux-tu qu'on t'appelle ?", 'What should we call you?')}`}
         </legend>
         <input
           className="champ-texte"
@@ -192,6 +207,8 @@ export default function FormulaireProfil({
       {compact ? (
         <ChoixListe
           titre={t('Ma situation', 'My situation')}
+          icone={<IconPlane size={20} stroke={2} />}
+          couleur="logement"
           valeur={situation}
           onChoisir={choisirSituation}
           options={SITUATIONS.map((si) => ({
@@ -232,12 +249,15 @@ export default function FormulaireProfil({
         (compact ? (
           <ChoixListe
             titre={t("Où j'en suis", "Where I'm at")}
+            icone={<IconMapPin size={20} stroke={2} />}
+            couleur="arrivee"
             valeur={etape}
             onChoisir={choisirEtape}
             options={etapes.map((et) => ({
               id: et.id,
               texte: t(et.texte, et.texteEn),
               detail: t(et.detail, et.detailEn),
+              court: t(...ETAPE_COURTE[et.id]),
             }))}
           />
         ) : (
@@ -315,9 +335,15 @@ export default function FormulaireProfil({
       {compact ? (
         <ChoixListe
           titre={t('Mon japonais', 'My Japanese')}
+          icone={<span lang="ja">あ</span>}
+          couleur="urgences"
           valeur={niveau}
           onChoisir={choisirNiveau}
-          options={NIVEAUX.map((n) => ({ id: n.id, texte: t(n.texte, n.texteEn) }))}
+          options={NIVEAUX.map((n) => ({
+            id: n.id,
+            texte: t(n.texte, n.texteEn),
+            court: t(...NIVEAU_COURT[n.id]),
+          }))}
         />
       ) : (
         <fieldset className="question">

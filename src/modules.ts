@@ -112,6 +112,9 @@ export const MOTS_DES_MODULES: Record<string, MotDuModule> = {
   travail: { kanji: '仕事', kana: 'しごと', romaji: 'shigoto' }, // le travail
   pratique: { kanji: '毎日', kana: 'まいにち', romaji: 'mainichi' }, // chaque jour
   urgences: { kanji: '緊急', kana: 'きんきゅう', romaji: 'kinkyū' }, // l'urgence
+  voyage: { kanji: '旅', kana: 'たび', romaji: 'tabi' }, // le voyage
+  'mon-visa': { kanji: 'ビザ', kana: 'ビザ', romaji: 'biza' }, // le visa
+  reglages: { kanji: '設定', kana: 'せってい', romaji: 'settei' }, // les réglages
 }
 
 // Couleurs d'un module pour son écran : --mod-fond et --mod-texte (voir index.css).

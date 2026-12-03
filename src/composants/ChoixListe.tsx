@@ -3,7 +3,8 @@
 // (langue, affichage, situation, étape, niveau) pour un écran plus aéré.
 
 import { IconCheck, IconChevronDown } from '@tabler/icons-react'
-import { useId, useState } from 'react'
+import { useId, useState, type ReactNode } from 'react'
+import { couleursModule } from '../modules'
 
 export type OptionListe<T extends string> = {
   id: T
@@ -18,6 +19,8 @@ type Props<T extends string> = {
   options: OptionListe<T>[]
   valeur: T | null
   onChoisir: (id: T) => void
+  icone?: ReactNode // petite icône colorée à gauche du nom
+  couleur?: string // couleur d'un module pour l'icône (ex. « pratique »)
 }
 
 export default function ChoixListe<T extends string>({
@@ -25,6 +28,8 @@ export default function ChoixListe<T extends string>({
   options,
   valeur,
   onChoisir,
+  icone,
+  couleur,
 }: Props<T>) {
   const [ouvert, setOuvert] = useState(false)
   const idListe = useId()
@@ -39,6 +44,15 @@ export default function ChoixListe<T extends string>({
         aria-controls={idListe}
         onClick={() => setOuvert((o) => !o)}
       >
+        {icone && (
+          <span
+            className="choix-liste-icone"
+            style={couleur ? couleursModule(couleur) : undefined}
+            aria-hidden="true"
+          >
+            {icone}
+          </span>
+        )}
         <span className="choix-liste-titre">{titre}</span>
         <span className="choix-liste-valeur" lang={actuelle?.lang}>
           {actuelle ? (actuelle.court ?? actuelle.texte) : '—'}

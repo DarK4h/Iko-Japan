@@ -9,6 +9,7 @@ import { lireDossier } from '../data/dossierPvt'
 import { modulesAvantVisa, modulesDuMoment, type Module } from '../modules'
 import { lienVers, type Ecran } from '../navigation'
 import BoutonTheme from './BoutonTheme'
+import Mascotte from './Mascotte'
 import {
   avecCarteResident,
   compteARebours,
@@ -103,6 +104,7 @@ export default function MenuPC({ ecran }: { ecran: Ecran }) {
   return (
     <aside className="menu-pc" aria-label={t('Menu', 'Menu')}>
       <a className="menu-pc-nom" href={lienVers('accueil')}>
+        <Mascotte taille={36} />
         Ikō Japan
       </a>
       <div className="menu-pc-compte">

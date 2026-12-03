@@ -5,6 +5,7 @@
 
 import CompteVisa from '../composants/CompteVisa'
 import EnTete from '../composants/EnTete'
+import Salut from '../composants/Salut'
 import Tuile from '../composants/Tuile'
 import { lireDossier } from '../data/dossierPvt'
 import { modulesAvantVisa, modulesDuMoment } from '../modules'
@@ -17,6 +18,7 @@ import {
   situationDuProfil,
 } from '../profil'
 import { useMaintenant } from '../temps'
+import { t } from '../langue'
 
 // Tuiles sur toute la largeur dans le parcours « avant le visa »
 const TUILES_LARGES = new Set(['eligibilite', 'visa-obtenu'])
@@ -38,6 +40,8 @@ export default function EcranAccueil() {
     <>
       <EnTete titre="Ikō Japan" raccourcis carte={avecCarteResident(profil)} />
       <main className="contenu">
+        <Salut pseudo={profil?.pseudo} maintenant={maintenant} />
+
         <section className={`bandeau bandeau-${compte.moment}`}>
           <p className="bandeau-etiquette">{compte.etiquette}</p>
           <p
@@ -57,6 +61,10 @@ export default function EcranAccueil() {
         {profil?.dateVisa && etapeDuProfil(profil) === 'visa' && (
           <CompteVisa dateVisa={profil.dateVisa} />
         )}
+
+        <h2 className="accueil-question">
+          {t("Que vas-tu faire aujourd'hui ?", 'What will you do today?')}
+        </h2>
 
         {avantVisa ? (
           <nav className="tuiles tuiles-avant-visa" aria-label="Modules">

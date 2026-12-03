@@ -14,6 +14,7 @@ import { appliquerNiveau } from '../niveau'
 import { marquerConnus } from '../progression'
 import { enregistrerProfil } from '../profil'
 import ChoixLangue from '../composants/ChoixLangue'
+import Mascotte from '../composants/Mascotte'
 import { langue, t } from '../langue'
 
 export default function EcranBienvenue({ onTermine }: { onTermine: () => void }) {
@@ -25,6 +26,7 @@ export default function EcranBienvenue({ onTermine }: { onTermine: () => void })
       <>
         <EnTete titre={t('Bienvenue !', 'Welcome!')} />
         <main className="contenu">
+          <Mascotte taille={120} className="bienvenue-mascotte" />
           <ChoixLangue className="choix-langue" />
           <p className="intro">
             <span className="jp">ようこそ</span> (yōkoso) !{' '}

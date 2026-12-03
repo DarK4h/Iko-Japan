@@ -1,7 +1,8 @@
 // Réglages : accès à « Mon compte », et changer ses réponses au questionnaire
 // (date de départ, niveau…).
 
-import { IconUserCheck, IconUserCircle } from '@tabler/icons-react'
+import { IconLanguage, IconSunMoon, IconUserCheck, IconUserCircle } from '@tabler/icons-react'
+import { couleursModule } from '../modules'
 import CarteMenu from '../composants/CarteMenu'
 import EnTete from '../composants/EnTete'
 import FormulaireProfil from '../composants/FormulaireProfil'
@@ -35,8 +36,8 @@ export default function EcranReglages() {
 
   return (
     <>
-      <EnTete titre={t('Réglages', 'Settings')} retour="accueil" />
-      <main className="contenu">
+      <EnTete titre={t('Réglages', 'Settings')} retour="accueil" module="reglages" />
+      <main className="contenu" style={couleursModule('reglages')}>
         <nav className="liste-cartes reglages-compte" aria-label={t('Compte', 'Account')}>
           <CarteMenu
             icone={<IconUserCircle size={30} stroke={1.8} />}
@@ -46,12 +47,14 @@ export default function EcranReglages() {
               'Optional but handier: without an account, no sync between your devices',
             )}
             vers="compte"
+            couleur="apprendre"
           />
           <CarteMenu
             icone="あ"
             titre={t('Connaissances', 'What I know')}
             description={t('Les kana que tu connais déjà', 'The kana you already know')}
             vers="connaissances"
+            couleur="travail"
           />
           {avantVisa && (
             <CarteMenu
@@ -63,6 +66,7 @@ export default function EcranReglages() {
                   : 'À vérifier : les 6 conditions du PVT'
               }
               vers="eligibilite"
+              couleur="arrivee"
             />
           )}
         </nav>
@@ -70,12 +74,16 @@ export default function EcranReglages() {
           {/* Titre dans les deux langues : on le comprend quelle que soit la langue affichée */}
           <ChoixListe
             titre="Langue / Language"
+            icone={<IconLanguage size={20} stroke={2} />}
+            couleur="pratique"
             valeur={langue()}
             onChoisir={choisirLangue}
             options={LANGUES.map((l) => ({ id: l.id, texte: l.texte, lang: l.id }))}
           />
           <ChoixListe
             titre={t('Affichage', 'Display')}
+            icone={<IconSunMoon size={20} stroke={2} />}
+            couleur="depart"
             valeur={theme}
             onChoisir={choisirTheme}
             options={THEMES.map((th) => ({

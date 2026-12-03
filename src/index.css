@@ -41,6 +41,10 @@
   --m-pratique-texte: #0b5555;
   --m-urgences: #ffe0e0;
   --m-urgences-texte: #8a1010;
+  --m-reglages: #e8ebf2;
+  --m-reglages-texte: #2f3a52;
+  --salut: #fff1c2; /* carte « Salut ! » de l'accueil, jaune de la mascotte */
+  --salut-texte: #5c4200;
 
   --rayon: 16px;
   --marge: 16px;
@@ -97,6 +101,10 @@
     --m-pratique-texte: #8fe0e0;
     --m-urgences: #451a1c;
     --m-urgences-texte: #ffb0b0;
+    --m-reglages: #262b36;
+    --m-reglages-texte: #c3cde3;
+    --salut: #3a2e0e;
+    --salut-texte: #ffd76a;
   }
 }
 
@@ -135,6 +143,10 @@
   --m-pratique-texte: #8fe0e0;
   --m-urgences: #451a1c;
   --m-urgences-texte: #ffb0b0;
+  --m-reglages: #262b36;
+  --m-reglages-texte: #c3cde3;
+  --salut: #3a2e0e;
+  --salut-texte: #ffd76a;
 }
 
 :root[data-theme='clair'] {
@@ -905,13 +917,14 @@ a.carte:active {
   width: 52px;
   height: 52px;
   border-radius: 12px;
-  background: var(--surface-active);
+  /* Couleur du module (ou de la carte, voir CarteMenu « couleur ») si elle existe */
+  background: var(--mod-fond, var(--surface-active));
   font-size: 28px;
   font-weight: 700;
 }
 
 a.carte .carte-icone {
-  color: var(--accent);
+  color: var(--mod-texte, var(--accent));
 }
 
 .carte-texte {
@@ -1047,7 +1060,7 @@ a.tuile:active {
 }
 
 .carte-icone .icone {
-  color: var(--accent);
+  color: var(--mod-texte, var(--accent));
 }
 
 /* Gros chiffre du compte à rebours (J-45, Jour 12…) */
@@ -2978,6 +2991,9 @@ a.tuile:active {
   }
 
   .menu-pc-nom {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     padding: 0 12px;
     font-size: 19px;
     font-weight: 800;
@@ -3352,15 +3368,19 @@ a.tuile:active {
 }
 
 .choix-liste-titre {
-  flex: 1;
-  min-width: 0;
+  flex: 1 0 auto;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .choix-liste-valeur {
-  max-width: 55%;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
   color: var(--texte-doux);
   text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .choix-liste-fleche {
@@ -3554,4 +3574,107 @@ a.tuile:active {
 .bloc-titre,
 .titre-section {
   color: var(--mod-texte, inherit);
+}
+
+/* ---- Accueil : la mascotte qui dit bonjour ---- */
+.salut {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 12px 16px 12px 10px;
+  border-radius: var(--rayon);
+  background: var(--salut);
+  color: var(--salut-texte);
+}
+
+.salut-mascotte {
+  flex-shrink: 0;
+}
+
+.salut-textes {
+  min-width: 0;
+}
+
+.salut-titre {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.salut-jp {
+  margin: 4px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* « Que vas-tu faire aujourd'hui ? » au-dessus des tuiles */
+.accueil-question {
+  margin: 24px 0 12px;
+  font-size: 18px;
+}
+
+/* Le mot japonais du module, en filigrane dans le coin de sa tuile */
+.tuile {
+  overflow: hidden;
+}
+
+.tuile > :not(.tuile-kanji, .tuile-bientot) {
+  position: relative; /* au-dessus du kanji */
+}
+
+.tuile-kanji {
+  position: absolute;
+  right: 8px;
+  bottom: 2px;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+  opacity: 0.14;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* Petite icône colorée à gauche d'un réglage (ChoixListe « icone ») */
+.choix-liste-icone {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--mod-fond, var(--surface-active));
+  color: var(--mod-texte, var(--accent));
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/* Bienvenue : la mascotte en grand, centrée */
+.bienvenue-mascotte {
+  display: block;
+  margin: 4px auto 12px;
+}
+
+/* Bandeau du compte à rebours : un soleil rouge (日の丸, hinomaru) en décor, dans le coin */
+.bandeau {
+  position: relative;
+  overflow: hidden;
+}
+
+.bandeau > * {
+  position: relative; /* le texte reste au-dessus du soleil */
+}
+
+.bandeau::after {
+  content: '';
+  position: absolute;
+  top: -24px;
+  right: -24px;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: #d7263d;
+  opacity: 0.85;
 }

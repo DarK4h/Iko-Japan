@@ -4,7 +4,7 @@
 
 import { IconLock } from '@tabler/icons-react'
 import type { CSSProperties } from 'react'
-import type { Module } from '../modules'
+import { MOTS_DES_MODULES, type Module } from '../modules'
 import { lienVers } from '../navigation'
 import { t } from '../langue'
 
@@ -20,8 +20,15 @@ export default function Tuile({ module, large = false }: { module: Module; large
 
   const ouvrable = vers !== undefined && !verrou
   const classes = `tuile${large ? ' tuile-large' : ''}${verrou ? ' tuile-verrouillee' : ''}`
+  // Le mot japonais du module, en filigrane dans le coin (pas pour les étapes du dossier PVT)
+  const mot = MOTS_DES_MODULES[id]
   const contenu = (
     <>
+      {mot && (
+        <span className="tuile-kanji" lang="ja" aria-hidden="true">
+          {mot.kanji}
+        </span>
+      )}
       <Icone className="icone" size={30} stroke={1.8} aria-hidden="true" />
       <span>
         <span className="tuile-titre">{titre}</span>
