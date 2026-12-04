@@ -54,14 +54,20 @@ export type ElementOsm = {
   tags?: Record<string, string>
 }
 
-// Un filtre Overpass (« nwr["shop"="convenience"] ») vérifié sur les étiquettes d'un lieu
-const FILTRE = /\["([^"]+)"(=|~)"([^"]+)"\]/
+// Un filtre Overpass (« nwr["shop"="convenience"] ») vérifié sur les étiquettes d'un lieu.
+// Toutes ses conditions doivent être vraies ; ["name"] veut dire « le lieu a un nom ».
+const CONDITION = /\["([^"]+)"(?:(=|~)"([^"]+)")?\]/g
 function correspond(filtre: string, tags: Record<string, string>): boolean {
-  const m = FILTRE.exec(filtre)
-  if (!m) return false
-  const valeur = tags[m[1]]
-  if (valeur === undefined) return false
-  return m[2] === '=' ? valeur === m[3] : new RegExp(m[3]).test(valeur)
+  const conditions = [...filtre.matchAll(CONDITION)]
+  return (
+    conditions.length > 0 &&
+    conditions.every(([, cle, signe, attendu]) => {
+      const valeur = tags[cle]
+      if (valeur === undefined) return false
+      if (!signe) return true
+      return signe === '=' ? valeur === attendu : new RegExp(attendu).test(valeur)
+    })
+  )
 }
 
 // La première catégorie (dans l'ordre de la liste) dont un filtre correspond au lieu
@@ -134,8 +140,19 @@ export function rangerLieux(
     res[cat.id].push(lieu)
   }
   for (const id in res)
-    res[id] = res[id].sort((a, b) => a.distance - b.distance).slice(0, parCategorie)
+    res[id] = sansDoublons(res[id].sort((a, b) => a.distance - b.distance)).slice(0, parCategorie)
   return res
+}
+
+// Un même lieu est parfois dans OpenStreetMap deux fois (un point et un bâtiment) :
+// même nom à moins de 150 m → on n'en garde qu'un.
+function sansDoublons(lieux: LieuProche[]): LieuProche[] {
+  const gardes: LieuProche[] = []
+  for (const l of lieux) {
+    const double = l.nom && gardes.some((g) => g.nom === l.nom && distanceEnMetres(g, l) < 150)
+    if (!double) gardes.push(l)
+  }
+  return gardes
 }
 
 // Toutes les catégories mélangées, du plus proche au plus loin
@@ -283,6 +300,14 @@ export function minutesAPied(metres: number): number {
 // Itinéraire à pied dans Google Maps (l'appli s'ouvre si elle est installée). Pas de clé.
 export function lienItineraire(lieu: { lat: number; lon: number }): string {
   return `https://www.google.com/maps/dir/?api=1&destination=${lieu.lat},${lieu.lon}&travelmode=walking`
+}
+
+// Trajet en transports en commun entre deux lieux (itinéraire du jour)
+export function lienTrajet(
+  depart: { lat: number; lon: number },
+  arrivee: { lat: number; lon: number },
+): string {
+  return `https://www.google.com/maps/dir/?api=1&origin=${depart.lat},${depart.lon}&destination=${arrivee.lat},${arrivee.lon}&travelmode=transit`
 }
 
 // Un lieu précis dans Google Maps (sans itinéraire : utile quand on n'est pas sur place)

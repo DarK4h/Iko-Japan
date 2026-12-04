@@ -74,6 +74,8 @@ export async function lieuxDuQuartier(
 ): Promise<{ lieux: LieuProche[]; le: string } | null> {
   const f = await lireFichier(idQuartier)
   if (!f) return null
+  // Catégorie ajoutée après l'enregistrement du fichier : on cherchera en direct
+  if (idsCategories.some((id) => !(id in f.c))) return null
   const lieux = idsCategories
     .flatMap((id) => (f.c[id] ?? []).slice(0, parCategorie).map((c) => deplier(c, id, depuis)))
     .sort((a, b) => a.distance - b.distance)

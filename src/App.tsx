@@ -25,6 +25,7 @@ import EcranVisaTravail from './ecrans/EcranVisaTravail'
 import EcranVoyage from './ecrans/EcranVoyage'
 import EcranProximite from './ecrans/EcranProximite'
 import EcranExplorer from './ecrans/EcranExplorer'
+import EcranItineraire from './ecrans/EcranItineraire'
 import EcranPreparerDossier from './ecrans/EcranPreparerDossier'
 import EcranRendezVous from './ecrans/EcranRendezVous'
 import EcranDeposerDossier from './ecrans/EcranDeposerDossier'
@@ -128,6 +129,8 @@ function choisirEcran(ecran: Ecran): ReactNode {
       return <EcranProximite />
     case 'explorer':
       return <EcranExplorer />
+    case 'itineraire':
+      return <EcranItineraire />
     default:
       return <EcranAccueil />
   }

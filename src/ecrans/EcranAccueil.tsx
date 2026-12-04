@@ -25,7 +25,7 @@ import { t } from '../langue'
 const TUILES_LARGES = new Set(['eligibilite', 'visa-obtenu', 'explorer'])
 // Voyage : « Préparer mon voyage » en grand, en haut ; au Japon, « À proximité » aussi
 // et « Carte interactive » en grand, en bas
-const EN_HAUT_LARGE = new Set(['voyage', 'proximite', 'explorer'])
+const EN_HAUT_LARGE = new Set(['aujourdhui', 'voyage', 'proximite', 'explorer'])
 
 export default function EcranAccueil() {
   const maintenant = useMaintenant(60_000) // le compteur change tout seul à minuit

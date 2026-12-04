@@ -87,6 +87,27 @@ export const CATEGORIES_PROCHES: CategorieProche[] = [
     mot: { id: 'proche-kafe', kana: 'カフェ', romaji: 'kafe', fr: 'Café', en: 'Café' },
   },
   {
+    id: 'a-visiter',
+    nom: 'À visiter',
+    unLieu: 'Lieu à visiter',
+    emoji: '⛩️',
+    // Sites touristiques, musées, points de vue, châteaux, et temples ou sanctuaires qui ont un nom
+    filtres: [
+      'nwr["tourism"~"^(attraction|museum|viewpoint|gallery|zoo|aquarium|theme_park)$"]["name"]',
+      'nwr["historic"~"^(castle|monument)$"]["name"]',
+      'nwr["amenity"="place_of_worship"]["religion"~"^(buddhist|shinto)$"]["name"]',
+    ],
+    rayon: 1000,
+    mot: {
+      id: 'proche-kankochi',
+      kana: 'かんこうち',
+      kanji: '観光地',
+      romaji: 'kankōchi',
+      fr: 'Site touristique',
+      en: 'Tourist spot',
+    },
+  },
+  {
     id: 'supermarches',
     nom: 'Supermarchés',
     unLieu: 'Supermarché',
@@ -203,6 +224,7 @@ export const CATEGORIES_PROCHES_EN: { nom: string; unLieu: string }[] = [
   { nom: 'Lockers', unLieu: 'Luggage lockers' },
   { nom: 'Restaurants', unLieu: 'Restaurant' },
   { nom: 'Cafés', unLieu: 'Café' },
+  { nom: 'Things to see', unLieu: 'Place to visit' },
   { nom: 'Supermarkets', unLieu: 'Supermarket' },
   { nom: '100-yen shops', unLieu: '100-yen shop' },
   { nom: 'Laundries', unLieu: 'Laundry' },

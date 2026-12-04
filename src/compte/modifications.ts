@@ -8,7 +8,13 @@
 //   - les flashcards du vocabulaire (thèmes ajoutés + révisions)
 //   - la série de jours (jours où l'on a appris quelque chose)
 //   - le dossier PVT (étapes et pièces cochées, module « Mon visa PVT »)
+//   - l'itinéraire de voyage (module « Mon itinéraire »), SEULEMENT si SYNCHRO_ITINERAIRE est vrai
 // Les documents (visa, carte de résident, photos) ne sont JAMAIS synchronisés.
+
+// Synchro de l'itinéraire : prête, mais éteinte tant que les nouvelles règles Firestore
+// (champ « itineraire » dans firestore.rules) n'ont pas été recollées dans la console Firebase.
+// Sinon, la base refuserait le document entier : plus aucune synchro ne passerait.
+export const SYNCHRO_ITINERAIRE = false
 
 export const CLES_SYNCHRO = {
   profil: 'pvt.profil',
@@ -17,10 +23,13 @@ export const CLES_SYNCHRO = {
   vocabulaire: 'pvt.vocabulaire.progression',
   activite: 'pvt.activite',
   dossier: 'pvt.dossier',
+  itineraire: 'pvt.itineraire',
 } as const
 
 export type Bloc = keyof typeof CLES_SYNCHRO
-export const BLOCS = Object.keys(CLES_SYNCHRO) as Bloc[]
+export const BLOCS = (Object.keys(CLES_SYNCHRO) as Bloc[]).filter(
+  (b) => b !== 'itineraire' || SYNCHRO_ITINERAIRE,
+)
 
 // « 1 » = il y a des changements pas encore envoyés en ligne (gardé même si on ferme l'appli)
 export const CLE_EN_ATTENTE = 'pvt.synchro.enAttente'

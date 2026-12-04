@@ -10,6 +10,7 @@
 
 import { IconExternalLink, IconHome, IconRefresh, IconSearch } from '@tabler/icons-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import AjouterItineraire from '../composants/AjouterItineraire'
 import EnTete from '../composants/EnTete'
 import {
   CARTE_VERIFIE_LE,
@@ -24,7 +25,7 @@ import { CATEGORIES_PROCHES, CATEGORIES_PROCHES_EN } from '../data/proximite'
 import { localeDates, selonLangue, t, traduire } from '../langue'
 import { lieuxDuQuartier } from '../lieuxEnregistres'
 import { couleursModule } from '../modules'
-import { lienVers } from '../navigation'
+import { lienVers, parametreEcran } from '../navigation'
 import {
   chercherLieux,
   distanceLisible,
@@ -52,7 +53,11 @@ export default function EcranExplorer() {
   const categories = traduire(TOUTES, [CATEGORIE_SE_LOGER_EN, ...CATEGORIES_PROCHES_EN])
   const locale = localeDates()
 
-  const [idVille, setIdVille] = useState(VILLES[0].id)
+  // Adresse « #/explorer/kyoto:a-visiter » (depuis Mon itinéraire) : la ville et la catégorie
+  const [demandeVille, demandeCategorie] = parametreEcran().split(':')
+  const [idVille, setIdVille] = useState(
+    VILLES.some((v) => v.id === demandeVille) ? demandeVille : VILLES[0].id,
+  )
   const ville = VILLES.find((v) => v.id === idVille) ?? VILLES[0]
   const [idQuartier, setIdQuartier] = useState(ville.quartiers[0].id)
   const quartier = ville.quartiers.find((q) => q.id === idQuartier) ?? ville.quartiers[0]
@@ -61,7 +66,9 @@ export default function EcranExplorer() {
 
   // Le point où l'on cherche : le quartier choisi, ou l'endroit où l'on a déplacé la carte
   const [point, setPoint] = useState<Position>({ lat: quartier.lat, lon: quartier.lon })
-  const [idCategorie, setIdCategorie] = useState(TOUT)
+  const [idCategorie, setIdCategorie] = useState(
+    TOUTES.some((c) => c.id === demandeCategorie) ? demandeCategorie : TOUT,
+  )
   const estTout = idCategorie === TOUT
   const categorie = estTout ? null : (categories.find((c) => c.id === idCategorie) ?? categories[0])
   const categorieDe = (l: LieuProche) => categories.find((c) => c.id === l.categorie)
@@ -320,6 +327,21 @@ export default function EcranExplorer() {
                   {t('Voir', 'View')}
                 </a>
               </div>
+            )}
+            {lieuChoisi && (
+              <AjouterItineraire
+                key={lieuChoisi.id}
+                lieu={{
+                  id: lieuChoisi.id,
+                  nom: nomDe(lieuChoisi),
+                  nomJaponais: lieuChoisi.nomJaponais,
+                  lat: lieuChoisi.lat,
+                  lon: lieuChoisi.lon,
+                  emoji: EMOJIS[lieuChoisi.categorie] ?? '📍',
+                }}
+                estHebergement={lieuChoisi.categorie === CATEGORIE_SE_LOGER.id}
+                ville={idVille}
+              />
             )}
 
             <p className="proximite-compte explorer-compte" role="status">

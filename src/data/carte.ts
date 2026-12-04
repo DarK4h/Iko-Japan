@@ -1,4 +1,5 @@
-// Module « Carte interactive » : les grandes villes du Japon et quelques quartiers connus,
+// Module « Carte interactive » : les grandes villes du Japon, les grandes étapes touristiques
+// (Nara, Hiroshima, Hakone, Nikkō, Kanazawa) et quelques quartiers connus,
 // pour regarder la carte d'un quartier sans y être (avant le départ, ou pour choisir où se loger).
 // Chaque ville et chaque quartier a son nom japonais (vérifié par « npm run verifier-vocabulaire »)
 // et un point sur la carte : la gare principale du quartier, ou son lieu le plus connu.
@@ -251,6 +252,96 @@ export const VILLES: Ville[] = [
       },
     ],
   },
+  {
+    id: 'nara',
+    nom: 'Nara',
+    mot: lieu('nara', 'なら', '奈良', 'nara', 'Nara'),
+    quartiers: [
+      {
+        id: 'nara-koen',
+        nom: 'Parc de Nara',
+        lat: 34.6851,
+        lon: 135.843,
+        mot: lieu('nara-koen', 'ならこうえん', '奈良公園', 'nara kōen', 'Parc de Nara'),
+      },
+    ],
+  },
+  {
+    id: 'hiroshima',
+    nom: 'Hiroshima',
+    mot: lieu('hiroshima', 'ひろしま', '広島', 'hiroshima', 'Hiroshima'),
+    quartiers: [
+      {
+        id: 'parc-paix',
+        nom: 'Parc du Mémorial de la Paix',
+        lat: 34.3955,
+        lon: 132.4536,
+        mot: lieu(
+          'heiwa-kinen-koen',
+          'へいわきねんこうえん',
+          '平和記念公園',
+          'heiwa kinen kōen',
+          'Parc du Mémorial de la Paix',
+        ),
+      },
+      {
+        id: 'miyajima',
+        nom: 'Miyajima',
+        lat: 34.296,
+        lon: 132.3198,
+        mot: lieu('miyajima', 'みやじま', '宮島', 'miyajima', 'Miyajima'),
+      },
+    ],
+  },
+  {
+    id: 'hakone',
+    nom: 'Hakone',
+    mot: lieu('hakone', 'はこね', '箱根', 'hakone', 'Hakone'),
+    quartiers: [
+      {
+        id: 'hakone-yumoto',
+        nom: 'Hakone-Yumoto',
+        lat: 35.2326,
+        lon: 139.1069,
+        mot: lieu('hakone-yumoto', 'はこねゆもと', '箱根湯本', 'hakone yumoto', 'Hakone-Yumoto'),
+      },
+    ],
+  },
+  {
+    id: 'nikko',
+    nom: 'Nikkō',
+    mot: lieu('nikko', 'にっこう', '日光', 'nikkō', 'Nikkō'),
+    quartiers: [
+      {
+        id: 'toshogu',
+        nom: 'Tōshō-gū',
+        lat: 36.758,
+        lon: 139.5988,
+        mot: lieu('toshogu', 'とうしょうぐう', '東照宮', 'tōshōgū', 'Tōshō-gū'),
+      },
+    ],
+  },
+  {
+    id: 'kanazawa',
+    nom: 'Kanazawa',
+    mot: lieu('kanazawa', 'かなざわ', '金沢', 'kanazawa', 'Kanazawa'),
+    quartiers: [
+      {
+        id: 'kanazawa-eki',
+        nom: 'Gare de Kanazawa',
+        lat: 36.578,
+        lon: 136.648,
+        mot: lieu('kanazawa-eki', 'かなざわえき', '金沢駅', 'kanazawa eki', 'Gare de Kanazawa'),
+      },
+      {
+        id: 'kenrokuen',
+        nom: 'Kenroku-en',
+        lat: 36.5621,
+        lon: 136.6627,
+        mot: lieu('kenrokuen', 'けんろくえん', '兼六園', 'kenrokuen', 'Kenroku-en'),
+      },
+    ],
+  },
 ]
 
 // Noms anglais des quartiers qui changent (les autres restent identiques)
@@ -259,6 +350,9 @@ export const QUARTIERS_NOMS_ANGLAIS: Record<string, string> = {
   'sapporo-eki': 'Sapporo Station',
   'nagoya-eki': 'Nagoya Station',
   'yokohama-eki': 'Yokohama Station',
+  'nara-koen': 'Nara Park',
+  'parc-paix': 'Peace Memorial Park',
+  'kanazawa-eki': 'Kanazawa Station',
 }
 
 // La catégorie en plus de celles d'« À proximité » : où dormir (auberges, guesthouses, hôtels).

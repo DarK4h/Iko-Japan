@@ -35,8 +35,8 @@ export default function EcranLogement() {
             icone={<IconMap className="icone" size={30} stroke={1.8} />}
             titre={t('Voir les quartiers sur la carte', 'See neighbourhoods on the map')}
             description={t(
-              'Auberges, hôtels, gares et konbini dans 7 grandes villes',
-              'Hostels, hotels, stations and konbini in 7 big cities',
+              'Auberges, hôtels, gares et konbini dans 12 villes',
+              'Hostels, hotels, stations and konbini in 12 cities',
             )}
             vers="explorer"
             couleur="explorer"

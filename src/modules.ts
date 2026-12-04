@@ -10,6 +10,8 @@ import {
   IconLicense,
   IconLuggage,
   IconMap,
+  IconRoute,
+  IconSun,
   IconMapPin,
   IconBuildingBank,
   IconCalendarEvent,
@@ -21,12 +23,17 @@ import {
   IconUserCheck,
   type Icon,
 } from '@tabler/icons-react'
+import { VILLES } from './data/carte'
 import { CONSULATS, consulatDe } from './data/consulats'
 import { estEligible, type ProgressionDossier } from './data/dossierPvt'
+import { estRempli, jourDAujourdhui, lireItineraire } from './itineraire'
 import { localeDates, t } from './langue'
 import type { Ecran } from './navigation'
 import type { Situation, TypeVisa } from './profil'
 import type { CSSProperties } from 'react'
+
+// Le nom de chaque ville (tuile « Aujourd'hui »)
+const VILLE_NOMS: Record<string, string> = Object.fromEntries(VILLES.map((v) => [v.id, v.nom]))
 
 // « 2027-01-15 » → « 15 janv. »
 function dateCourte(date: string): string {
@@ -120,6 +127,8 @@ export const MOTS_DES_MODULES: Record<string, MotDuModule> = {
   etudes: { kanji: '留学', kana: 'りゅうがく', romaji: 'ryūgaku' }, // les études à l'étranger
   proximite: { kanji: '近く', kana: 'ちかく', romaji: 'chikaku' }, // tout près
   explorer: { kanji: '地図', kana: 'ちず', romaji: 'chizu' }, // la carte (géographique)
+  itineraire: { kanji: '旅程', kana: 'りょてい', romaji: 'ryotei' }, // l'itinéraire du voyage
+  aujourdhui: { kanji: '今日', kana: 'きょう', romaji: 'kyō' }, // aujourd'hui
   reglages: { kanji: '設定', kana: 'せってい', romaji: 'settei' }, // les réglages
 }
 
@@ -230,6 +239,42 @@ export function carteInteractive(): Module {
   }
 }
 
+// « Mon itinéraire » (voyage) : avant le départ, une tuile pour le préparer.
+// Au Japon, seulement s'il a été rempli : la tuile « Aujourd'hui » (en grand, en haut) montre
+// le programme du jour ; en dehors des jours prévus, « Mon itinéraire ».
+function itineraireDuMoment(auJapon: boolean): Module | null {
+  const it = lireItineraire()
+  const mien: Module = {
+    id: 'itineraire',
+    titre: t('Mon itinéraire', 'My itinerary'),
+    description: t('Mon voyage jour par jour', 'My trip day by day'),
+    icone: IconRoute,
+    vers: 'itineraire',
+  }
+  if (!auJapon) return mien
+  if (!estRempli(it)) return null
+  const aujourdhui = jourDAujourdhui(it)
+  if (!aujourdhui) return mien
+  const { programme, numero } = aujourdhui
+  const morceaux = [
+    VILLE_NOMS[programme.ville ?? ''],
+    programme.lieux.length
+      ? `${programme.lieux.length} ${programme.lieux.length > 1 ? t('lieux à voir', 'places to see') : t('lieu à voir', 'place to see')}`
+      : null,
+    programme.hebergement?.nom,
+  ].filter(Boolean)
+  return {
+    id: 'aujourdhui',
+    couleur: 'itineraire',
+    titre: `${t("Aujourd'hui", 'Today')} · ${t('jour', 'day')} ${numero}`,
+    description: morceaux.length
+      ? morceaux.join(' · ')
+      : t('Rien de prévu : profite !', 'Nothing planned: enjoy!'),
+    icone: IconSun,
+    vers: 'itineraire',
+  }
+}
+
 function leModule(id: string): Module {
   return traduit(MODULES.find((m) => m.id === id)!)
 }
@@ -250,9 +295,12 @@ export function modulesDuMoment(
   typeVisa: TypeVisa = 'autre',
 ): Module[] {
   if (situation === 'voyage') {
+    const itineraire = itineraireDuMoment(auJapon)
     return [
+      ...(itineraire?.id === 'aujourdhui' ? [itineraire] : []),
       preparerVoyage(auJapon),
       ...(auJapon ? [aProximite()] : []),
+      ...(itineraire?.id === 'itineraire' ? [itineraire] : []),
       leModule('apprendre'),
       leModule('pratique'),
       carteInteractive(),

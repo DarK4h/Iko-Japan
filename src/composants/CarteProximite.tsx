@@ -25,6 +25,8 @@ type Props = {
   choisi: string | null // lieu touché dans la liste : la carte se centre dessus
   onChoisir: (id: string) => void
   epingle?: boolean // vrai : un point choisi (quartier), pas ta position
+  sansPoint?: boolean // ni point bleu ni épingle, et la carte montre tous les lieux (itinéraire)
+  etiquettes?: Record<string, string> // texte d'un repère à la place de l'emoji (« 1 », « 2 »…)
   lireCentre?: MutableRefObject<(() => Position) | null> // le centre actuel, à la demande
 }
 
@@ -40,6 +42,8 @@ export default function CarteProximite({
   choisi,
   onChoisir,
   epingle = false,
+  sansPoint = false,
+  etiquettes,
   lireCentre,
 }: Props) {
   const boite = useRef<HTMLDivElement>(null)
@@ -85,7 +89,7 @@ export default function CarteProximite({
   useEffect(() => {
     const c = carte.current
     if (!c) return
-    if (!moi.current) {
+    if (!moi.current && !sansPoint) {
       const point = document.createElement('div')
       point.className = epingle ? 'carte-epingle' : 'carte-moi'
       point.setAttribute(
@@ -95,13 +99,13 @@ export default function CarteProximite({
       moi.current = new maplibregl.Marker({ element: point, anchor: epingle ? 'bottom' : 'center' })
         .setLngLat([position.lon, position.lat])
         .addTo(c)
-    } else moi.current.setLngLat([position.lon, position.lat])
+    } else moi.current?.setLngLat([position.lon, position.lat])
     // Loin (autre ville) : on saute directement ; tout près : on glisse
     const centre = c.getCenter()
     const loin = distanceEnMetres({ lat: centre.lat, lon: centre.lng }, position) > 5000
     if (loin) c.jumpTo({ center: [position.lon, position.lat], zoom: 15.5 })
     else c.easeTo({ center: [position.lon, position.lat] })
-  }, [position, sombre, epingle])
+  }, [position, sombre, epingle, sansPoint])
 
   // Les repères des lieux
   useEffect(() => {
@@ -112,8 +116,10 @@ export default function CarteProximite({
     for (const lieu of lieux) {
       const el = document.createElement('button')
       el.type = 'button'
-      el.className = 'carte-repere'
-      el.textContent = emojis?.[lieu.categorie] ?? emoji
+      const etiquette = etiquettes?.[lieu.id]
+      el.className =
+        etiquette && /^\d+$/.test(etiquette) ? 'carte-repere carte-numero' : 'carte-repere'
+      el.textContent = etiquette ?? emojis?.[lieu.categorie] ?? emoji
       el.setAttribute('aria-label', lieu.nom ?? '')
       el.addEventListener('click', (e) => {
         e.stopPropagation()
@@ -124,16 +130,15 @@ export default function CarteProximite({
     }
     // On montre ta position et les lieux les plus proches
     if (lieux.length > 0) {
-      const bornes = new maplibregl.LngLatBounds(
-        [position.lon, position.lat],
-        [position.lon, position.lat],
-      )
-      // Les 8 plus proches ; avec « Tout » (beaucoup de lieux), un cinquième d'entre eux
-      for (const l of lieux.slice(0, Math.max(8, Math.round(lieux.length / 5))))
-        bornes.extend([l.lon, l.lat])
+      const depart = sansPoint ? lieux[0] : position
+      const bornes = new maplibregl.LngLatBounds([depart.lon, depart.lat], [depart.lon, depart.lat])
+      // Les 8 plus proches ; avec « Tout » (beaucoup de lieux), un cinquième d'entre eux ;
+      // pour un itinéraire (sans point), tous
+      const nombre = sansPoint ? lieux.length : Math.max(8, Math.round(lieux.length / 5))
+      for (const l of lieux.slice(0, nombre)) bornes.extend([l.lon, l.lat])
       c.fitBounds(bornes, { padding: 48, maxZoom: 17, duration: 600 })
     }
-  }, [lieux, emoji, emojis, position, sombre])
+  }, [lieux, emoji, emojis, etiquettes, position, sombre, sansPoint])
 
   // Le lieu choisi : repère mis en avant et carte centrée dessus
   useEffect(() => {

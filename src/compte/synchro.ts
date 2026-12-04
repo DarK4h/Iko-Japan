@@ -27,6 +27,7 @@ import { commeProgression, fusionnerProgressions } from '../progression'
 import { EMULATEURS, chargerAuth } from './compte'
 import {
   BLOCS,
+  SYNCHRO_ITINERAIRE,
   CLES_SYNCHRO,
   CLE_EN_ATTENTE,
   EVENEMENT_MODIFICATION,
@@ -186,6 +187,16 @@ function fusionner(
     premierLien,
   )
 
+  // Itinéraire de voyage : la copie modifiée le plus récemment gagne
+  // (seulement quand sa synchro est allumée, voir SYNCHRO_ITINERAIRE)
+  let itineraire: unknown = null
+  if (SYNCHRO_ITINERAIRE) {
+    if (enLigne.itineraire === null || enLigne.itineraire === undefined)
+      itineraire = local.itineraire
+    else if (local.itineraire === null) itineraire = enLigne.itineraire
+    else itineraire = plusRecentEnLigne('itineraire') ? enLigne.itineraire : local.itineraire
+  }
+
   return {
     profil: profil ?? null,
     kana: kana ?? null,
@@ -193,7 +204,8 @@ function fusionner(
     vocabulaire: vocabulaire ?? null,
     activite,
     dossier: dossier ?? null,
-  }
+    ...(SYNCHRO_ITINERAIRE ? { itineraire: itineraire ?? null } : {}),
+  } as Donnees
 }
 
 // ---- Synchro ----

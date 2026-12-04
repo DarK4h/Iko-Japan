@@ -51,6 +51,9 @@
   --m-explorer-texte: #22357a;
   /* « Mon visa » prend la place de « Avant le départ » : même jaune (suit aussi le mode sombre) */
   --m-mon-visa: var(--m-depart);
+  /* Mon itinéraire (voyage) : le rose sakura des études (les touristes n'ont pas « Mes études ») */
+  --m-itineraire: var(--m-etudes);
+  --m-itineraire-texte: var(--m-etudes-texte);
   --m-mon-visa-texte: var(--m-depart-texte);
   --m-reglages: #e8ebf2;
   --m-reglages-texte: #2f3a52;
@@ -4181,4 +4184,157 @@ a.tuile:active {
 
 .explorer-compte {
   margin: 12px 0;
+}
+
+/* ===== Mon itinéraire ===== */
+
+.champ {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+  font-weight: 700;
+}
+
+.champ > span {
+  font-size: 15px;
+}
+
+.champ textarea {
+  min-height: 80px;
+  resize: vertical;
+  font-weight: 400;
+}
+
+.champ select {
+  font-weight: 400;
+}
+
+.itineraire-puce-jour {
+  position: relative;
+}
+
+/* Petit point : ce jour a déjà quelque chose de prévu */
+.itineraire-point {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--mod-texte);
+  vertical-align: middle;
+}
+
+.itineraire-titre-jour {
+  margin: 20px 0 4px;
+  font-size: 20px;
+}
+
+.itineraire-date {
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+.itineraire-bloc {
+  margin-top: 16px;
+}
+
+.itineraire-bloc .bouton + .bouton {
+  margin-top: 10px;
+}
+
+.itineraire-liste {
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.itineraire-liste li + li {
+  margin-top: 6px;
+}
+
+.itineraire-lieu {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+}
+
+.itineraire-lieu-texte {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+
+.itineraire-numero {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--mod-fond);
+  color: var(--mod-texte);
+  font-weight: 800;
+}
+
+.itineraire-voir {
+  font-size: 14px;
+}
+
+.itineraire-actions {
+  display: flex;
+  gap: 2px;
+}
+
+.itineraire-icone {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.itineraire-icone:disabled {
+  opacity: 0.25;
+}
+
+/* Lien « Trajet en transports » entre deux lieux */
+.itineraire-trajet {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 40px;
+  font-size: 14px;
+}
+
+/* Repère numéroté sur la carte du jour */
+.carte-numero {
+  background: #a61f72; /* même couleur en clair et en sombre : chiffre blanc bien lisible */
+  color: #ffffff;
+  border-color: #ffffff;
+  font-weight: 800;
+  font-size: 15px;
+}
+
+.ajouter-itineraire {
+  margin-top: 12px;
+}
+
+.ajouter-itineraire-ok {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 0;
+  font-weight: 600;
+}
+
+.explorer-chercher-ici + .lieu-choisi,
+.lieu-choisi + .bouton {
+  margin-top: 12px;
 }

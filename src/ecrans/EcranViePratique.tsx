@@ -69,8 +69,8 @@ export default function EcranViePratique() {
             icone={<IconMap className="icone" size={30} stroke={1.8} />}
             titre={t('Carte interactive', 'Interactive map')}
             description={t(
-              'Les quartiers de 7 grandes villes, sans y être',
-              'Neighbourhoods of 7 big cities, from anywhere',
+              'Les quartiers de 12 villes, sans y être',
+              'Neighbourhoods of 12 cities, from anywhere',
             )}
             vers="explorer"
             couleur="explorer"
