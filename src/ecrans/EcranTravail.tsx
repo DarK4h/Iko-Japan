@@ -1,11 +1,10 @@
-// Module Travail : ce que le PVT permet (et interdit), les étapes pour trouver un boulot
-// (à cocher), les mots à repérer sur les annonces (avec l'audio), et les sites pour chercher.
+// Module Travail : ce que ton visa permet (et interdit) — PVT, étudiant ou autre visa, selon
+// ta situation —, les étapes pour trouver un boulot (à cocher), les mots à repérer sur les
+// annonces (avec l'audio), et les sites pour chercher.
 
 import {
   IconBriefcase,
   IconChevronDown,
-  IconCircleCheck,
-  IconCircleX,
   IconLifebuoy,
   IconSchool,
   IconUsersGroup,
@@ -14,6 +13,7 @@ import {
 import { useState } from 'react'
 import { useVoixJaponaise } from '../audio'
 import AlerteVoix from '../composants/AlerteVoix'
+import ListeRegles from '../composants/ListeRegles'
 import MotsDeroulants from '../composants/MotsDeroulants'
 import EnTete from '../composants/EnTete'
 import { couleursModule } from '../modules'
@@ -33,9 +33,16 @@ import {
   TRAVAIL_VERIFIE_LE,
   TRAVAIL_VERIFIE_LE_EN,
 } from '../data/travail'
+import {
+  REGLES_AUTRES_VISAS,
+  REGLES_AUTRES_VISAS_EN,
+  REGLES_ETUDIANT,
+  REGLES_ETUDIANT_EN,
+} from '../data/visas'
 import { langue, selonLangue, t, traduire } from '../langue'
 import { enregistrerEtapesFaites, lireEtapesFaites } from '../data/arrivee'
 import { lienVers } from '../navigation'
+import { lireProfil, situationDuProfil } from '../profil'
 
 // Les étapes cochées sont rangées avec celles de « À l'arrivée » (synchronisées avec le compte),
 // avec des identifiants qui commencent par « travail- ».
@@ -47,8 +54,18 @@ function etapesTravailFaites(): string[] {
 // grands sites japonais, cours de langue, aide officielle, communauté PVT)
 const ICONES_LIENS = [IconWorld, IconBriefcase, IconSchool, IconLifebuoy, IconUsersGroup]
 
+// Ce que le visa permet, selon la situation choisie (PVT par défaut)
+function reglesDuVisa() {
+  const situation = situationDuProfil(lireProfil())
+  if (situation === 'etudes') return traduire(REGLES_ETUDIANT, REGLES_ETUDIANT_EN)
+  if (situation === 'visa' || situation === 'resident')
+    return traduire(REGLES_AUTRES_VISAS, REGLES_AUTRES_VISAS_EN)
+  return traduire(REGLES_TRAVAIL, REGLES_TRAVAIL_EN)
+}
+
 export default function EcranTravail() {
   const etatVoix = useVoixJaponaise()
+  const pvt = situationDuProfil(lireProfil()) === 'pvt'
   // Les données dans la langue de l'appli (en anglais : mêmes liens et mêmes raccourcis)
   const en = langue() === 'en'
   const ETAPES_TRAVAIL = ETAPES_TRAVAIL_FR.map((e, i) => {
@@ -86,28 +103,23 @@ export default function EcranTravail() {
       <EnTete titre={t('Travail', 'Work')} retour="accueil" module="travail" />
       <main className="contenu" style={couleursModule('travail')}>
         <p className="intro">
-          {t(
-            'Ce que ton PVT te permet, les étapes pour trouver un petit boulot, et où chercher.',
-            'What your working holiday allows, the steps to find a part-time job, and where to look.',
-          )}
+          {pvt
+            ? t(
+                'Ce que ton PVT te permet, les étapes pour trouver un petit boulot, et où chercher.',
+                'What your working holiday allows, the steps to find a part-time job, and where to look.',
+              )
+            : t(
+                'Ce que ton visa te permet, les étapes pour trouver un petit boulot, et où chercher.',
+                'What your visa allows, the steps to find a part-time job, and where to look.',
+              )}
         </p>
 
-        <h2 className="titre-section">{t('Ce que ton PVT permet', 'What your visa allows')}</h2>
-        <ul className="regles">
-          {traduire(REGLES_TRAVAIL, REGLES_TRAVAIL_EN).map((r) => (
-            <li key={r.titre} className={`regle regle-${r.type}`}>
-              {r.type === 'ok' ? (
-                <IconCircleCheck size={26} stroke={2} aria-label={t('Permis', 'Allowed')} />
-              ) : (
-                <IconCircleX size={26} stroke={2} aria-label={t('Interdit', 'Forbidden')} />
-              )}
-              <div>
-                <p className="regle-titre">{r.titre}</p>
-                <p className="regle-texte">{r.texte}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <h2 className="titre-section">
+          {pvt
+            ? t('Ce que ton PVT permet', 'What your visa allows')
+            : t('Ce que ton visa permet', 'What your visa allows')}
+        </h2>
+        <ListeRegles regles={reglesDuVisa()} />
 
         <h2 className="titre-section">
           {t('Trouver un boulot, étape par étape', 'Finding a job, step by step')}

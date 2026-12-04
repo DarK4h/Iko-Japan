@@ -41,6 +41,13 @@
   --m-pratique-texte: #0b5555;
   --m-urgences: #ffe0e0;
   --m-urgences-texte: #8a1010;
+  --m-voyage: #e7f4d0; /* vert thé matcha */
+  --m-voyage-texte: #3a5606;
+  --m-etudes: #fde4f3; /* rose sakura (la rentrée japonaise, en avril) */
+  --m-etudes-texte: #861a63;
+  /* « Mon visa » prend la place de « Avant le départ » : même jaune (suit aussi le mode sombre) */
+  --m-mon-visa: var(--m-depart);
+  --m-mon-visa-texte: var(--m-depart-texte);
   --m-reglages: #e8ebf2;
   --m-reglages-texte: #2f3a52;
   --salut: #fff1c2; /* carte « Salut ! » de l'accueil, jaune de la mascotte */
@@ -101,6 +108,10 @@
     --m-pratique-texte: #8fe0e0;
     --m-urgences: #451a1c;
     --m-urgences-texte: #ffb0b0;
+    --m-voyage: #213213;
+    --m-voyage-texte: #c3e58a;
+    --m-etudes: #3a1733;
+    --m-etudes-texte: #ffb0e6;
     --m-reglages: #262b36;
     --m-reglages-texte: #c3cde3;
     --salut: #3a2e0e;
@@ -143,6 +154,10 @@
   --m-pratique-texte: #8fe0e0;
   --m-urgences: #451a1c;
   --m-urgences-texte: #ffb0b0;
+  --m-voyage: #213213;
+  --m-voyage-texte: #c3e58a;
+  --m-etudes: #3a1733;
+  --m-etudes-texte: #ffb0e6;
   --m-reglages: #262b36;
   --m-reglages-texte: #c3cde3;
   --salut: #3a2e0e;
@@ -3677,4 +3692,187 @@ a.tuile:active {
   border-radius: 50%;
   background: #d7263d;
   opacity: 0.85;
+}
+
+/* ---- Encadré : une info importante, aux couleurs du module (Voyage, Mon visa, Études) ----
+   Variante « attention » en rouge, pour ce qui peut poser problème (travail interdit…). */
+.encadre {
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  border: 2px solid var(--mod-texte, var(--accent));
+  border-radius: var(--rayon);
+  background: var(--mod-fond, var(--surface));
+  color: var(--texte);
+}
+
+.encadre-icone {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--mod-texte, var(--accent));
+}
+
+.encadre-haut {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.encadre-titre {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--mod-texte, var(--texte));
+}
+
+.encadre-texte p {
+  margin: 0 0 6px;
+}
+
+.encadre-texte ul {
+  margin: 0 0 6px;
+  padding-left: 20px;
+}
+
+.encadre-texte li {
+  margin-bottom: 4px;
+}
+
+.encadre-texte > :last-child {
+  margin-bottom: 0;
+}
+
+/* Le nom japonais d'un statut, en couleur, suivi de sa lecture */
+.encadre-texte .encadre-jp {
+  font-size: 14px;
+  color: var(--texte-doux);
+}
+
+.encadre-jp span {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--mod-texte, var(--texte));
+}
+
+.encadre .bouton {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  margin-top: 10px;
+  text-decoration: none;
+}
+
+.encadre-attention {
+  border-color: var(--rouge);
+  background: var(--rouge-fond);
+}
+
+.encadre-attention .encadre-icone,
+.encadre-attention .encadre-titre {
+  color: var(--rouge);
+}
+
+/* ---- Parcours numéroté (le COE, étape par étape) : des pastilles reliées par un trait ---- */
+.parcours {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: parcours;
+}
+
+.parcours li {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding-bottom: 16px;
+}
+
+.parcours li:last-child {
+  padding-bottom: 0;
+}
+
+.parcours li::before {
+  counter-increment: parcours;
+  content: counter(parcours);
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--mod-texte, var(--accent));
+  border-radius: 50%;
+  background: var(--mod-fond, var(--surface));
+  color: var(--mod-texte, var(--accent));
+  font-weight: 700;
+}
+
+/* le trait qui relie une pastille à la suivante */
+.parcours li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 34px;
+  bottom: 2px;
+  left: 15px;
+  width: 2px;
+  background: var(--bordure);
+}
+
+.parcours-titre {
+  margin: 5px 0 2px;
+  font-weight: 700;
+}
+
+.parcours-texte {
+  margin: 0;
+  font-size: 15px;
+  color: var(--texte-doux);
+}
+
+/* ---- Fiches : un statut de visa (nom japonais en couleur) ou un cas (mariage, échange) ---- */
+.fiches-visa {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.fiche-visa {
+  padding: 14px 16px;
+  border: 1px solid var(--bordure);
+  border-left: 6px solid var(--mod-texte, var(--accent));
+  border-radius: var(--rayon);
+  background: var(--surface);
+}
+
+.fiche-visa-jp {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--mod-texte, var(--accent));
+}
+
+.fiche-visa-lecture {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: var(--texte-doux);
+}
+
+.fiche-visa-titre {
+  margin: 0 0 4px;
+  font-weight: 700;
+}
+
+.fiche-visa-texte {
+  margin: 0;
+  font-size: 15px;
+  color: var(--texte-doux);
 }
