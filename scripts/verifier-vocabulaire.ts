@@ -11,6 +11,7 @@ import { MOTS_URGENCES } from '../src/data/urgences.ts'
 import { PARTIES } from '../src/data/viePratique.ts'
 import { MOTS_VISA } from '../src/data/visas.ts'
 import { CATEGORIES_PROCHES } from '../src/data/proximite.ts'
+import { MOTS_CARTE } from '../src/data/carte.ts'
 
 let erreurs = 0
 const err = (m: string) => {
@@ -122,6 +123,7 @@ const AUTRES = [
   { id: 'urgences-mots', mots: MOTS_URGENCES },
   { id: 'visa-mots', mots: MOTS_VISA },
   { id: 'proximite-mots', mots: CATEGORIES_PROCHES.map((c) => c.mot) },
+  { id: 'carte-mots', mots: MOTS_CARTE },
   ...PARTIES.map((p) => ({ id: 'vie-' + p.id, mots: p.mots })),
 ]
 // Module Apprendre : chaque mot, chaque note et chaque thème existent aussi en anglais.

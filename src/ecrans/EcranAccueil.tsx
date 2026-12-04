@@ -22,9 +22,10 @@ import { useMaintenant } from '../temps'
 import { t } from '../langue'
 
 // Tuiles sur toute la largeur dans le parcours « avant le visa »
-const TUILES_LARGES = new Set(['eligibilite', 'visa-obtenu'])
+const TUILES_LARGES = new Set(['eligibilite', 'visa-obtenu', 'explorer'])
 // Voyage : « Préparer mon voyage » en grand, en haut ; au Japon, « À proximité » aussi
-const EN_HAUT_LARGE = new Set(['voyage', 'proximite'])
+// et « Carte interactive » en grand, en bas
+const EN_HAUT_LARGE = new Set(['voyage', 'proximite', 'explorer'])
 
 export default function EcranAccueil() {
   const maintenant = useMaintenant(60_000) // le compteur change tout seul à minuit
@@ -40,6 +41,11 @@ export default function EcranAccueil() {
   )
   const urgences = modules.find((m) => m.id === 'urgences')
   const autres = modules.filter((m) => m.id !== 'urgences')
+  // « Carte interactive » en grand, sauf si elle peut boucher le trou de la grille à 2 colonnes
+  // (nombre impair de petites tuiles) : elle prend alors la place libre à côté de la dernière.
+  const petites = autres.filter((m) => !EN_HAUT_LARGE.has(m.id)).length
+  const estLarge = (id: string) =>
+    EN_HAUT_LARGE.has(id) && !(id === 'explorer' && petites % 2 === 1)
 
   return (
     <>
@@ -80,7 +86,7 @@ export default function EcranAccueil() {
         ) : (
           <nav className="tuiles" aria-label="Modules">
             {autres.map((m) => (
-              <Tuile key={m.id} module={m} large={EN_HAUT_LARGE.has(m.id)} />
+              <Tuile key={m.id} module={m} large={estLarge(m.id)} />
             ))}
             {urgences && <Tuile module={urgences} large />}
           </nav>

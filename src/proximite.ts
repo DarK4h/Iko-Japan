@@ -16,6 +16,7 @@ export type LieuProche = {
   heures24: boolean
   gratuit: boolean
   accessible: boolean
+  hebergement: 'hostel' | 'guest_house' | 'hotel' | 'apartment' | null // sorte d'hébergement
 }
 
 // Serveurs Overpass publics et gratuits : si le premier est surchargé, on essaie le suivant.
@@ -71,6 +72,9 @@ function versLieu(e: ElementOsm, depuis: Position): LieuProche | null {
     heures24: tags.opening_hours === '24/7',
     gratuit: tags.fee === 'no',
     accessible: tags.wheelchair === 'yes' || tags['toilets:wheelchair'] === 'yes',
+    hebergement: /^(hostel|guest_house|hotel|apartment)$/.test(tags.tourism ?? '')
+      ? (tags.tourism as LieuProche['hebergement'])
+      : null,
   }
 }
 
@@ -107,31 +111,43 @@ async function demanderLieux(
     .join('')});out center tags 300;`
 
   let derniereErreur: unknown = null
-  for (const serveur of SERVEURS) {
-    try {
-      // Pas de réponse à temps : on passe au serveur suivant
-      const reponse = await fetch(serveur.url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: 'data=' + encodeURIComponent(requete),
-        signal: AbortSignal.timeout(serveur.delai),
-      })
-      if (!reponse.ok) throw new Error(`Overpass ${reponse.status}`)
-      const donnees = (await reponse.json()) as { elements?: ElementOsm[] }
-      const vus = new Set<string>()
-      const lieux = (donnees.elements ?? [])
-        .map((e) => versLieu(e, position))
-        .filter((l): l is LieuProche => {
-          if (!l || vus.has(l.id)) return false
-          vus.add(l.id)
-          return true
+  // Les serveurs gratuits refusent parfois tout de suite (trop de monde) : si le premier tour
+  // a échoué vite, on refait un tour après une petite pause. S'il a été long, on abandonne.
+  const debut = Date.now()
+  for (let tour = 1; tour <= 2; tour++) {
+    if (tour === 2) {
+      if (Date.now() - debut > 15000) break
+      await new Promise((r) => setTimeout(r, 1500))
+    }
+    for (const serveur of SERVEURS) {
+      try {
+        // Pas de réponse à temps : on passe au serveur suivant
+        const reponse = await fetch(serveur.url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: 'data=' + encodeURIComponent(requete),
+          signal: AbortSignal.timeout(serveur.delai),
         })
-        .sort((a, b) => a.distance - b.distance)
-        .slice(0, MAX_LIEUX)
-      dejaCherche.set(cle, lieux)
-      return lieux
-    } catch (e) {
-      derniereErreur = e // serveur surchargé ou réponse illisible : on essaie le suivant
+        if (!reponse.ok) throw new Error(`Overpass ${reponse.status}`)
+        const donnees = (await reponse.json()) as { elements?: ElementOsm[]; remark?: string }
+        // Serveur débordé : il répond « OK » mais avec une erreur et sans lieux
+        if (donnees.remark && /error/i.test(donnees.remark) && !donnees.elements?.length)
+          throw new Error(donnees.remark)
+        const vus = new Set<string>()
+        const lieux = (donnees.elements ?? [])
+          .map((e) => versLieu(e, position))
+          .filter((l): l is LieuProche => {
+            if (!l || vus.has(l.id)) return false
+            vus.add(l.id)
+            return true
+          })
+          .sort((a, b) => a.distance - b.distance)
+          .slice(0, MAX_LIEUX)
+        dejaCherche.set(cle, lieux)
+        return lieux
+      } catch (e) {
+        derniereErreur = e // serveur surchargé ou réponse illisible : on essaie le suivant
+      }
     }
   }
   throw derniereErreur ?? new Error('Overpass')
@@ -151,6 +167,11 @@ export function minutesAPied(metres: number): number {
 // Itinéraire à pied dans Google Maps (l'appli s'ouvre si elle est installée). Pas de clé.
 export function lienItineraire(lieu: { lat: number; lon: number }): string {
   return `https://www.google.com/maps/dir/?api=1&destination=${lieu.lat},${lieu.lon}&travelmode=walking`
+}
+
+// Un lieu précis dans Google Maps (sans itinéraire : utile quand on n'est pas sur place)
+export function lienLieuGoogle(lieu: { lat: number; lon: number }): string {
+  return `https://www.google.com/maps/search/?api=1&query=${lieu.lat},${lieu.lon}`
 }
 
 // Recherche d'un mot (en japonais) dans Google Maps : l'appli cherche autour de toi

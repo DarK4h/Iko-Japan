@@ -46,6 +46,7 @@ export const ECRANS = [
   'visa-conjoint',
   'etudes',
   'proximite',
+  'explorer',
 ] as const
 export type Ecran = (typeof ECRANS)[number]
 

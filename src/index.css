@@ -47,6 +47,8 @@
   --m-etudes-texte: #861a63;
   --m-proximite: #efe5d8; /* papier kraft, comme une carte dépliée */
   --m-proximite-texte: #5a3a17;
+  --m-explorer: #e2e9fb; /* bleu indigo, comme l'eau sur les cartes */
+  --m-explorer-texte: #22357a;
   /* « Mon visa » prend la place de « Avant le départ » : même jaune (suit aussi le mode sombre) */
   --m-mon-visa: var(--m-depart);
   --m-mon-visa-texte: var(--m-depart-texte);
@@ -116,6 +118,8 @@
     --m-etudes-texte: #ffb0e6;
     --m-proximite: #30261b;
     --m-proximite-texte: #e8c99f;
+    --m-explorer: #1b2445;
+    --m-explorer-texte: #b3c3ff;
     --m-reglages: #262b36;
     --m-reglages-texte: #c3cde3;
     --salut: #3a2e0e;
@@ -164,6 +168,8 @@
   --m-etudes-texte: #ffb0e6;
   --m-proximite: #30261b;
   --m-proximite-texte: #e8c99f;
+  --m-explorer: #1b2445;
+  --m-explorer-texte: #b3c3ff;
   --m-reglages: #262b36;
   --m-reglages-texte: #c3cde3;
   --salut: #3a2e0e;
@@ -4111,4 +4117,68 @@ a.tuile:active {
 
 .bloc .bouton-large + .astuce {
   margin-top: 16px;
+}
+
+/* ===== Carte interactive ===== */
+
+/* Petits titres au-dessus des puces (Ville, Quartier, Je cherche) */
+.explorer-etiquette {
+  margin: 16px 0 8px;
+  font-size: 14px;
+  font-weight: 700;
+  opacity: 0.8;
+}
+
+.explorer-jp {
+  font-weight: 400;
+  opacity: 0.75;
+}
+
+/* Le quartier choisi, en japonais */
+.explorer-quartier {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 16px 0 4px;
+}
+
+.explorer-quartier-jp {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--mod-texte);
+}
+
+.explorer-quartier-kana {
+  font-size: 15px;
+  opacity: 0.8;
+}
+
+/* L'épingle du quartier : une goutte, pointe en bas */
+.carte-epingle {
+  width: 30px;
+  height: 38px;
+  pointer-events: none;
+}
+
+.carte-epingle::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 2px;
+  width: 24px;
+  height: 24px;
+  border: 3px solid #ffffff;
+  border-radius: 50% 50% 50% 0;
+  background: #d6336c;
+  transform: rotate(-45deg);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.explorer-chercher-ici {
+  margin-top: 12px;
+}
+
+.explorer-compte {
+  margin: 12px 0;
 }

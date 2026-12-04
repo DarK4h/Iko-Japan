@@ -1,7 +1,8 @@
 // Sous-menu Logement : liens utiles, repliés par groupe, sans estimation de prix
 // (à regarder sur chaque site).
 
-import { IconBed, IconHome, IconUsers } from '@tabler/icons-react'
+import { IconBed, IconHome, IconMap, IconUsers } from '@tabler/icons-react'
+import CarteMenu from '../composants/CarteMenu'
 import EnTete from '../composants/EnTete'
 import { couleursModule } from '../modules'
 import LiensDeroulants from '../composants/LiensDeroulants'
@@ -28,6 +29,19 @@ export default function EcranLogement() {
     <>
       <EnTete titre={t('Logement', 'Housing')} retour="accueil" module="logement" />
       <main className="contenu" style={couleursModule('logement')}>
+        {/* Pour regarder les quartiers sur la carte avant de choisir */}
+        <nav className="liste-cartes">
+          <CarteMenu
+            icone={<IconMap className="icone" size={30} stroke={1.8} />}
+            titre={t('Voir les quartiers sur la carte', 'See neighbourhoods on the map')}
+            description={t(
+              'Auberges, hôtels, gares et konbini dans 7 grandes villes',
+              'Hostels, hotels, stations and konbini in 7 big cities',
+            )}
+            vers="explorer"
+            couleur="explorer"
+          />
+        </nav>
         {LOGEMENT.map((groupe, i) => {
           const Icone = ICONES[i]
           return (

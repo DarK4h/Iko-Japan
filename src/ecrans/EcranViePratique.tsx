@@ -4,7 +4,7 @@
 // Tout le texte marche hors ligne (seuls les liens ont besoin d'internet).
 
 import { useVoixJaponaise } from '../audio'
-import { IconMapPin } from '@tabler/icons-react'
+import { IconMap, IconMapPin } from '@tabler/icons-react'
 import AlerteVoix from '../composants/AlerteVoix'
 import CarteMenu from '../composants/CarteMenu'
 import EnTete from '../composants/EnTete'
@@ -64,6 +64,16 @@ export default function EcranViePratique() {
             )}
             vers="proximite"
             couleur="proximite"
+          />
+          <CarteMenu
+            icone={<IconMap className="icone" size={30} stroke={1.8} />}
+            titre={t('Carte interactive', 'Interactive map')}
+            description={t(
+              'Les quartiers de 7 grandes villes, sans y être',
+              'Neighbourhoods of 7 big cities, from anywhere',
+            )}
+            vers="explorer"
+            couleur="explorer"
           />
         </nav>
         <AlerteVoix etat={etatVoix} />

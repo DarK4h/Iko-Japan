@@ -90,6 +90,7 @@ export default function EcranProximite() {
     setChargement(true)
     setErreurLieux(false)
     setChoisi(null)
+    setLieux([]) // les anciens lieux (autre quartier, autre catégorie) disparaissent
     const cat = CATEGORIES_PROCHES.find((c) => c.id === idCategorie)!
     chercherLieux(cat, position)
       .then((l) => !annule && setLieux(l))

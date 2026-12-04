@@ -9,6 +9,7 @@ import {
   IconLanguage,
   IconLicense,
   IconLuggage,
+  IconMap,
   IconMapPin,
   IconBuildingBank,
   IconCalendarEvent,
@@ -118,6 +119,7 @@ export const MOTS_DES_MODULES: Record<string, MotDuModule> = {
   'mon-visa': { kanji: 'ビザ', kana: 'ビザ', romaji: 'biza' }, // le visa
   etudes: { kanji: '留学', kana: 'りゅうがく', romaji: 'ryūgaku' }, // les études à l'étranger
   proximite: { kanji: '近く', kana: 'ちかく', romaji: 'chikaku' }, // tout près
+  explorer: { kanji: '地図', kana: 'ちず', romaji: 'chizu' }, // la carte (géographique)
   reglages: { kanji: '設定', kana: 'せってい', romaji: 'settei' }, // les réglages
 }
 
@@ -216,6 +218,18 @@ function aProximite(): Module {
   }
 }
 
+// « Carte interactive » : les quartiers des grandes villes, pour tout le monde (avant et après
+// le départ). En grand, en bas de l'accueil (au-dessus d'« Urgences »).
+export function carteInteractive(): Module {
+  return {
+    id: 'explorer',
+    titre: t('Carte interactive', 'Interactive map'),
+    description: t('Villes, quartiers, où se loger', 'Cities, neighbourhoods, places to stay'),
+    icone: IconMap,
+    vers: 'explorer',
+  }
+}
+
 function leModule(id: string): Module {
   return traduit(MODULES.find((m) => m.id === id)!)
 }
@@ -241,6 +255,7 @@ export function modulesDuMoment(
       ...(auJapon ? [aProximite()] : []),
       leModule('apprendre'),
       leModule('pratique'),
+      carteInteractive(),
       leModule('urgences'),
     ]
   }
@@ -251,12 +266,15 @@ export function modulesDuMoment(
         ? monVisa(typeVisa)
         : null
   const liste = MODULES.map((m) => (m.id === 'depart' && remplacant ? remplacant : traduit(m)))
-  if (!auJapon && situation !== 'resident') return liste.filter((m) => m.id !== 'urgences')
+  if (!auJapon && situation !== 'resident')
+    return [...liste.filter((m) => m.id !== 'urgences'), carteInteractive()]
   return [
     aProximite(),
     ...liste
-      .filter((m) => m.id !== 'depart')
+      .filter((m) => m.id !== 'depart' && m.id !== 'urgences')
       .map((m) => (m.id === 'arrivee' ? { ...m, titre: t('Administratif', 'Paperwork') } : m)),
+    carteInteractive(),
+    leModule('urgences'),
   ]
 }
 
@@ -320,6 +338,6 @@ export function modulesAvantVisa(dossier: ProgressionDossier): Module[] {
   // Ordre pensé pour la grille à 2 colonnes (la tuile « visa obtenu » prend toute la largeur).
   const [rendezVous, preparer, deposer, visaObtenu] = etapes
   return eligible
-    ? [rendezVous, preparer, deposer, apprendre, visaObtenu]
-    : [eligibilite, apprendre, rendezVous, preparer, deposer, visaObtenu]
+    ? [rendezVous, preparer, deposer, apprendre, visaObtenu, carteInteractive()]
+    : [eligibilite, apprendre, rendezVous, preparer, deposer, visaObtenu, carteInteractive()]
 }
