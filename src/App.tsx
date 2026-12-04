@@ -18,6 +18,11 @@ import EcranCompte from './ecrans/EcranCompte'
 import EcranLienEmail, { lireLienEmail } from './ecrans/EcranLienEmail'
 import EcranConnaissances from './ecrans/EcranConnaissances'
 import EcranEligibilite from './ecrans/EcranEligibilite'
+import EcranEtudes from './ecrans/EcranEtudes'
+import EcranMonVisa from './ecrans/EcranMonVisa'
+import EcranVisaConjoint from './ecrans/EcranVisaConjoint'
+import EcranVisaTravail from './ecrans/EcranVisaTravail'
+import EcranVoyage from './ecrans/EcranVoyage'
 import EcranPreparerDossier from './ecrans/EcranPreparerDossier'
 import EcranRendezVous from './ecrans/EcranRendezVous'
 import EcranDeposerDossier from './ecrans/EcranDeposerDossier'
@@ -107,6 +112,16 @@ function choisirEcran(ecran: Ecran): ReactNode {
       return <EcranTravail />
     case 'logement':
       return <EcranLogement />
+    case 'voyage':
+      return <EcranVoyage />
+    case 'mon-visa':
+      return <EcranMonVisa />
+    case 'visa-travail':
+      return <EcranVisaTravail />
+    case 'visa-conjoint':
+      return <EcranVisaConjoint />
+    case 'etudes':
+      return <EcranEtudes />
     default:
       return <EcranAccueil />
   }

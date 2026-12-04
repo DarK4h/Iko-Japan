@@ -14,6 +14,7 @@ import {
   IconChecklist,
   IconConfetti,
   IconPlane,
+  IconSchool,
   IconShoppingCart,
   IconUserCheck,
   type Icon,
@@ -114,6 +115,7 @@ export const MOTS_DES_MODULES: Record<string, MotDuModule> = {
   urgences: { kanji: '緊急', kana: 'きんきゅう', romaji: 'kinkyū' }, // l'urgence
   voyage: { kanji: '旅', kana: 'たび', romaji: 'tabi' }, // le voyage
   'mon-visa': { kanji: 'ビザ', kana: 'ビザ', romaji: 'biza' }, // le visa
+  etudes: { kanji: '留学', kana: 'りゅうがく', romaji: 'ryūgaku' }, // les études à l'étranger
   reglages: { kanji: '設定', kana: 'せってい', romaji: 'settei' }, // les réglages
 }
 
@@ -145,24 +147,37 @@ function traduit(m: Module): Module {
     : m
 }
 
-// Modules à venir, affichés « Bientôt » (sans « vers ») en attendant leur écran
-function preparerVoyage(): Module {
+// Les modules propres à une situation (voyage, autre visa, études) : ils remplacent
+// « Avant le départ » (pensé pour le PVT).
+function preparerVoyage(auJapon: boolean): Module {
   return {
     id: 'voyage',
-    couleur: 'depart',
-    titre: t('Préparer mon voyage', 'Plan my trip'),
-    description: t('Passeport, argent, transports', 'Passport, money, transport'),
+    titre: auJapon ? t('Mon voyage', 'My trip') : t('Préparer mon voyage', 'Plan my trip'),
+    description: auJapon
+      ? t('Argent, transports, savoir-vivre', 'Money, transport, etiquette')
+      : t('Passeport, argent, transports', 'Passport, money, transport'),
     icone: IconLuggage,
+    vers: 'voyage',
   }
 }
 
 function monVisa(): Module {
   return {
     id: 'mon-visa',
-    couleur: 'depart',
     titre: t('Mon visa', 'My visa'),
-    description: t('Les visas et les liens officiels', 'Visas and official links'),
+    description: t('Travail, mariage, études', 'Work, marriage, study'),
     icone: IconLicense,
+    vers: 'mon-visa',
+  }
+}
+
+function mesEtudes(): Module {
+  return {
+    id: 'etudes',
+    titre: t('Mes études', 'My studies'),
+    description: t('Visa étudiant, petit boulot', 'Student visa, part-time job'),
+    icone: IconSchool,
+    vers: 'etudes',
   }
 }
 
@@ -170,27 +185,35 @@ function leModule(id: string): Module {
   return traduit(MODULES.find((m) => m.id === id)!)
 }
 
-// Les modules de l'accueil selon la situation (voyage, PVT, autre visa, j'y vis déjà) et le
-// moment (avant le départ ou au Japon). « Urgences » est affichée en grand, à la fin.
+// Les modules de l'accueil selon la situation (voyage, PVT, études, autre visa, j'y vis déjà)
+// et le moment (avant le départ ou au Japon). « Urgences » est affichée en grand, à la fin.
 //  - PVT avec le visa : tous les modules, sauf « Urgences » (utile seulement sur place).
 //    Au Japon : « Avant le départ » disparaît, « À l'arrivée » devient « Administratif »,
 //    et « Urgences » apparaît.
-//  - Voyage : préparer le voyage (avant le départ), apprendre, le quotidien et les urgences (pas de démarches,
-//    de logement ni de travail : on ne s'installe pas).
-//  - Autre visa : comme le PVT, mais « Mon visa » à la place de « Avant le départ ».
-//  - J'y vis déjà : comme le PVT au Japon.
+//  - Voyage : le voyage (en grand, en haut), apprendre, le quotidien et les urgences (pas de
+//    démarches, de logement ni de travail : on ne s'installe pas).
+//  - Études : comme le PVT, mais « Mes études » à la place de « Avant le départ ».
+//  - Autre visa et « J'y vis déjà » : « Mon visa » à la place de « Avant le départ ».
+//  « Mes études » et « Mon visa » restent au Japon (petit boulot, renouvellement du séjour).
 export function modulesDuMoment(auJapon: boolean, situation: Situation = 'pvt'): Module[] {
   if (situation === 'voyage') {
-    const liste = [leModule('apprendre'), leModule('pratique'), leModule('urgences')]
-    return auJapon ? liste : [preparerVoyage(), ...liste] // « Préparer mon voyage » en grand, en haut
+    return [
+      preparerVoyage(auJapon),
+      leModule('apprendre'),
+      leModule('pratique'),
+      leModule('urgences'),
+    ]
   }
-  const avecDepart =
-    situation === 'visa'
-      ? MODULES.map((m) => (m.id === 'depart' ? monVisa() : traduit(m)))
-      : MODULES.map(traduit)
-  if (!auJapon && situation !== 'resident') return avecDepart.filter((m) => m.id !== 'urgences')
-  return avecDepart
-    .filter((m) => m.id !== 'depart' && m.id !== 'mon-visa')
+  const remplacant =
+    situation === 'etudes'
+      ? mesEtudes()
+      : situation === 'visa' || situation === 'resident'
+        ? monVisa()
+        : null
+  const liste = MODULES.map((m) => (m.id === 'depart' && remplacant ? remplacant : traduit(m)))
+  if (!auJapon && situation !== 'resident') return liste.filter((m) => m.id !== 'urgences')
+  return liste
+    .filter((m) => m.id !== 'depart')
     .map((m) => (m.id === 'arrivee' ? { ...m, titre: t('Administratif', 'Paperwork') } : m))
 }
 

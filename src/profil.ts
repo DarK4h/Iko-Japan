@@ -25,7 +25,8 @@ export const NIVEAUX: { id: Niveau; texte: string; texteEn: string }[] = [
 
 // Pourquoi la personne va au Japon (question « Pourquoi vas-tu au Japon ? »).
 // Absente dans les profils créés avant cette question : ils étaient tous faits pour le PVT.
-export type Situation = 'voyage' | 'pvt' | 'visa' | 'resident'
+// « etudes » (échange scolaire, université, école de langue) ajoutée le 4 décembre 2026.
+export type Situation = 'voyage' | 'pvt' | 'etudes' | 'visa' | 'resident'
 
 export const SITUATIONS: {
   id: Situation
@@ -49,11 +50,18 @@ export const SITUATIONS: {
     detailEn: 'Working holiday visa (PVT)',
   },
   {
+    id: 'etudes',
+    texte: 'Pour un échange scolaire',
+    detail: 'Études, université, école de langue',
+    texteEn: 'For a study exchange',
+    detailEn: 'School, university, language school',
+  },
+  {
     id: 'visa',
     texte: 'Avec un autre visa',
-    detail: 'Études, travail, famille…',
+    detail: 'Travail, mariage, famille…',
     texteEn: 'With another visa',
-    detailEn: 'Study, work, family…',
+    detailEn: 'Work, marriage, family…',
   },
   {
     id: 'resident',
@@ -226,9 +234,11 @@ export function compteARebours(
       etiquette:
         situation === 'voyage'
           ? t('Ton voyage au Japon', 'Your trip to Japan')
-          : situation === 'visa'
-            ? t('Ton projet au Japon', 'Your plans in Japan')
-            : t('Ton PVT au Japon', 'Your PVT in Japan'),
+          : situation === 'etudes'
+            ? t('Tes études au Japon', 'Your studies in Japan')
+            : situation === 'visa'
+              ? t('Ton projet au Japon', 'Your plans in Japan')
+              : t('Ton PVT au Japon', 'Your PVT in Japan'),
       titre: t('Un petit pas chaque jour', 'One small step a day'),
       texte: t(
         'Indique ta date de départ dans les réglages pour voir ton compte à rebours.',
