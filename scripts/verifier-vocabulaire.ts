@@ -9,6 +9,7 @@ import { THEMES } from '../src/data/vocabulaire.ts'
 import { MOTS_ANNONCES, RUBRIQUES_RIREKISHO } from '../src/data/travail.ts'
 import { MOTS_URGENCES } from '../src/data/urgences.ts'
 import { PARTIES } from '../src/data/viePratique.ts'
+import { MOTS_VISA } from '../src/data/visas.ts'
 
 let erreurs = 0
 const err = (m: string) => {
@@ -113,11 +114,12 @@ function lecturesPossibles(kana: string): string[] {
 const ids = new Set<string>()
 const idsThemes = new Set<string>()
 let nbMots = 0
-// Le module Travail a aussi des mots japonais (annonces, rubriques du rirekisho).
+// Les modules Travail, Urgences, Au quotidien et Mon visa ont aussi des mots japonais.
 const AUTRES = [
   { id: 'annonces', mots: MOTS_ANNONCES },
   { id: 'rirekisho', mots: RUBRIQUES_RIREKISHO },
   { id: 'urgences-mots', mots: MOTS_URGENCES },
+  { id: 'visa-mots', mots: MOTS_VISA },
   ...PARTIES.map((p) => ({ id: 'vie-' + p.id, mots: p.mots })),
 ]
 // Module Apprendre : chaque mot, chaque note et chaque thème existent aussi en anglais.
