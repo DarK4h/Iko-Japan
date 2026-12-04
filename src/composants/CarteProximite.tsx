@@ -20,6 +20,7 @@ type Props = {
   position: Position
   lieux: LieuProche[]
   emoji: string
+  emojis?: Record<string, string> // l'emoji de chaque catégorie (bouton « Tout »)
   sombre: boolean
   choisi: string | null // lieu touché dans la liste : la carte se centre dessus
   onChoisir: (id: string) => void
@@ -34,6 +35,7 @@ export default function CarteProximite({
   position,
   lieux,
   emoji,
+  emojis,
   sombre,
   choisi,
   onChoisir,
@@ -111,7 +113,7 @@ export default function CarteProximite({
       const el = document.createElement('button')
       el.type = 'button'
       el.className = 'carte-repere'
-      el.textContent = emoji
+      el.textContent = emojis?.[lieu.categorie] ?? emoji
       el.setAttribute('aria-label', lieu.nom ?? '')
       el.addEventListener('click', (e) => {
         e.stopPropagation()
@@ -126,10 +128,12 @@ export default function CarteProximite({
         [position.lon, position.lat],
         [position.lon, position.lat],
       )
-      for (const l of lieux.slice(0, 8)) bornes.extend([l.lon, l.lat])
+      // Les 8 plus proches ; avec « Tout » (beaucoup de lieux), un cinquième d'entre eux
+      for (const l of lieux.slice(0, Math.max(8, Math.round(lieux.length / 5))))
+        bornes.extend([l.lon, l.lat])
       c.fitBounds(bornes, { padding: 48, maxZoom: 17, duration: 600 })
     }
-  }, [lieux, emoji, position, sombre])
+  }, [lieux, emoji, emojis, position, sombre])
 
   // Le lieu choisi : repère mis en avant et carte centrée dessus
   useEffect(() => {

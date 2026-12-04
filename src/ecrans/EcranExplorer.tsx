@@ -1,8 +1,11 @@
 // Module « Carte interactive » : regarder la carte d'un quartier du Japon sans y être.
 // On choisit une ville, puis un quartier : la carte s'ouvre dessus, avec les lieux
-// d'une catégorie (où se loger, konbini, gares, supermarchés…). On peut déplacer la carte
-// puis « Chercher ici ». Pas besoin de la position du téléphone : marche aussi depuis la France.
-// Lieux : OpenStreetMap (API Overpass). Fond de carte : OpenFreeMap. Gratuit, sans clé.
+// d'une catégorie (où se loger, konbini, gares, supermarchés…) ou de toutes (« Tout »).
+// On peut déplacer la carte puis « Chercher au centre de la carte ». Pas besoin de la position
+// du téléphone : marche aussi depuis la France.
+// Lieux : OpenStreetMap. Ceux des quartiers sont enregistrés d'avance dans l'appli (rapide,
+// voir lieuxEnregistres.ts) ; ailleurs, on les demande en direct (API Overpass, plus lent).
+// Fond de carte : OpenFreeMap. Gratuit, sans clé.
 // Pas de prix : ils changent tout le temps, chacun regarde sur les sites.
 
 import { IconExternalLink, IconHome, IconRefresh, IconSearch } from '@tabler/icons-react'
@@ -19,6 +22,7 @@ import {
 } from '../data/carte'
 import { CATEGORIES_PROCHES, CATEGORIES_PROCHES_EN } from '../data/proximite'
 import { localeDates, selonLangue, t, traduire } from '../langue'
+import { lieuxDuQuartier } from '../lieuxEnregistres'
 import { couleursModule } from '../modules'
 import { lienVers } from '../navigation'
 import {
@@ -27,6 +31,7 @@ import {
   lienLieuGoogle,
   lienRechercheGoogle,
   minutesAPied,
+  TOUT_PAR_CATEGORIE,
   type LieuProche,
   type Position,
 } from '../proximite'
@@ -36,6 +41,10 @@ import { themeAffiche, useTheme } from '../theme'
 const CarteProximite = lazy(() => import('../composants/CarteProximite'))
 
 const TOUTES = [CATEGORIE_SE_LOGER, ...CATEGORIES_PROCHES]
+const TOUT = 'tout' // le bouton « Tout » : toutes les catégories à la fois
+// L'emoji de chaque catégorie (hors du composant : le même objet à chaque affichage,
+// sinon la carte replacerait tous ses repères à chaque toucher)
+const EMOJIS: Record<string, string> = Object.fromEntries(TOUTES.map((c) => [c.id, c.emoji]))
 
 export default function EcranExplorer() {
   const theme = useTheme()
@@ -52,8 +61,11 @@ export default function EcranExplorer() {
 
   // Le point où l'on cherche : le quartier choisi, ou l'endroit où l'on a déplacé la carte
   const [point, setPoint] = useState<Position>({ lat: quartier.lat, lon: quartier.lon })
-  const [idCategorie, setIdCategorie] = useState(CATEGORIE_SE_LOGER.id)
-  const categorie = categories.find((c) => c.id === idCategorie) ?? categories[0]
+  const [idCategorie, setIdCategorie] = useState(TOUT)
+  const estTout = idCategorie === TOUT
+  const categorie = estTout ? null : (categories.find((c) => c.id === idCategorie) ?? categories[0])
+  const categorieDe = (l: LieuProche) => categories.find((c) => c.id === l.categorie)
+  const [dateEnregistree, setDateEnregistree] = useState<string | null>(null)
   const [lieux, setLieux] = useState<LieuProche[]>([])
   const [chargement, setChargement] = useState(false)
   const [erreurLieux, setErreurLieux] = useState(false)
@@ -92,7 +104,9 @@ export default function EcranExplorer() {
     if (centre) setPoint(centre)
   }
 
-  // Les lieux de la catégorie choisie, autour du point
+  // Les lieux de la catégorie choisie (ou de toutes), autour du point
+  const idQuartierChoisi = quartier.id
+  const pointEstQuartier = point.lat === quartier.lat && point.lon === quartier.lon
   useEffect(() => {
     if (!enLigne) return
     let annule = false
@@ -100,8 +114,27 @@ export default function EcranExplorer() {
     setErreurLieux(false)
     setChoisi(null)
     setLieux([]) // les anciens lieux (autre quartier, autre catégorie) disparaissent
-    const cat = TOUTES.find((c) => c.id === idCategorie)!
-    chercherLieux(cat, point, true)
+    const tout = idCategorie === TOUT
+    const cats = tout ? TOUTES : TOUTES.filter((c) => c.id === idCategorie)
+    async function charger(): Promise<LieuProche[]> {
+      // Sur le quartier lui-même : les lieux enregistrés d'avance (tout de suite)
+      if (pointEstQuartier) {
+        const r = await lieuxDuQuartier(
+          idQuartierChoisi,
+          cats.map((c) => c.id),
+          point,
+          tout ? TOUT_PAR_CATEGORIE : 60,
+        )
+        if (r) {
+          setDateEnregistree(r.le)
+          return r.lieux
+        }
+      }
+      // Ailleurs (carte déplacée), ou fichier absent : en direct
+      setDateEnregistree(null)
+      return chercherLieux(tout ? cats : cats[0], point, true)
+    }
+    charger()
       .then((l) => !annule && setLieux(l))
       .catch(() => {
         if (annule) return
@@ -112,13 +145,12 @@ export default function EcranExplorer() {
     return () => {
       annule = true
     }
-  }, [point, idCategorie, enLigne, essai])
+  }, [point, idCategorie, enLigne, essai, pointEstQuartier, idQuartierChoisi])
 
   const lieuChoisi = lieux.find((l) => l.id === choisi) ?? null
-  const nomDe = (l: LieuProche) => l.nom ?? categorie.unLieu
+  const nomDe = (l: LieuProche) => l.nom ?? categorieDe(l)?.unLieu ?? ''
   // Le nom japonais du quartier, pour les recherches dans Google Maps (« シェアハウス 新宿 »)
   const quartierJp = quartier.mot.kanji ?? quartier.mot.kana
-  const pointEstQuartier = point.lat === quartier.lat && point.lon === quartier.lon
 
   function sorteHebergement(l: LieuProche): string | null {
     switch (l.hebergement) {
@@ -137,6 +169,7 @@ export default function EcranExplorer() {
 
   function details(l: LieuProche): string {
     const d: string[] = []
+    if (estTout) d.push(categorieDe(l)?.unLieu ?? '')
     const sorte = sorteHebergement(l)
     if (sorte) d.push(sorte)
     d.push(
@@ -219,7 +252,7 @@ export default function EcranExplorer() {
 
         <h2 className="explorer-etiquette">{t('Je cherche', 'I’m looking for')}</h2>
         <div className="choix-categories" role="group" aria-label={t('Catégories', 'Categories')}>
-          {categories.map((c) => (
+          {[{ id: TOUT, emoji: '✨', nom: t('Tout', 'Everything') }, ...categories].map((c) => (
             <button
               key={c.id}
               type="button"
@@ -244,7 +277,8 @@ export default function EcranExplorer() {
               <CarteProximite
                 position={point}
                 lieux={lieux}
-                emoji={categorie.emoji}
+                emoji={categorie?.emoji ?? '📍'}
+                emojis={EMOJIS}
                 sombre={sombre}
                 choisi={choisi}
                 onChoisir={setChoisi}
@@ -267,7 +301,8 @@ export default function EcranExplorer() {
               <div className="lieu-choisi">
                 <div>
                   <p className="lieu-nom">
-                    <span aria-hidden="true">{categorie.emoji}</span> {nomDe(lieuChoisi)}
+                    <span aria-hidden="true">{EMOJIS[lieuChoisi.categorie]}</span>{' '}
+                    {nomDe(lieuChoisi)}
                   </p>
                   {lieuChoisi.nomJaponais && (
                     <p className="lieu-jp" lang="ja">
@@ -299,11 +334,8 @@ export default function EcranExplorer() {
                       'The places servers are busy. Try again in a moment.',
                     )
                   : lieux.length === 0
-                    ? t(
-                        `Aucun lieu trouvé à moins de ${distanceLisible(categorie.rayon, locale)} du point.`,
-                        `Nothing found within ${distanceLisible(categorie.rayon, locale)} of the pin.`,
-                      )
-                    : `${lieux.length} ${t('lieux', 'places')} · ${t('moins de', 'within')} ${distanceLisible(categorie.rayon, locale)} ${t('du point', 'of the pin')}`}
+                    ? t('Aucun lieu trouvé autour du point.', 'Nothing found around the pin.')
+                    : `${lieux.length} ${t('lieux autour du point', 'places around the pin')}${estTout ? ` · ${t('les plus proches de chaque catégorie', 'the nearest of each category')}` : ''}`}
             </p>
 
             {erreurLieux && !chargement && (
@@ -329,7 +361,10 @@ export default function EcranExplorer() {
                       className="lieu-proche-infos"
                       onClick={() => setChoisi(l.id)}
                     >
-                      <span className="lieu-nom">{nomDe(l)}</span>
+                      <span className="lieu-nom">
+                        {estTout && <span aria-hidden="true">{EMOJIS[l.categorie]} </span>}
+                        {nomDe(l)}
+                      </span>
                       {l.nomJaponais && (
                         <span className="lieu-jp" lang="ja">
                           {l.nomJaponais}
@@ -382,7 +417,7 @@ export default function EcranExplorer() {
           </section>
         )}
 
-        {idCategorie !== CATEGORIE_SE_LOGER.id && (
+        {categorie && idCategorie !== CATEGORIE_SE_LOGER.id && (
           <section className="bloc">
             <h2 className="bloc-titre">{t('Pas trouvé ?', 'Not found?')}</h2>
             <p className="astuce">
@@ -416,6 +451,16 @@ export default function EcranExplorer() {
             `Lieux : © contributeurs OpenStreetMap (données libres, mises à jour par ses utilisateurs : il peut en manquer). Carte : OpenFreeMap. Vérifié le ${CARTE_VERIFIE_LE}. Besoin d’internet.`,
             `Places: © OpenStreetMap contributors (open data, updated by its users: some may be missing). Map: OpenFreeMap. Checked on ${CARTE_VERIFIE_LE_EN}. Needs the internet.`,
           )}
+          {dateEnregistree &&
+            ' ' +
+              t('Lieux de ce quartier enregistrés le', 'Places in this area saved on') +
+              ' ' +
+              new Date(dateEnregistree + 'T12:00:00').toLocaleDateString(locale, {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+              }) +
+              '.'}
         </p>
       </main>
     </>

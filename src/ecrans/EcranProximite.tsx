@@ -30,6 +30,12 @@ import { themeAffiche, useTheme } from '../theme'
 // La carte (bibliothèque MapLibre) n'est téléchargée qu'à l'ouverture de cet écran
 const CarteProximite = lazy(() => import('../composants/CarteProximite'))
 
+const TOUT = 'tout' // le bouton « Tout » : toutes les catégories à la fois (moins loin)
+// L'emoji de chaque catégorie (même objet à chaque affichage : la carte ne refait pas ses repères)
+const EMOJIS: Record<string, string> = Object.fromEntries(
+  CATEGORIES_PROCHES.map((c) => [c.id, c.emoji]),
+)
+
 type EtatPosition = 'attente' | 'recherche' | 'ok' | 'refusee' | 'impossible'
 
 export default function EcranProximite() {
@@ -44,7 +50,9 @@ export default function EcranProximite() {
   const [erreurLieux, setErreurLieux] = useState(false)
   const [choisi, setChoisi] = useState<string | null>(null)
   const [enLigne, setEnLigne] = useState(navigator.onLine)
-  const categorie = categories.find((c) => c.id === idCategorie) ?? categories[0]
+  const estTout = idCategorie === TOUT
+  const categorie = estTout ? null : (categories.find((c) => c.id === idCategorie) ?? categories[0])
+  const categorieDe = (l: LieuProche) => categories.find((c) => c.id === l.categorie)
   const locale = localeDates()
 
   useEffect(() => {
@@ -91,7 +99,10 @@ export default function EcranProximite() {
     setErreurLieux(false)
     setChoisi(null)
     setLieux([]) // les anciens lieux (autre quartier, autre catégorie) disparaissent
-    const cat = CATEGORIES_PROCHES.find((c) => c.id === idCategorie)!
+    const cat =
+      idCategorie === TOUT
+        ? CATEGORIES_PROCHES
+        : CATEGORIES_PROCHES.find((c) => c.id === idCategorie)!
     chercherLieux(cat, position)
       .then((l) => !annule && setLieux(l))
       .catch(() => {
@@ -106,10 +117,11 @@ export default function EcranProximite() {
   }, [position, idCategorie, enLigne])
 
   const lieuChoisi = lieux.find((l) => l.id === choisi) ?? null
-  const nomDe = (l: LieuProche) => l.nom ?? categorie.unLieu
+  const nomDe = (l: LieuProche) => l.nom ?? categorieDe(l)?.unLieu ?? ''
 
   function details(l: LieuProche): string {
     const d = [
+      ...(estTout ? [categorieDe(l)?.unLieu ?? ''] : []),
       `${distanceLisible(l.distance, locale)} · ${minutesAPied(l.distance)} min ${t('à pied', 'on foot')}`,
     ]
     if (l.heures24) d.push(t('24 h/24', 'Open 24/7'))
@@ -190,7 +202,7 @@ export default function EcranProximite() {
         )}
 
         <div className="choix-categories" role="group" aria-label={t('Catégories', 'Categories')}>
-          {categories.map((c) => (
+          {[{ id: TOUT, emoji: '✨', nom: t('Tout', 'Everything') }, ...categories].map((c) => (
             <button
               key={c.id}
               type="button"
@@ -215,7 +227,8 @@ export default function EcranProximite() {
               <CarteProximite
                 position={position}
                 lieux={lieux}
-                emoji={categorie.emoji}
+                emoji={categorie?.emoji ?? '📍'}
+                emojis={EMOJIS}
                 sombre={sombre}
                 choisi={choisi}
                 onChoisir={setChoisi}
@@ -226,7 +239,8 @@ export default function EcranProximite() {
               <div className="lieu-choisi">
                 <div>
                   <p className="lieu-nom">
-                    <span aria-hidden="true">{categorie.emoji}</span> {nomDe(lieuChoisi)}
+                    <span aria-hidden="true">{EMOJIS[lieuChoisi.categorie]}</span>{' '}
+                    {nomDe(lieuChoisi)}
                   </p>
                   {lieuChoisi.nomJaponais && (
                     <p className="lieu-jp" lang="ja">
@@ -260,10 +274,10 @@ export default function EcranProximite() {
                       )
                     : lieux.length === 0
                       ? t(
-                          `Aucun lieu trouvé à moins de ${distanceLisible(categorie.rayon, locale)}.`,
-                          `Nothing found within ${distanceLisible(categorie.rayon, locale)}.`,
+                          `Aucun lieu trouvé à moins de ${distanceLisible(categorie?.rayon ?? 600, locale)}.`,
+                          `Nothing found within ${distanceLisible(categorie?.rayon ?? 600, locale)}.`,
                         )
-                      : `${lieux.length} ${t('lieux', 'places')} · ${t('moins de', 'within')} ${distanceLisible(categorie.rayon, locale)}`}
+                      : `${lieux.length} ${t('lieux', 'places')} · ${t('moins de', 'within')} ${distanceLisible(categorie?.rayon ?? 600, locale)}`}
               </p>
               <button
                 type="button"
@@ -287,7 +301,10 @@ export default function EcranProximite() {
                       className="lieu-proche-infos"
                       onClick={() => setChoisi(l.id)}
                     >
-                      <span className="lieu-nom">{nomDe(l)}</span>
+                      <span className="lieu-nom">
+                        {estTout && <span aria-hidden="true">{EMOJIS[l.categorie]} </span>}
+                        {nomDe(l)}
+                      </span>
                       {l.nomJaponais && (
                         <span className="lieu-jp" lang="ja">
                           {l.nomJaponais}
@@ -310,50 +327,52 @@ export default function EcranProximite() {
           </>
         )}
 
-        <section className="bloc">
-          <h2 className="bloc-titre">{t('Pas trouvé ?', 'Not found?')}</h2>
-          <p className="astuce">
-            {t(
-              'Tous les lieux ne sont pas encore sur la carte libre (surtout les casiers). Google Maps en connaît souvent plus : cherche ce mot japonais.',
-              'Not every place is on the open map yet (especially lockers). Google Maps often knows more: search for this Japanese word.',
+        {categorie && (
+          <section className="bloc">
+            <h2 className="bloc-titre">{t('Pas trouvé ?', 'Not found?')}</h2>
+            <p className="astuce">
+              {t(
+                'Tous les lieux ne sont pas encore sur la carte libre (surtout les casiers). Google Maps en connaît souvent plus : cherche ce mot japonais.',
+                'Not every place is on the open map yet (especially lockers). Google Maps often knows more: search for this Japanese word.',
+              )}
+            </p>
+            <a
+              className="bouton bouton-secondaire bouton-large"
+              href={lienRechercheGoogle(categorie.mot.kanji ?? categorie.mot.kana)}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {/* Un seul bloc de texte : le bouton passe à la ligne entre les mots, pas au milieu */}
+              <span>
+                <span lang="ja" className="proximite-mot">
+                  {categorie.mot.kanji ?? categorie.mot.kana}
+                </span>{' '}
+                <span className="proximite-romaji">({categorie.mot.romaji})</span>{' '}
+                {t('dans Google Maps', 'in Google Maps')}
+              </span>
+              <IconExternalLink size={18} stroke={2} aria-hidden="true" />
+            </a>
+            {(idCategorie === 'restaurants' || idCategorie === 'cafes') && (
+              <>
+                <p className="astuce proximite-tabelog">
+                  {t(
+                    'Pour les avis et les notes des restaurants, la référence au Japon est Tabelog (en anglais).',
+                    'For restaurant reviews and ratings, the go-to site in Japan is Tabelog (in English).',
+                  )}
+                </p>
+                <a
+                  className="bouton bouton-secondaire bouton-large"
+                  href="https://tabelog.com/en/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {t('Ouvrir Tabelog', 'Open Tabelog')}
+                  <IconExternalLink size={18} stroke={2} aria-hidden="true" />
+                </a>
+              </>
             )}
-          </p>
-          <a
-            className="bouton bouton-secondaire bouton-large"
-            href={lienRechercheGoogle(categorie.mot.kanji ?? categorie.mot.kana)}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {/* Un seul bloc de texte : le bouton passe à la ligne entre les mots, pas au milieu */}
-            <span>
-              <span lang="ja" className="proximite-mot">
-                {categorie.mot.kanji ?? categorie.mot.kana}
-              </span>{' '}
-              <span className="proximite-romaji">({categorie.mot.romaji})</span>{' '}
-              {t('dans Google Maps', 'in Google Maps')}
-            </span>
-            <IconExternalLink size={18} stroke={2} aria-hidden="true" />
-          </a>
-          {(idCategorie === 'restaurants' || idCategorie === 'cafes') && (
-            <>
-              <p className="astuce proximite-tabelog">
-                {t(
-                  'Pour les avis et les notes des restaurants, la référence au Japon est Tabelog (en anglais).',
-                  'For restaurant reviews and ratings, the go-to site in Japan is Tabelog (in English).',
-                )}
-              </p>
-              <a
-                className="bouton bouton-secondaire bouton-large"
-                href="https://tabelog.com/en/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {t('Ouvrir Tabelog', 'Open Tabelog')}
-                <IconExternalLink size={18} stroke={2} aria-hidden="true" />
-              </a>
-            </>
-          )}
-        </section>
+          </section>
+        )}
 
         <p className="verification">
           {t(

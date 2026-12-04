@@ -1,5 +1,6 @@
-// « À proximité » : chercher les lieux autour d'une position dans OpenStreetMap (API Overpass),
-// calculer les distances, et préparer les liens vers Google Maps.
+// « À proximité » et « Carte interactive » : chercher les lieux autour d'un point dans
+// OpenStreetMap (API Overpass), calculer les distances, et préparer les liens vers Google Maps.
+// Aussi utilisé par scripts/enregistrer-lieux.ts (les lieux des quartiers, enregistrés d'avance).
 // Rien n'est enregistré : la position sert seulement à demander les lieux du quartier.
 
 import type { CategorieProche } from './data/proximite'
@@ -17,6 +18,7 @@ export type LieuProche = {
   gratuit: boolean
   accessible: boolean
   hebergement: 'hostel' | 'guest_house' | 'hotel' | 'apartment' | null // sorte d'hébergement
+  categorie: string // id de sa catégorie (konbini, toilettes…) : son emoji sur la carte « Tout »
 }
 
 // Serveurs Overpass publics et gratuits : si le premier est surchargé, on essaie le suivant.
@@ -28,6 +30,9 @@ const SERVEURS = [
 ]
 
 const MAX_LIEUX = 60
+// Bouton « Tout » : toutes les catégories à la fois, les plus proches de chacune
+export const TOUT_PAR_CATEGORIE = 20
+const RAYON_TOUT = 600 // en direct, on cherche moins loin (sinon la réponse est énorme)
 
 // Distance à vol d'oiseau entre deux points (formule de haversine), en mètres
 export function distanceEnMetres(a: Position, b: Position): number {
@@ -40,7 +45,7 @@ export function distanceEnMetres(a: Position, b: Position): number {
   return 2 * R * Math.asin(Math.sqrt(h))
 }
 
-type ElementOsm = {
+export type ElementOsm = {
   type: string
   id: number
   lat?: number
@@ -49,7 +54,39 @@ type ElementOsm = {
   tags?: Record<string, string>
 }
 
-function versLieu(e: ElementOsm, depuis: Position): LieuProche | null {
+// Un filtre Overpass (« nwr["shop"="convenience"] ») vérifié sur les étiquettes d'un lieu
+const FILTRE = /\["([^"]+)"(=|~)"([^"]+)"\]/
+function correspond(filtre: string, tags: Record<string, string>): boolean {
+  const m = FILTRE.exec(filtre)
+  if (!m) return false
+  const valeur = tags[m[1]]
+  if (valeur === undefined) return false
+  return m[2] === '=' ? valeur === m[3] : new RegExp(m[3]).test(valeur)
+}
+
+// La première catégorie (dans l'ordre de la liste) dont un filtre correspond au lieu
+export function categorieDe(
+  tags: Record<string, string>,
+  categories: CategorieProche[],
+): CategorieProche | undefined {
+  return categories.find((c) => c.filtres.some((f) => correspond(f, tags)))
+}
+
+// La requête Overpass : les lieux de ces catégories autour d'un point
+export function requeteOverpass(
+  categories: CategorieProche[],
+  position: Position,
+  rayonMax = Infinity,
+  maxResultats = 300,
+): string {
+  const morceaux = categories.flatMap((c) => {
+    const autour = `(around:${Math.min(c.rayon, rayonMax)},${position.lat.toFixed(6)},${position.lon.toFixed(6)})`
+    return c.filtres.map((f) => `${f}${autour};`)
+  })
+  return `[out:json][timeout:25];(${morceaux.join('')});out center tags ${maxResultats};`
+}
+
+export function versLieu(e: ElementOsm, depuis: Position, categorie = ''): LieuProche | null {
   const lat = e.lat ?? e.center?.lat
   const lon = e.lon ?? e.center?.lon
   if (lat === undefined || lon === undefined) return null
@@ -75,7 +112,37 @@ function versLieu(e: ElementOsm, depuis: Position): LieuProche | null {
     hebergement: /^(hostel|guest_house|hotel|apartment)$/.test(tags.tourism ?? '')
       ? (tags.tourism as LieuProche['hebergement'])
       : null,
+    categorie,
   }
+}
+
+// Range des éléments OpenStreetMap par catégorie : sans doublon, du plus proche au plus loin,
+// « parCategorie » lieux au plus dans chaque catégorie
+export function rangerLieux(
+  elements: ElementOsm[],
+  categories: CategorieProche[],
+  depuis: Position,
+  parCategorie: number,
+): Record<string, LieuProche[]> {
+  const vus = new Set<string>()
+  const res: Record<string, LieuProche[]> = Object.fromEntries(categories.map((c) => [c.id, []]))
+  for (const e of elements) {
+    const cat = categories.length === 1 ? categories[0] : categorieDe(e.tags ?? {}, categories)
+    const lieu = cat && versLieu(e, depuis, cat.id)
+    if (!cat || !lieu || vus.has(lieu.id)) continue
+    vus.add(lieu.id)
+    res[cat.id].push(lieu)
+  }
+  for (const id in res)
+    res[id] = res[id].sort((a, b) => a.distance - b.distance).slice(0, parCategorie)
+  return res
+}
+
+// Toutes les catégories mélangées, du plus proche au plus loin
+export function melanger(parCategorie: Record<string, LieuProche[]>): LieuProche[] {
+  return Object.values(parCategorie)
+    .flat()
+    .sort((a, b) => a.distance - b.distance)
 }
 
 // Mémoire des recherches de la séance : même catégorie, même quartier → pas de nouvelle requête
@@ -120,14 +187,17 @@ function garderEnMemoire(cle: string, lieux: LieuProche[]): void {
 // (les serveurs gratuits refusent une requête répétée trop vite)
 const enCours = new Map<string, Promise<LieuProche[]>>()
 
+// Une catégorie, ou plusieurs (bouton « Tout » : les plus proches de chacune, moins loin).
 // « garder » : vrai pour la Carte interactive (mémoire sur le téléphone, voir plus haut)
 export function chercherLieux(
-  categorie: CategorieProche,
+  categorie: CategorieProche | CategorieProche[],
   position: Position,
   garder = false,
 ): Promise<LieuProche[]> {
+  const categories = Array.isArray(categorie) ? categorie : [categorie]
+  const id = categories.length === 1 ? categories[0].id : 'tout'
   // La position arrondie (environ 100 m) sert de clé de mémoire
-  const cle = `${categorie.id}:${position.lat.toFixed(3)}:${position.lon.toFixed(3)}`
+  const cle = `${id}:${position.lat.toFixed(3)}:${position.lon.toFixed(3)}`
   const memoire = dejaCherche.get(cle)
   if (memoire) return Promise.resolve(memoire)
   if (garder) {
@@ -139,8 +209,21 @@ export function chercherLieux(
   }
   const deja = enCours.get(cle)
   if (deja) return deja
-  const promesse = demanderLieux(categorie, position, cle)
-    .then((lieux) => {
+  const tout = categories.length > 1
+  const promesse = interrogerOverpass(
+    tout
+      ? requeteOverpass(categories, position, RAYON_TOUT, 1500)
+      : requeteOverpass(categories, position),
+  )
+    .then((elements) => {
+      const ranges = rangerLieux(
+        elements,
+        categories,
+        position,
+        tout ? TOUT_PAR_CATEGORIE : MAX_LIEUX,
+      )
+      const lieux = melanger(ranges)
+      dejaCherche.set(cle, lieux)
       if (garder) garderEnMemoire(cle, lieux)
       return lieux
     })
@@ -149,49 +232,35 @@ export function chercherLieux(
   return promesse
 }
 
-async function demanderLieux(
-  categorie: CategorieProche,
-  position: Position,
-  cle: string,
-): Promise<LieuProche[]> {
-  const autour = `(around:${categorie.rayon},${position.lat.toFixed(6)},${position.lon.toFixed(6)})`
-  const requete = `[out:json][timeout:20];(${categorie.filtres
-    .map((f) => `${f}${autour};`)
-    .join('')});out center tags 300;`
-
+// Envoie une requête aux serveurs Overpass gratuits et renvoie les éléments trouvés.
+// Ils refusent souvent tout de suite (trop de monde) : on refait des tours, avec une petite
+// pause, tant qu'on n'a pas dépassé « dureeMax » millisecondes en tout.
+// « patience » : délai minimum par serveur (le script des quartiers envoie de grosses requêtes)
+export async function interrogerOverpass(
+  requete: string,
+  dureeMax = 30000,
+  patience = 0,
+): Promise<ElementOsm[]> {
   let derniereErreur: unknown = null
-  // Les serveurs gratuits refusent souvent tout de suite (trop de monde) : on refait des tours,
-  // avec une petite pause, tant qu'on n'a pas dépassé 30 secondes en tout.
   const debut = Date.now()
-  for (let tour = 1; Date.now() - debut < 30000; tour++) {
+  for (let tour = 1; Date.now() - debut < dureeMax; tour++) {
     if (tour > 1) await new Promise((r) => setTimeout(r, 2000))
     for (const serveur of SERVEURS) {
-      if (tour > 1 && Date.now() - debut > 30000) break
+      if (tour > 1 && Date.now() - debut > dureeMax) break
       try {
         // Pas de réponse à temps : on passe au serveur suivant
         const reponse = await fetch(serveur.url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
           body: 'data=' + encodeURIComponent(requete),
-          signal: AbortSignal.timeout(serveur.delai),
+          signal: AbortSignal.timeout(Math.max(serveur.delai, patience)),
         })
         if (!reponse.ok) throw new Error(`Overpass ${reponse.status}`)
         const donnees = (await reponse.json()) as { elements?: ElementOsm[]; remark?: string }
         // Serveur débordé : il répond « OK » mais avec une erreur et sans lieux
-        if (donnees.remark && /error/i.test(donnees.remark) && !donnees.elements?.length)
+        if (donnees.remark && /error|timed out/i.test(donnees.remark) && !donnees.elements?.length)
           throw new Error(donnees.remark)
-        const vus = new Set<string>()
-        const lieux = (donnees.elements ?? [])
-          .map((e) => versLieu(e, position))
-          .filter((l): l is LieuProche => {
-            if (!l || vus.has(l.id)) return false
-            vus.add(l.id)
-            return true
-          })
-          .sort((a, b) => a.distance - b.distance)
-          .slice(0, MAX_LIEUX)
-        dejaCherche.set(cle, lieux)
-        return lieux
+        return donnees.elements ?? []
       } catch (e) {
         derniereErreur = e // serveur surchargé ou réponse illisible : on essaie le suivant
       }
