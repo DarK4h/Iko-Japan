@@ -46,6 +46,8 @@ export default defineConfig(({ command, isPreview }) => ({
       workbox: {
         // Tout ce qui est gardé pour le hors ligne
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webmanifest}'],
+        // Sauf la carte d'« À proximité » (lourde, et inutile hors ligne : elle a besoin d'internet)
+        globIgnores: ['**/CarteProximite-*'],
       },
     }),
   ],

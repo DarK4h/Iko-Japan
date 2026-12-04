@@ -45,6 +45,8 @@
   --m-voyage-texte: #3a5606;
   --m-etudes: #fde4f3; /* rose sakura (la rentrée japonaise, en avril) */
   --m-etudes-texte: #861a63;
+  --m-proximite: #efe5d8; /* papier kraft, comme une carte dépliée */
+  --m-proximite-texte: #5a3a17;
   /* « Mon visa » prend la place de « Avant le départ » : même jaune (suit aussi le mode sombre) */
   --m-mon-visa: var(--m-depart);
   --m-mon-visa-texte: var(--m-depart-texte);
@@ -112,6 +114,8 @@
     --m-voyage-texte: #c3e58a;
     --m-etudes: #3a1733;
     --m-etudes-texte: #ffb0e6;
+    --m-proximite: #30261b;
+    --m-proximite-texte: #e8c99f;
     --m-reglages: #262b36;
     --m-reglages-texte: #c3cde3;
     --salut: #3a2e0e;
@@ -158,6 +162,8 @@
   --m-voyage-texte: #c3e58a;
   --m-etudes: #3a1733;
   --m-etudes-texte: #ffb0e6;
+  --m-proximite: #30261b;
+  --m-proximite-texte: #e8c99f;
   --m-reglages: #262b36;
   --m-reglages-texte: #c3cde3;
   --salut: #3a2e0e;
@@ -3875,4 +3881,234 @@ a.tuile:active {
   margin: 0;
   font-size: 15px;
   color: var(--texte-doux);
+}
+
+/* Un bouton suivi d'un encadré : de l'air entre les deux */
+.bouton + .encadre {
+  margin-top: 20px;
+}
+
+/* ---- À proximité : la carte, les catégories et les lieux autour de soi ---- */
+.proximite-accueil {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.proximite-accueil p {
+  margin: 0;
+}
+
+.proximite-grande-icone {
+  color: var(--mod-texte);
+}
+
+.proximite-accueil .bouton {
+  gap: 8px;
+}
+
+/* Les catégories : une rangée de pastilles qui défile sur le côté */
+.choix-categories {
+  display: flex;
+  gap: 8px;
+  margin: 0 calc(-1 * var(--marge)) 16px;
+  padding: 2px var(--marge) 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.choix-categories::-webkit-scrollbar {
+  display: none;
+}
+
+.puce-categorie {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--bordure);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--texte);
+  font: inherit;
+  font-size: 15px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.puce-active {
+  border-color: var(--mod-texte);
+  background: var(--mod-fond);
+  color: var(--mod-texte);
+  font-weight: 700;
+}
+
+.carte-proximite {
+  height: min(52vh, 420px);
+  margin: 0 0 12px;
+  overflow: hidden;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--surface-active);
+}
+
+.carte-chargement {
+  display: grid;
+  place-items: center;
+  color: var(--texte-doux);
+}
+
+/* Ton point bleu */
+.carte-moi {
+  width: 18px;
+  height: 18px;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  background: #1a73e8;
+  box-shadow: 0 0 0 6px rgba(26, 115, 232, 0.25);
+}
+
+/* Le repère d'un lieu : son emoji dans une pastille */
+.carte-repere {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 2px solid var(--mod-texte);
+  border-radius: 50%;
+  background: var(--surface);
+  font-size: 17px;
+  line-height: 1;
+  box-shadow: 0 2px 6px var(--ombre);
+  cursor: pointer;
+}
+
+.carte-repere-choisi {
+  z-index: 2;
+  width: 42px;
+  height: 42px;
+  background: var(--mod-fond);
+  font-size: 21px;
+}
+
+.lieu-choisi {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border: 2px solid var(--mod-texte);
+  border-radius: var(--rayon);
+  background: var(--mod-fond);
+}
+
+.lieu-choisi > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.lieu-choisi p {
+  margin: 0;
+}
+
+.proximite-barre {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 12px;
+}
+
+.proximite-compte {
+  flex: 1;
+  margin: 0;
+  font-size: 14px;
+  color: var(--texte-doux);
+}
+
+.proximite-actualiser {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+}
+
+.lieux-proches {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.lieu-proche {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 4px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--surface);
+}
+
+.lieu-proche-choisi {
+  border-color: var(--mod-texte);
+  box-shadow: inset 4px 0 0 var(--mod-texte);
+}
+
+.lieu-proche-infos {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 6px 8px;
+  border: none;
+  background: none;
+  color: var(--texte);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lieu-nom {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.lieu-jp {
+  font-size: 14px;
+  color: var(--texte-doux);
+}
+
+.lieu-details {
+  font-size: 13px;
+  color: var(--texte-doux);
+}
+
+.lieu-y-aller {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  text-decoration: none;
+}
+
+.proximite-romaji {
+  font-weight: 400;
+}
+
+/* Le mot japonais ne se coupe jamais en deux */
+.proximite-mot {
+  white-space: nowrap;
+}
+
+.proximite-tabelog {
+  margin-top: 16px;
+}
+
+.bloc .bouton-large + .astuce {
+  margin-top: 16px;
 }

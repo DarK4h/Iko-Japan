@@ -4,7 +4,9 @@
 // Tout le texte marche hors ligne (seuls les liens ont besoin d'internet).
 
 import { useVoixJaponaise } from '../audio'
+import { IconMapPin } from '@tabler/icons-react'
 import AlerteVoix from '../composants/AlerteVoix'
+import CarteMenu from '../composants/CarteMenu'
 import EnTete from '../composants/EnTete'
 import { couleursModule } from '../modules'
 import LiensDeroulants from '../composants/LiensDeroulants'
@@ -52,6 +54,18 @@ export default function EcranViePratique() {
             'Everyday life in Japan: the konbini, the train and sorting your rubbish. Tap a word to hear it.',
           )}
         </p>
+        <nav className="liste-cartes">
+          <CarteMenu
+            icone={<IconMapPin className="icone" size={30} stroke={1.8} />}
+            titre={t('À proximité', 'Nearby')}
+            description={t(
+              'La carte des konbini, toilettes, casiers autour de toi',
+              'Map of konbini, toilets, lockers around you',
+            )}
+            vers="proximite"
+            couleur="proximite"
+          />
+        </nav>
         <AlerteVoix etat={etatVoix} />
 
         {PARTIES.map(traduite).map((p) => (

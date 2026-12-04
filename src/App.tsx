@@ -23,6 +23,7 @@ import EcranMonVisa from './ecrans/EcranMonVisa'
 import EcranVisaConjoint from './ecrans/EcranVisaConjoint'
 import EcranVisaTravail from './ecrans/EcranVisaTravail'
 import EcranVoyage from './ecrans/EcranVoyage'
+import EcranProximite from './ecrans/EcranProximite'
 import EcranPreparerDossier from './ecrans/EcranPreparerDossier'
 import EcranRendezVous from './ecrans/EcranRendezVous'
 import EcranDeposerDossier from './ecrans/EcranDeposerDossier'
@@ -122,6 +123,8 @@ function choisirEcran(ecran: Ecran): ReactNode {
       return <EcranVisaConjoint />
     case 'etudes':
       return <EcranEtudes />
+    case 'proximite':
+      return <EcranProximite />
     default:
       return <EcranAccueil />
   }

@@ -13,6 +13,7 @@ import * as dossierPvt from '../src/data/dossierPvt'
 import * as travail from '../src/data/travail'
 import * as urgences from '../src/data/urgences'
 import * as viePratique from '../src/data/viePratique'
+import * as proximite from '../src/data/proximite'
 import * as visas from '../src/data/visas'
 import * as voyage from '../src/data/voyage'
 
@@ -24,6 +25,7 @@ const MODULES: Record<string, Record<string, unknown>> = {
   travail,
   urgences,
   viePratique,
+  proximite,
   visas,
   voyage,
 }
