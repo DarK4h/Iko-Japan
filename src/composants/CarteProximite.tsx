@@ -1,6 +1,6 @@
 // La mini-carte d'« À proximité » : ton point bleu et les lieux trouvés (un repère par lieu).
 // Sert aussi à la « Carte interactive » : à la place du point bleu, une épingle sur le quartier
-// choisi, et la carte signale quand on la déplace (bouton « Chercher ici »).
+// choisi, et l'écran peut lire le centre de la carte (bouton « Chercher ici »).
 // Chargée seulement à l'ouverture de l'écran (la bibliothèque MapLibre est lourde).
 // Fond de carte OpenFreeMap (gratuit, sans clé), données © contributeurs OpenStreetMap.
 // Les noms des lieux viennent d'OpenStreetMap : écrits avec textContent, jamais en HTML.
@@ -24,7 +24,6 @@ type Props = {
   choisi: string | null // lieu touché dans la liste : la carte se centre dessus
   onChoisir: (id: string) => void
   epingle?: boolean // vrai : un point choisi (quartier), pas ta position
-  onDeplacer?: (centre: Position) => void // la carte a été déplacée à la main
   lireCentre?: MutableRefObject<(() => Position) | null> // le centre actuel, à la demande
 }
 
@@ -39,7 +38,6 @@ export default function CarteProximite({
   choisi,
   onChoisir,
   epingle = false,
-  onDeplacer,
   lireCentre,
 }: Props) {
   const boite = useRef<HTMLDivElement>(null)
@@ -48,8 +46,6 @@ export default function CarteProximite({
   const reperes = useRef<Map<string, maplibregl.Marker>>(new Map())
   const choisirRef = useRef(onChoisir)
   choisirRef.current = onChoisir
-  const deplacerRef = useRef(onDeplacer)
-  deplacerRef.current = onDeplacer
 
   // Création de la carte (une fois), et changement de fond clair / sombre
   useEffect(() => {
@@ -68,19 +64,6 @@ export default function CarteProximite({
         ?.querySelector('.maplibregl-ctrl-attrib')
         ?.classList.remove('maplibregl-compact-show'),
     )
-    // Déplacée à la main (doigt ou souris) : on donne le nouveau centre, une fois la carte
-    // arrêtée (après le petit glissement qui suit le doigt). Les mouvements faits par l'appli
-    // (centrer sur les lieux) n'ont pas d'« originalEvent » et remettent le drapeau à zéro.
-    let parLaMain = false
-    c.on('movestart', (e) => {
-      parLaMain = Boolean((e as { originalEvent?: unknown }).originalEvent)
-    })
-    c.on('dragstart', () => (parLaMain = true))
-    c.on('moveend', () => {
-      if (!parLaMain || c.isMoving()) return
-      const centre = c.getCenter()
-      deplacerRef.current?.({ lat: centre.lat, lon: centre.lng })
-    })
     carte.current = c
     if (lireCentre)
       lireCentre.current = () => {

@@ -22,7 +22,7 @@ export type LieuProche = {
 // Serveurs Overpass publics et gratuits : si le premier est surchargé, on essaie le suivant.
 // Chacun a un délai maximum : le premier, souvent saturé, ne doit pas faire attendre trop longtemps.
 const SERVEURS = [
-  { url: 'https://overpass-api.de/api/interpreter', delai: 8000 },
+  { url: 'https://overpass-api.de/api/interpreter', delai: 6000 },
   { url: 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', delai: 25000 },
   { url: 'https://overpass.private.coffee/api/interpreter', delai: 15000 },
 ]
@@ -81,21 +81,70 @@ function versLieu(e: ElementOsm, depuis: Position): LieuProche | null {
 // Mémoire des recherches de la séance : même catégorie, même quartier → pas de nouvelle requête
 const dejaCherche = new Map<string, LieuProche[]>()
 
+// Mémoire sur le téléphone (7 jours), seulement pour la « Carte interactive » : un quartier déjà
+// regardé s'ouvre tout de suite, même si les serveurs gratuits sont débordés.
+// Jamais pour « À proximité » : ce serait garder une trace de la position de la personne.
+// Clé hors de la synchro du compte (voir CLES_SYNCHRO) : reste sur cet appareil.
+const CLE_MEMOIRE = 'pvt.carte.lieux'
+const DUREE_MEMOIRE = 7 * 24 * 3600 * 1000
+const MAX_MEMOIRE = 40 // recherches gardées au plus (les plus anciennes partent)
+
+type Memoire = Record<string, { quand: number; lieux: LieuProche[] }>
+
+function lireMemoire(): Memoire {
+  try {
+    return JSON.parse(localStorage.getItem(CLE_MEMOIRE) ?? '{}') as Memoire
+  } catch {
+    return {}
+  }
+}
+
+function garderEnMemoire(cle: string, lieux: LieuProche[]): void {
+  try {
+    const m = lireMemoire()
+    m[cle] = { quand: Date.now(), lieux }
+    const cles = Object.keys(m)
+      .filter((c) => Date.now() - m[c].quand < DUREE_MEMOIRE)
+      .sort((a, b) => m[b].quand - m[a].quand)
+      .slice(0, MAX_MEMOIRE)
+    localStorage.setItem(
+      CLE_MEMOIRE,
+      JSON.stringify(Object.fromEntries(cles.map((c) => [c, m[c]]))),
+    )
+  } catch {
+    // stockage plein ou indisponible : tant pis, on cherchera de nouveau
+  }
+}
+
 // Recherches en cours : deux demandes identiques en même temps partagent la même requête
 // (les serveurs gratuits refusent une requête répétée trop vite)
 const enCours = new Map<string, Promise<LieuProche[]>>()
 
+// « garder » : vrai pour la Carte interactive (mémoire sur le téléphone, voir plus haut)
 export function chercherLieux(
   categorie: CategorieProche,
   position: Position,
+  garder = false,
 ): Promise<LieuProche[]> {
   // La position arrondie (environ 100 m) sert de clé de mémoire
   const cle = `${categorie.id}:${position.lat.toFixed(3)}:${position.lon.toFixed(3)}`
   const memoire = dejaCherche.get(cle)
   if (memoire) return Promise.resolve(memoire)
+  if (garder) {
+    const surLeTelephone = lireMemoire()[cle]
+    if (surLeTelephone && Date.now() - surLeTelephone.quand < DUREE_MEMOIRE) {
+      dejaCherche.set(cle, surLeTelephone.lieux)
+      return Promise.resolve(surLeTelephone.lieux)
+    }
+  }
   const deja = enCours.get(cle)
   if (deja) return deja
-  const promesse = demanderLieux(categorie, position, cle).finally(() => enCours.delete(cle))
+  const promesse = demanderLieux(categorie, position, cle)
+    .then((lieux) => {
+      if (garder) garderEnMemoire(cle, lieux)
+      return lieux
+    })
+    .finally(() => enCours.delete(cle))
   enCours.set(cle, promesse)
   return promesse
 }
@@ -111,15 +160,13 @@ async function demanderLieux(
     .join('')});out center tags 300;`
 
   let derniereErreur: unknown = null
-  // Les serveurs gratuits refusent parfois tout de suite (trop de monde) : si le premier tour
-  // a échoué vite, on refait un tour après une petite pause. S'il a été long, on abandonne.
+  // Les serveurs gratuits refusent souvent tout de suite (trop de monde) : on refait des tours,
+  // avec une petite pause, tant qu'on n'a pas dépassé 30 secondes en tout.
   const debut = Date.now()
-  for (let tour = 1; tour <= 2; tour++) {
-    if (tour === 2) {
-      if (Date.now() - debut > 15000) break
-      await new Promise((r) => setTimeout(r, 1500))
-    }
+  for (let tour = 1; Date.now() - debut < 30000; tour++) {
+    if (tour > 1) await new Promise((r) => setTimeout(r, 2000))
     for (const serveur of SERVEURS) {
+      if (tour > 1 && Date.now() - debut > 30000) break
       try {
         // Pas de réponse à temps : on passe au serveur suivant
         const reponse = await fetch(serveur.url, {

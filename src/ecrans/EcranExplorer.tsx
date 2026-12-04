@@ -23,7 +23,6 @@ import { couleursModule } from '../modules'
 import { lienVers } from '../navigation'
 import {
   chercherLieux,
-  distanceEnMetres,
   distanceLisible,
   lienLieuGoogle,
   lienRechercheGoogle,
@@ -37,9 +36,6 @@ import { themeAffiche, useTheme } from '../theme'
 const CarteProximite = lazy(() => import('../composants/CarteProximite'))
 
 const TOUTES = [CATEGORIE_SE_LOGER, ...CATEGORIES_PROCHES]
-
-// Au-delà de cette distance (en mètres) du point cherché, on propose « Chercher ici »
-const DEPLACEMENT_MIN = 300
 
 export default function EcranExplorer() {
   const theme = useTheme()
@@ -56,7 +52,6 @@ export default function EcranExplorer() {
 
   // Le point où l'on cherche : le quartier choisi, ou l'endroit où l'on a déplacé la carte
   const [point, setPoint] = useState<Position>({ lat: quartier.lat, lon: quartier.lon })
-  const [centreCarte, setCentreCarte] = useState<Position | null>(null)
   const [idCategorie, setIdCategorie] = useState(CATEGORIE_SE_LOGER.id)
   const categorie = categories.find((c) => c.id === idCategorie) ?? categories[0]
   const [lieux, setLieux] = useState<LieuProche[]>([])
@@ -87,15 +82,14 @@ export default function EcranExplorer() {
     const q = v.quartiers.find((x) => x.id === id)!
     setIdQuartier(id)
     setPoint({ lat: q.lat, lon: q.lon })
-    setCentreCarte(null)
   }
 
+  // Le bouton est toujours là : il lit le centre de la carte au moment du toucher.
+  // (Avant, il n'apparaissait qu'après un déplacement : sur iPhone, la carte qui continue
+  // de glisser après le doigt faisait rater ce moment, et le bouton ne s'affichait pas.)
   function chercherIci() {
-    // Le centre au moment du toucher (la carte a pu encore glisser après le doigt)
-    const centre = lireCentre.current?.() ?? centreCarte
-    if (!centre) return
-    setPoint(centre)
-    setCentreCarte(null)
+    const centre = lireCentre.current?.()
+    if (centre) setPoint(centre)
   }
 
   // Les lieux de la catégorie choisie, autour du point
@@ -107,7 +101,7 @@ export default function EcranExplorer() {
     setChoisi(null)
     setLieux([]) // les anciens lieux (autre quartier, autre catégorie) disparaissent
     const cat = TOUTES.find((c) => c.id === idCategorie)!
-    chercherLieux(cat, point)
+    chercherLieux(cat, point, true)
       .then((l) => !annule && setLieux(l))
       .catch(() => {
         if (annule) return
@@ -120,7 +114,6 @@ export default function EcranExplorer() {
     }
   }, [point, idCategorie, enLigne, essai])
 
-  const deplace = centreCarte !== null && distanceEnMetres(point, centreCarte) > DEPLACEMENT_MIN
   const lieuChoisi = lieux.find((l) => l.id === choisi) ?? null
   const nomDe = (l: LieuProche) => l.nom ?? categorie.unLieu
   // Le nom japonais du quartier, pour les recherches dans Google Maps (« シェアハウス 新宿 »)
@@ -256,21 +249,19 @@ export default function EcranExplorer() {
                 choisi={choisi}
                 onChoisir={setChoisi}
                 epingle
-                onDeplacer={setCentreCarte}
                 lireCentre={lireCentre}
               />
             </Suspense>
 
-            {deplace && (
-              <button
-                type="button"
-                className="bouton bouton-large explorer-chercher-ici"
-                onClick={chercherIci}
-              >
-                <IconSearch size={20} stroke={2} aria-hidden="true" />
-                {t('Chercher ici', 'Search here')}
-              </button>
-            )}
+            <button
+              type="button"
+              className="bouton bouton-secondaire bouton-large explorer-chercher-ici"
+              onClick={chercherIci}
+              disabled={chargement}
+            >
+              <IconSearch size={20} stroke={2} aria-hidden="true" />
+              {t('Chercher au centre de la carte', 'Search the centre of the map')}
+            </button>
 
             {lieuChoisi && (
               <div className="lieu-choisi">
@@ -299,8 +290,8 @@ export default function EcranExplorer() {
             <p className="proximite-compte explorer-compte" role="status">
               {chargement
                 ? t(
-                    'Je cherche dans le quartier… (parfois jusqu’à 20 secondes)',
-                    'Searching the area… (sometimes up to 20 seconds)',
+                    'Je cherche dans le quartier… (parfois jusqu’à 30 secondes)',
+                    'Searching the area… (sometimes up to 30 seconds)',
                   )
                 : erreurLieux
                   ? t(
