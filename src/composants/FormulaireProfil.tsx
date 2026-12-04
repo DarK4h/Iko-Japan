@@ -1,6 +1,7 @@
 // Questionnaire : pseudo ? pourquoi vas-tu au Japon (voyage, PVT, autre visa, j'y vis déjà) ?
 // où en es-tu (dossier, visa, Japon) ? date de départ (ou d'arrivée) ? niveau de japonais ?
 // Les questions 3 et 4 apparaissent une fois la situation choisie.
+// « Avec un autre visa » ajoute la question « Quel visa ? » juste après la situation.
 // « J'y vis déjà » saute les questions « où en es-tu » et « date » : les numéros suivent.
 // Utilisé par l'écran de bienvenue (première ouverture) et par l'écran Réglages.
 
@@ -11,6 +12,7 @@ import {
   NIVEAUX,
   PSEUDO_MAX,
   SITUATIONS,
+  TYPES_VISA,
   etapeDuProfil,
   joursJusqua,
   situationDuProfil,
@@ -18,12 +20,13 @@ import {
   type Niveau,
   type Profil,
   type Situation,
+  type TypeVisa,
 } from '../profil'
 import { PAQUETS } from '../kana'
 import { idsDuPaquet, paquetConnuParDefaut } from '../niveau'
 import { dateDuJour } from '../temps'
 import { t } from '../langue'
-import { IconMapPin, IconPlane } from '@tabler/icons-react'
+import { IconLicense, IconMapPin, IconPlane } from '@tabler/icons-react'
 import ChoixListe from './ChoixListe'
 
 // Réponses courtes, affichées sur la ligne fermée des Réglages (le texte complet est dans la liste)
@@ -64,6 +67,8 @@ export default function FormulaireProfil({
     initial ? situationDuProfil(initial) : null,
   )
   const [etape, setEtape] = useState<Etape | null>(initial ? etapeDuProfil(initial) : null)
+  const [typeVisa, setTypeVisa] = useState<TypeVisa | null>(initial?.typeVisa ?? null)
+  const autreVisa = situation === 'visa'
   const resident = situation === 'resident'
   const auJapon = etape === 'japon' || resident
   // Le dossier PVT n'existe que pour le PVT
@@ -96,9 +101,12 @@ export default function FormulaireProfil({
   }
 
   // Numéros des questions (sans situation, ou « J'y vis déjà » : ni « où en es-tu » ni date)
-  const numEtape = 3
-  const numDate = 4
-  const numNiveau = situation && !resident ? 5 : 3
+  // « Avec un autre visa » : la question « Quel visa ? » (3) décale les suivantes
+  const decalage = autreVisa ? 1 : 0
+  const numVisa = 3
+  const numEtape = 3 + decalage
+  const numDate = 4 + decalage
+  const numNiveau = situation && !resident ? 5 + decalage : 3
   const num = (n: number) => (compact ? '' : `${n}. `)
 
   function choisirEtape(valeur: Etape) {
@@ -119,7 +127,12 @@ export default function FormulaireProfil({
       return
     }
     if (!etape && !resident) {
-      setErreur(t('Dis-nous où tu en es (question 3).', 'Tell us where you are (question 3).'))
+      setErreur(
+        t(
+          `Dis-nous où tu en es (question ${numEtape}).`,
+          `Tell us where you are (question ${numEtape}).`,
+        ),
+      )
       return
     }
     const etapeFinale: Etape = resident ? 'japon' : etape!
@@ -175,6 +188,8 @@ export default function FormulaireProfil({
         version: 1,
         ...(pseudoPropre ? { pseudo: pseudoPropre } : {}),
         situation,
+        // Pas de réponse à « Quel visa ? » : on montre tous les visas (pas de clé « undefined »)
+        ...(autreVisa && typeVisa ? { typeVisa } : {}),
         etape: etapeFinale,
         auJapon,
         date: sansDate ? null : date,
@@ -243,6 +258,43 @@ export default function FormulaireProfil({
           )}
         </fieldset>
       )}
+
+      {autreVisa &&
+        (compact ? (
+          <ChoixListe
+            titre={t('Mon visa', 'My visa')}
+            icone={<IconLicense size={20} stroke={2} />}
+            couleur="depart"
+            valeur={typeVisa}
+            onChoisir={setTypeVisa}
+            options={TYPES_VISA.map((v) => ({
+              id: v.id,
+              texte: t(v.texte, v.texteEn),
+              detail: t(v.detail, v.detailEn),
+            }))}
+          />
+        ) : (
+          <fieldset className="question">
+            <legend className="question-titre">
+              {num(numVisa)}
+              {t('Quel visa as-tu (ou demandes-tu) ?', 'Which visa do you have (or want)?')}
+            </legend>
+            <div className="options">
+              {TYPES_VISA.map((v) => (
+                <button
+                  key={v.id}
+                  type="button"
+                  className={`option option-detail ${typeVisa === v.id ? 'option-active' : ''}`}
+                  aria-pressed={typeVisa === v.id}
+                  onClick={() => setTypeVisa(v.id)}
+                >
+                  <span>{t(v.texte, v.texteEn)}</span>
+                  <span className="option-sous-texte">{t(v.detail, v.detailEn)}</span>
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        ))}
 
       {situation &&
         !resident &&

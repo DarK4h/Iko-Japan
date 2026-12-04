@@ -16,14 +16,15 @@ import {
   etapeDuProfil,
   lireProfil,
   situationDuProfil,
+  typeVisaDuProfil,
 } from '../profil'
 import { useMaintenant } from '../temps'
 import { t } from '../langue'
 
 // Tuiles sur toute la largeur dans le parcours « avant le visa »
 const TUILES_LARGES = new Set(['eligibilite', 'visa-obtenu'])
-// Voyage : « Préparer mon voyage » en grand, en haut
-const EN_HAUT_LARGE = new Set(['voyage'])
+// Voyage : « Préparer mon voyage » en grand, en haut ; au Japon, « À proximité » aussi
+const EN_HAUT_LARGE = new Set(['voyage', 'proximite'])
 
 export default function EcranAccueil() {
   const maintenant = useMaintenant(60_000) // le compteur change tout seul à minuit
@@ -32,7 +33,11 @@ export default function EcranAccueil() {
   const avantVisa = profil !== null && etapeDuProfil(profil) === 'dossier'
 
   // Les modules selon la situation (voyage, PVT…) ; « Urgences » en grand, sous les autres
-  const modules = modulesDuMoment(estAuJapon(profil, maintenant), situationDuProfil(profil))
+  const modules = modulesDuMoment(
+    estAuJapon(profil, maintenant),
+    situationDuProfil(profil),
+    typeVisaDuProfil(profil),
+  )
   const urgences = modules.find((m) => m.id === 'urgences')
   const autres = modules.filter((m) => m.id !== 'urgences')
 

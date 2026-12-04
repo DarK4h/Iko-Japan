@@ -9,6 +9,7 @@ import {
   IconLanguage,
   IconLicense,
   IconLuggage,
+  IconMapPin,
   IconBuildingBank,
   IconCalendarEvent,
   IconChecklist,
@@ -23,7 +24,7 @@ import { CONSULATS, consulatDe } from './data/consulats'
 import { estEligible, type ProgressionDossier } from './data/dossierPvt'
 import { localeDates, t } from './langue'
 import type { Ecran } from './navigation'
-import type { Situation } from './profil'
+import type { Situation, TypeVisa } from './profil'
 import type { CSSProperties } from 'react'
 
 // « 2027-01-15 » → « 15 janv. »
@@ -116,6 +117,7 @@ export const MOTS_DES_MODULES: Record<string, MotDuModule> = {
   voyage: { kanji: '旅', kana: 'たび', romaji: 'tabi' }, // le voyage
   'mon-visa': { kanji: 'ビザ', kana: 'ビザ', romaji: 'biza' }, // le visa
   etudes: { kanji: '留学', kana: 'りゅうがく', romaji: 'ryūgaku' }, // les études à l'étranger
+  proximite: { kanji: '近く', kana: 'ちかく', romaji: 'chikaku' }, // tout près
   reglages: { kanji: '設定', kana: 'せってい', romaji: 'settei' }, // les réglages
 }
 
@@ -161,13 +163,31 @@ function preparerVoyage(auJapon: boolean): Module {
   }
 }
 
-function monVisa(): Module {
+// La tuile ouvre directement la page du visa choisi (« Quel visa ? »), sinon tous les visas
+function monVisa(typeVisa: TypeVisa): Module {
+  const parVisa: Record<TypeVisa, { description: string; vers: Ecran }> = {
+    travail: {
+      description: t('Visa de travail, COE, renouvellement', 'Work visa, COE, renewal'),
+      vers: 'visa-travail',
+    },
+    conjoint: {
+      description: t('Visa de conjoint, COE, papiers', 'Spouse visa, COE, documents'),
+      vers: 'visa-conjoint',
+    },
+    famille: {
+      description: t('Visa de famille, COE, papiers', 'Family visa, COE, documents'),
+      vers: 'visa-conjoint',
+    },
+    autre: {
+      description: t('Travail, mariage, études', 'Work, marriage, study'),
+      vers: 'mon-visa',
+    },
+  }
   return {
     id: 'mon-visa',
     titre: t('Mon visa', 'My visa'),
-    description: t('Travail, mariage, études', 'Work, marriage, study'),
     icone: IconLicense,
-    vers: 'mon-visa',
+    ...parVisa[typeVisa],
   }
 }
 
@@ -178,6 +198,21 @@ function mesEtudes(): Module {
     description: t('Visa étudiant, petit boulot', 'Student visa, part-time job'),
     icone: IconSchool,
     vers: 'etudes',
+  }
+}
+
+// « À proximité » : la carte des lieux autour de soi (konbini, toilettes, casiers…).
+// Sur l'accueil une fois au Japon (en grand) ; avant, on l'ouvre depuis « Au quotidien ».
+function aProximite(): Module {
+  return {
+    id: 'proximite',
+    titre: t('À proximité', 'Nearby'),
+    description: t(
+      'Konbini, toilettes, casiers autour de toi',
+      'Konbini, toilets, lockers around you',
+    ),
+    icone: IconMapPin,
+    vers: 'proximite',
   }
 }
 
@@ -195,10 +230,15 @@ function leModule(id: string): Module {
 //  - Études : comme le PVT, mais « Mes études » à la place de « Avant le départ ».
 //  - Autre visa et « J'y vis déjà » : « Mon visa » à la place de « Avant le départ ».
 //  « Mes études » et « Mon visa » restent au Japon (petit boulot, renouvellement du séjour).
-export function modulesDuMoment(auJapon: boolean, situation: Situation = 'pvt'): Module[] {
+export function modulesDuMoment(
+  auJapon: boolean,
+  situation: Situation = 'pvt',
+  typeVisa: TypeVisa = 'autre',
+): Module[] {
   if (situation === 'voyage') {
     return [
       preparerVoyage(auJapon),
+      ...(auJapon ? [aProximite()] : []),
       leModule('apprendre'),
       leModule('pratique'),
       leModule('urgences'),
@@ -208,13 +248,16 @@ export function modulesDuMoment(auJapon: boolean, situation: Situation = 'pvt'):
     situation === 'etudes'
       ? mesEtudes()
       : situation === 'visa' || situation === 'resident'
-        ? monVisa()
+        ? monVisa(typeVisa)
         : null
   const liste = MODULES.map((m) => (m.id === 'depart' && remplacant ? remplacant : traduit(m)))
   if (!auJapon && situation !== 'resident') return liste.filter((m) => m.id !== 'urgences')
-  return liste
-    .filter((m) => m.id !== 'depart')
-    .map((m) => (m.id === 'arrivee' ? { ...m, titre: t('Administratif', 'Paperwork') } : m))
+  return [
+    aProximite(),
+    ...liste
+      .filter((m) => m.id !== 'depart')
+      .map((m) => (m.id === 'arrivee' ? { ...m, titre: t('Administratif', 'Paperwork') } : m)),
+  ]
 }
 
 // Profil « Je prépare mon dossier PVT » (pas encore de visa) : les tuiles de l'accueil.

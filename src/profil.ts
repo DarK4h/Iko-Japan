@@ -72,6 +72,52 @@ export const SITUATIONS: {
   },
 ]
 
+// « Avec un autre visa » : quel visa ? (question ajoutée le 4 décembre 2026)
+// La tuile « Mon visa » ouvre alors directement la page de ce visa.
+export type TypeVisa = 'travail' | 'conjoint' | 'famille' | 'autre'
+
+export const TYPES_VISA: {
+  id: TypeVisa
+  texte: string
+  detail: string
+  texteEn: string
+  detailEn: string
+}[] = [
+  {
+    id: 'travail',
+    texte: 'Travail ou business',
+    detail: 'Emploi, mutation, entreprise',
+    texteEn: 'Work or business',
+    detailEn: 'Job, transfer, company',
+  },
+  {
+    id: 'conjoint',
+    texte: 'Conjoint de Japonais',
+    detail: 'Mariage avec une Japonaise ou un Japonais',
+    texteEn: 'Spouse of a Japanese national',
+    detailEn: 'Married to a Japanese national',
+  },
+  {
+    id: 'famille',
+    texte: 'Famille d’un étranger au Japon',
+    detail: 'Ton conjoint y travaille ou y étudie',
+    texteEn: 'Family of a foreign resident',
+    detailEn: 'Your spouse works or studies in Japan',
+  },
+  {
+    id: 'autre',
+    texte: 'Autre, ou je ne sais pas encore',
+    detail: 'Voir tous les visas',
+    texteEn: 'Other, or not sure yet',
+    detailEn: 'See all visas',
+  },
+]
+
+// Le visa choisi (seulement pour « Avec un autre visa ») ; absent = tous les visas
+export function typeVisaDuProfil(p: Profil | null): TypeVisa {
+  return situationDuProfil(p) === 'visa' ? (p?.typeVisa ?? 'autre') : 'autre'
+}
+
 export function situationDuProfil(p: Profil | null): Situation {
   return p?.situation ?? 'pvt'
 }
@@ -125,6 +171,7 @@ export type Profil = {
   version: 1
   pseudo?: string // comment la personne veut qu'on l'appelle (facultatif, vide = pas de pseudo)
   situation?: Situation // absente = 'pvt' (profils d'avant la question)
+  typeVisa?: TypeVisa // seulement avec « Avec un autre visa » (absent = tous les visas)
   // Absent dans les profils créés avant cette question : on le déduit alors de « auJapon ».
   etape?: Etape
   auJapon: boolean // déjà arrivé au Japon ? (gardé pour les anciennes versions de l'appli)

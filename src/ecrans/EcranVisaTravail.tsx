@@ -8,6 +8,7 @@ import EnTete from '../composants/EnTete'
 import FichesVisa from '../composants/FichesVisa'
 import LiensDeroulants from '../composants/LiensDeroulants'
 import ParcoursCoe from '../composants/ParcoursCoe'
+import VisaAuJapon from '../composants/VisaAuJapon'
 import {
   AFFAIRES_SANS_VISA,
   AFFAIRES_SANS_VISA_EN,
@@ -101,6 +102,12 @@ export default function EcranVisaTravail() {
 
         <a className="bouton bouton-secondaire bouton-large" href={lienVers('travail')}>
           {t('Les sites pour chercher un emploi', 'Websites to look for a job')}
+        </a>
+
+        <VisaAuJapon />
+
+        <a className="bouton bouton-secondaire bouton-large" href={lienVers('mon-visa')}>
+          {t('Voir les autres visas', 'See the other visas')}
         </a>
 
         <LiensDeroulants

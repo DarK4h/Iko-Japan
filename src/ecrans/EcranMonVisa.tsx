@@ -2,28 +2,15 @@
 // (travail, mariage, études, PVT, simple voyage), le parcours commun du COE, les papiers du visa,
 // les démarches une fois au Japon, les mots du visa (avec l'audio) et les liens officiels.
 
-import {
-  IconBriefcase,
-  IconId,
-  IconLuggage,
-  IconPlane,
-  IconRings,
-  IconSchool,
-} from '@tabler/icons-react'
-import { useVoixJaponaise } from '../audio'
-import AlerteVoix from '../composants/AlerteVoix'
+import { IconBriefcase, IconLuggage, IconPlane, IconRings, IconSchool } from '@tabler/icons-react'
 import CarteMenu from '../composants/CarteMenu'
-import Encadre from '../composants/Encadre'
 import EnTete from '../composants/EnTete'
 import LiensDeroulants from '../composants/LiensDeroulants'
-import MotsDeroulants from '../composants/MotsDeroulants'
 import ParcoursCoe from '../composants/ParcoursCoe'
+import VisaAuJapon from '../composants/VisaAuJapon'
 import {
-  AU_JAPON_VISA,
-  AU_JAPON_VISA_EN,
   LIENS_MON_VISA,
   LIENS_MON_VISA_EN,
-  MOTS_VISA,
   PAPIERS_VISA,
   PAPIERS_VISA_EN,
   VISAS_VERIFIE_LE,
@@ -33,8 +20,6 @@ import { selonLangue, t, traduire } from '../langue'
 import { couleursModule } from '../modules'
 
 export default function EcranMonVisa() {
-  const etatVoix = useVoixJaponaise()
-
   return (
     <>
       <EnTete titre={t('Mon visa', 'My visa')} retour="accueil" module="mon-visa" />
@@ -119,26 +104,7 @@ export default function EcranMonVisa() {
           </ul>
         </section>
 
-        <Encadre
-          icone={<IconId size={24} stroke={2} />}
-          titre={t('Déjà au Japon ?', 'Already in Japan?')}
-        >
-          <ul>
-            {selonLangue(AU_JAPON_VISA, AU_JAPON_VISA_EN).map((p) => (
-              <li key={p}>{p}</li>
-            ))}
-          </ul>
-        </Encadre>
-
-        <MotsDeroulants titre={t('Les mots du visa', 'Visa words')} mots={MOTS_VISA}>
-          <p className="astuce">
-            {t(
-              'Tu les verras sur ta carte de résident et à l’immigration. Touche un mot pour l’écouter.',
-              'You will see them on your residence card and at immigration. Tap a word to hear it.',
-            )}
-          </p>
-          <AlerteVoix etat={etatVoix} />
-        </MotsDeroulants>
+        <VisaAuJapon />
 
         <LiensDeroulants
           titre={t('Liens officiels', 'Official links')}

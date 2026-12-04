@@ -8,6 +8,7 @@ import EnTete from '../composants/EnTete'
 import FichesVisa from '../composants/FichesVisa'
 import LiensDeroulants from '../composants/LiensDeroulants'
 import ParcoursCoe from '../composants/ParcoursCoe'
+import VisaAuJapon from '../composants/VisaAuJapon'
 import {
   BON_A_SAVOIR_CONJOINT,
   BON_A_SAVOIR_CONJOINT_EN,
@@ -26,6 +27,7 @@ import {
 } from '../data/visas'
 import { selonLangue, t, traduire } from '../langue'
 import { couleursModule } from '../modules'
+import { lienVers } from '../navigation'
 
 export default function EcranVisaConjoint() {
   return (
@@ -95,6 +97,12 @@ export default function EcranVisaConjoint() {
 
         <h2 className="titre-section">{t('Les autres visas de famille', 'Other family visas')}</h2>
         <FichesVisa fiches={selonLangue(STATUTS_FAMILLE, STATUTS_FAMILLE_EN)} />
+
+        <VisaAuJapon />
+
+        <a className="bouton bouton-secondaire bouton-large" href={lienVers('mon-visa')}>
+          {t('Voir les autres visas', 'See the other visas')}
+        </a>
 
         <LiensDeroulants
           titre={t('Liens officiels', 'Official links')}

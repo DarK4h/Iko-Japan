@@ -17,6 +17,7 @@ import {
   etapeDuProfil,
   lireProfil,
   situationDuProfil,
+  typeVisaDuProfil,
 } from '../profil'
 import { t } from '../langue'
 
@@ -60,15 +61,17 @@ export default function MenuPC({ ecran }: { ecran: Ecran }) {
   const avantVisa = profil !== null && etapeDuProfil(profil) === 'dossier'
   const modules = avantVisa
     ? modulesAvantVisa(lireDossier())
-    : modulesDuMoment(estAuJapon(profil), situationDuProfil(profil))
+    : modulesDuMoment(estAuJapon(profil), situationDuProfil(profil), typeVisaDuProfil(profil))
   const compte = compteARebours(profil)
 
   function lien(vers: Ecran, titre: string, icone: ReactNode, style?: CSSProperties) {
+    // « Mon visa » peut ouvrir directement la page d'un visa (visa-travail…) : même module
+    const estActif = actif === (PARENT[vers] ?? vers)
     return (
       <a
-        className={`menu-pc-lien${actif === vers ? ' menu-pc-actif' : ''}`}
+        className={`menu-pc-lien${estActif ? ' menu-pc-actif' : ''}`}
         href={lienVers(vers)}
-        aria-current={actif === vers ? 'page' : undefined}
+        aria-current={estActif ? 'page' : undefined}
         style={style}
       >
         {icone}
